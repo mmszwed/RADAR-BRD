@@ -1419,6 +1419,159 @@ input[type="checkbox"] {
 }
 
 /* =========================================================
+   /impact & /feature — FULL-WIDTH EXECUTIVE STRATEGIC MODULE
+   ========================================================= */
+
+.impShell {
+  --pzn-blue: #005ca9;
+  --pzn-blue-dark: #00447e;
+  --pzn-blue-soft: #eaf3fb;
+  --pzn-navy: #0f253c;
+  --pzn-bg: #f3f6f9;
+  --pzn-border: #d7e1ea;
+  --pzn-red: #d32f2f;
+  --pzn-green: #1b7f4b;
+  --pzn-amber: #b45309;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--pzn-bg);
+  color: var(--pzn-navy);
+}
+
+.impShell.v2Contrast {
+  --pzn-blue: #000000;
+  --pzn-blue-dark: #000000;
+  --pzn-blue-soft: #fff700;
+  --pzn-navy: #000000;
+  --pzn-bg: #ffffff;
+  --pzn-border: #000000;
+}
+
+.impNavBar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--pzn-border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.impNavInner {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 2.5vw, 36px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  overflow-x: auto;
+}
+
+.impNavBtn {
+  height: 52px;
+  border: 0;
+  border-right: 1px solid var(--pzn-border);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #4f6478;
+  position: relative;
+  transition: all 300ms var(--ease);
+}
+
+.impNavBtn:last-child {
+  border-right: 0;
+}
+
+.impNavBtn:hover {
+  color: var(--pzn-blue);
+  background: var(--pzn-bg);
+}
+
+.impNavBtnActive {
+  color: var(--pzn-blue);
+  background: #ffffff;
+}
+
+.impNavBtnActive::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--pzn-blue);
+}
+
+.impMain {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 2.5vw, 36px) 56px;
+  flex: 1;
+}
+
+.impKpiRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #ffffff;
+  border: 1px solid var(--pzn-border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 960px) {
+  .impKpiRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.impKpiCell {
+  padding: 18px 22px;
+  border-right: 1px solid var(--pzn-border);
+}
+
+.impKpiCell:last-child {
+  border-right: 0;
+}
+
+.impPanel {
+  background: #ffffff;
+  border: 1px solid var(--pzn-border);
+  border-radius: 4px;
+  padding: 20px 22px;
+}
+
+.impNoticeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  border-radius: 4px;
+  border: 1px solid #f3d2a2;
+  background: #fff8ed;
+  color: #7c3d0c;
+  font-size: 0.81rem;
+}
+
+.impReportSheet {
+  max-width: 960px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--pzn-border);
+  border-top: 5px solid var(--pzn-blue);
+  border-radius: 4px;
+  padding: clamp(24px, 4vw, 48px);
+}
+
+/* =========================================================
    MASTER-DETAIL DECISION INBOX (STAGE 03)
    ========================================================= */
 
