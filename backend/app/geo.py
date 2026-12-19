@@ -2,9 +2,10 @@ import os
 from typing import Literal
 
 from fastapi import APIRouter, Depends
+from fastapi.responses import FileResponse
 
 from app.analytics import relation, scope
-from app.core import access, actor, fail, one, query
+from app.core import ROOT, access, actor, fail, one, query
 from app.core import city_engine as engine
 
 router = APIRouter()
@@ -125,3 +126,12 @@ def features(
                 for r in query(db, sql, **params)
             ],
         }
+
+
+@router.get("/map/poznan/{layer}")
+def poznan_context(layer: Literal["cycling", "tram"]):
+    """Public citywide OSM extracts, independent of restricted dataset filters."""
+    filename = {"cycling": "drogi_rowerowe.geojson", "tram": "torowiska_tramwajowe.geojson"}[layer]
+    return FileResponse(
+        ROOT / "prototypes" / "dane_miejskie" / "osm" / filename, media_type="application/geo+json"
+    )

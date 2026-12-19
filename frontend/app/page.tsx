@@ -707,6 +707,7 @@ export default function Dashboard() {
               )}
               {tab === "map" && (
                 <MapPanel
+                  expanded
                   api={api}
                   q={q}
                   unknown={summary?.unknown_location_count ?? 0}

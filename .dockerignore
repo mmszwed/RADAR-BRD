@@ -15,3 +15,7 @@ backend/.venv
 !prototypes/reguly/silnik.py
 !prototypes/reguly/slownik.py
 !prototypes/reguly/nazwy_poznan.json
+!prototypes/dane_miejskie
+!prototypes/dane_miejskie/osm
+!prototypes/dane_miejskie/osm/drogi_rowerowe.geojson
+!prototypes/dane_miejskie/osm/torowiska_tramwajowe.geojson

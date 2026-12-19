@@ -3,51 +3,77 @@ import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Geometry } from "geojson";
-import { Api } from "./api";
-const layers = {
-  cases: "Przypadki SOR",
-  infrastructure: "Infrastruktura",
-  reports: "Zgłoszenia",
-  works: "Remonty",
-};
-const colors = ["#006755", "#165d98", "#a54e12", "#675196"];
+import { LocateFixed, MapPinned } from "lucide-react";
+import type { Api } from "./api";
+
+const city = { center: [16.925, 52.407] as [number, number], zoom: 12 };
+const context = [
+  { id: "cycling", label: "Trasy rowerowe", color: "#008677" },
+  { id: "tram", label: "Torowiska tramwajowe", color: "#994d85" },
+];
+const layers = [
+  { id: "cases", label: "Przypadki SOR", color: "#07544b" },
+  { id: "infrastructure", label: "Infrastruktura zbioru", color: "#165d98" },
+  { id: "reports", label: "Zgłoszenia", color: "#b85410" },
+  { id: "works", label: "Remonty", color: "#675196" },
+];
+const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
+function boundsFor(data: FeatureCollection[]) {
+  const bounds = new maplibregl.LngLatBounds();
+  function extend(g: Geometry) {
+    if (g.type === "GeometryCollection") {
+      g.geometries.forEach(extend);
+      return;
+    }
+    function walk(v: unknown) {
+      if (!Array.isArray(v)) return;
+      if (typeof v[0] === "number" && typeof v[1] === "number")
+        bounds.extend([v[0], v[1]]);
+      else v.forEach(walk);
+    }
+    walk(g.coordinates);
+  }
+  data.forEach((d) => d.features.forEach((f) => extend(f.geometry)));
+  return bounds;
+}
+
 export default function MapPanel({
   api,
   q,
   unknown,
+  expanded = false,
 }: {
   api: Api;
   q: string;
   unknown: number;
+  expanded?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null),
-    [selected, setSelected] = useState<string[]>(Object.keys(layers)),
-    [err, setErr] = useState(""),
-    [data, setData] = useState<FeatureCollection[]>([]),
-    [noGL, setNoGL] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<maplibregl.Map | null>(null);
+  const [selected, setSelected] = useState([
+    "cycling",
+    ...layers.map((l) => l.id),
+  ]);
+  const [data, setData] = useState<FeatureCollection[]>([]);
+  const [err, setErr] = useState("");
+  const [offline, setOffline] = useState(false);
+  const [contextError, setContextError] = useState(false);
+  const [noGL, setNoGL] = useState(false);
+
   useEffect(() => {
-    let active = true;
-    setErr("");
-    setData([]);
-    Promise.all(
-      Object.keys(layers).map((k) =>
-        api<FeatureCollection>("/map/features" + q + "&layer=" + k),
-      ),
-    )
-      .then((r) => active && setData(r))
-      .catch((e) => active && setErr(e.message));
-    return () => {
-      active = false;
-    };
-  }, [api, q]);
-  useEffect(() => {
-    if (!ref.current || !data.length) return;
+    if (!ref.current) return;
     let m: maplibregl.Map;
     try {
       m = new maplibregl.Map({
         container: ref.current,
-        center: [16.924, 52.409],
-        zoom: 13,
+        ...city,
+        minZoom: 9,
+        maxZoom: 19,
+        attributionControl: {
+          compact: false,
+          customAttribution:
+            '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>',
+        },
         style: {
           version: 8,
           sources: {},
@@ -55,11 +81,10 @@ export default function MapPanel({
             {
               id: "background",
               type: "background",
-              paint: { "background-color": "#eef3ef" },
+              paint: { "background-color": "#edf2f2" },
             },
           ],
         },
-        attributionControl: false,
       });
     } catch {
       setNoGL(true);
@@ -69,109 +94,240 @@ export default function MapPanel({
       new maplibregl.NavigationControl({ showCompass: false }),
       "top-right",
     );
+    m.addControl(new maplibregl.FullscreenControl(), "top-right");
+    m.addControl(new maplibregl.ScaleControl({ maxWidth: 90 }), "bottom-left");
+    m.on("error", (event) => {
+      if (!("sourceId" in event)) return;
+      if (event.sourceId === "osm") setOffline(true);
+      else if (context.some((l) => l.id === event.sourceId))
+        setContextError(true);
+    });
+    m.on("sourcedata", (event) => {
+      if (
+        event.sourceId === "osm" &&
+        event.sourceDataType === "content" &&
+        event.tile?.state === "loaded"
+      )
+        setOffline(false);
+    });
     m.on("load", () => {
-      const bounds = new maplibregl.LngLatBounds();
-      function extend(g: Geometry) {
-        if (g.type === "GeometryCollection") {
-          g.geometries.forEach(extend);
-          return;
-        }
-        function walk(v: unknown) {
-          if (Array.isArray(v)) {
-            if (typeof v[0] === "number" && typeof v[1] === "number")
-              bounds.extend([v[0], v[1]]);
-            else v.forEach(walk);
-          }
-        }
-        walk(g.coordinates);
-      }
-      Object.keys(layers).forEach((k, i) => {
-        if (!selected.includes(k)) return;
-        m.addSource(k, { type: "geojson", data: data[i] });
+      m.addSource("osm", {
+        type: "raster",
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+        tileSize: 256,
+        maxzoom: 19,
+      });
+      m.addLayer({
+        id: "streets",
+        type: "raster",
+        source: "osm",
+        paint: { "raster-saturation": -0.44, "raster-opacity": 0.89 },
+      });
+      for (const { id, color } of context) {
+        m.addSource(id, { type: "geojson", data: "/api/v1/map/poznan/" + id });
         m.addLayer({
-          id: k + "-line",
+          id,
           type: "line",
-          source: k,
+          source: id,
+          layout: {
+            "line-join": "round",
+            "line-cap": "round",
+            visibility: id === "cycling" ? "visible" : "none",
+          },
+          paint: {
+            "line-color": color,
+            "line-opacity": 0.79,
+            "line-width": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              9,
+              0.65,
+              12,
+              2.1,
+              16,
+              5,
+            ],
+          },
+        });
+      }
+      for (const { id, color, label } of layers) {
+        m.addSource(id, { type: "geojson", data: empty });
+        m.addLayer({
+          id: id + "-line",
+          type: "line",
+          source: id,
           filter: ["==", "$type", "LineString"],
-          paint: { "line-color": colors[i], "line-width": 5 },
+          paint: { "line-color": color, "line-width": 5 },
         });
         m.addLayer({
-          id: k + "-point",
+          id: id + "-point",
           type: "circle",
-          source: k,
+          source: id,
           filter: ["==", "$type", "Point"],
           paint: {
-            "circle-color": colors[i],
+            "circle-color": color,
             "circle-radius": 8,
             "circle-stroke-color": "#fff",
             "circle-stroke-width": 3,
           },
         });
-        data[i].features.forEach((f) => extend(f.geometry));
-      });
-      if (!bounds.isEmpty())
-        m.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 0 });
+        m.on("click", id + "-point", (e) => {
+          const props = e.features?.[0]?.properties;
+          if (props)
+            new maplibregl.Popup()
+              .setLngLat(e.lngLat)
+              .setText(
+                [label, props.label, props.count, props.source]
+                  .filter(Boolean)
+                  .join(" · "),
+              )
+              .addTo(m);
+        });
+      }
+      setMap(m);
     });
-    return () => m.remove();
-  }, [data, selected]);
+    return () => {
+      m.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setErr("");
+    setData([]);
+    Promise.all(
+      layers.map((l) =>
+        api<FeatureCollection>("/map/features" + q + "&layer=" + l.id),
+      ),
+    )
+      .then((result) => {
+        if (active) setData(result);
+      })
+      .catch((e) => {
+        if (active) setErr(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [api, q]);
+
+  useEffect(() => {
+    if (!map) return;
+    layers.forEach(({ id }, index) =>
+      map
+        .getSource<maplibregl.GeoJSONSource>(id)
+        ?.setData(data[index] ?? empty),
+    );
+    if (!data.length) return;
+    const bounds = boundsFor(data);
+    if (bounds.isEmpty()) map.jumpTo(city);
+    else map.fitBounds(bounds, { padding: 48, maxZoom: 15, duration: 0 });
+  }, [map, data]);
+
+  useEffect(() => {
+    if (!map) return;
+    for (const { id } of [...context, ...layers]) {
+      const visibility = selected.includes(id) ? "visible" : "none";
+      for (const key of [id, id + "-line", id + "-point"]) {
+        if (map.getLayer(key))
+          map.setLayoutProperty(key, "visibility", visibility);
+      }
+    }
+  }, [map, selected]);
+
+  function toggle(id: string) {
+    setSelected((current) =>
+      current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
+    );
+  }
+  const available = layers.filter((_, i) => data[i]?.features.length);
   return (
-    <section className="panel">
-      <div className="sectionTitle">
-        <h2>Mapa warstw</h2>
+    <section className="panel mapPanel">
+      <div className="split">
+        <div className="sectionTitle">
+          <MapPinned />
+          <h2>Mapa Poznania</h2>
+        </div>
+        {map && (
+          <button onClick={() => map.easeTo({ ...city, duration: 350 })}>
+            <LocateFixed size={16} />
+            Pokaż Poznań
+          </button>
+        )}
       </div>
-      <p>{unknown} przypadków bez potwierdzonego miejsca zdarzenia.</p>
-      <div className="legend">
-        {Object.entries(layers).map(([k, v], i) => (
-          <label className="check" key={k}>
-            <input
-              type="checkbox"
-              checked={selected.includes(k)}
-              onChange={() =>
-                setSelected(
-                  selected.includes(k)
-                    ? selected.filter((x) => x !== k)
-                    : [...selected, k],
-                )
-              }
-            />
-            <i style={{ background: colors[i] }} />
-            {v} ({data[i]?.features.length ?? 0})
-          </label>
-        ))}
+      <div className="mapLegend">
+        {[...context, ...available].map(({ id, label, color }) => {
+          const index = layers.findIndex((l) => l.id === id);
+          return (
+            <button
+              key={id}
+              aria-pressed={selected.includes(id)}
+              onClick={() => toggle(id)}
+              disabled={noGL}
+            >
+              <i
+                className={index < 0 ? "lineSwatch" : "pointSwatch"}
+                style={{ background: color }}
+              />
+              {label}
+              {index >= 0 ? " (" + data[index].features.length + ")" : ""}
+            </button>
+          );
+        })}
       </div>
       {err && <p role="alert">{err}</p>}
-      {noGL ? (
-        <p>
-          Przeglądarka nie udostępnia WebGL. Obiekty są dostępne w wykazie
-          warstw.
+      {offline && (
+        <p role="status">
+          Nie udało się pobrać części podkładu ulic. Warstwy miejskie są
+          dostępne lokalnie.
         </p>
+      )}
+      {contextError && (
+        <p role="alert">Nie udało się pobrać części warstw miejskich.</p>
+      )}
+      {noGL ? (
+        <iframe
+          className="map"
+          title="Poznań w OpenStreetMap"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=16.83,52.37,17.02,52.45&layer=mapnik"
+        />
       ) : (
         <div
-          className="map"
+          className={expanded ? "map mapExpanded" : "map"}
           ref={ref}
           aria-label="Mapa warstw przestrzennych"
-        />
+        ></div>
       )}
-      <details>
-        <summary>Wykaz obiektów i źródeł</summary>
-        {data.map(
-          (d, i) =>
-            selected.includes(Object.keys(layers)[i]) && (
-              <div key={i}>
-                <strong>{Object.values(layers)[i]}</strong>
-                {d.features.length ? (
-                  d.features.map((f, j) => (
+      <div className="mapCredits">
+        <span>Warstwy miejskie · 19.12.2026</span>
+      </div>
+      {noGL && (
+        <p>
+          Przełączanie warstw wymaga WebGL. Dane zbioru są dostępne w wykazie.
+        </p>
+      )}
+      {unknown > 0 && (
+        <p>{unknown} przypadków bez potwierdzonego miejsca zdarzenia.</p>
+      )}
+      {available.length > 0 && (
+        <details>
+          <summary>Wykaz obiektów i źródeł</summary>
+          {layers.map(
+            ({ id, label }, i) =>
+              data[i]?.features.length > 0 && (
+                <div key={id}>
+                  <strong>{label}</strong>
+                  {data[i].features.map((f, j) => (
                     <p key={j}>
                       {f.properties?.label} · {f.properties?.source}
                     </p>
-                  ))
-                ) : (
-                  <p>Brak obiektów w zakresie.</p>
-                )}
-              </div>
-            ),
-        )}
-      </details>
+                  ))}
+                </div>
+              ),
+          )}
+        </details>
+      )}
     </section>
   );
 }

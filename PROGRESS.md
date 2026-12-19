@@ -54,3 +54,7 @@ Pomiary kwalifikacji wykonano lokalnie bez wywoływania PCSS. W trybie mock adno
 3. **T22.** Zacząć od dróg rowerowych i przejazdów przez tory w PostGIS. Zachować datę, źródło, licencję i pokrycie. Sprawdzać promień w metrach tylko dla potwierdzonego miejsca. Paszport powinien pokazać istniejący element, odrzuconą propozycję i powód. Brak danych warstwy wymaga weryfikacji. Sama obecność przejazdu nie dowodzi obecności wkładek w szynach.
 4. **T23.** Dodać krótkie zgłoszenia usterek z akceptacją zbiorczą, pozostawiając wersjonowane pisma dla zmian infrastruktury. Adresata proponować z tabeli historycznej i potwierdzać ręcznie. Przed aktywacją progów ustalić definicję ciężkiego urazu, niezależności zgłoszeń i daty początku 12-miesięcznego okna. Przetestować granice progów i powtórzenie operacji.
 5. **Odbiór C6.** Zestawić potwierdzony punkt SOR i zgłoszenie dotyczące szyn z tej samej okolicy. Na jednej karcie przedstawić obie liczby, stan infrastruktury, odrzucone działanie i właściwy rodzaj pisma. Test ma przejść od importu po zatwierdzenie i pobranie.
+
+### Mapa Poznania · 19.12.2026
+
+W Chrome sprawdzono podkład OSM, trasy rowerowe i torowiska w zakładce Mapa dla SYN A (10 000 przypadków bez potwierdzonej lokalizacji) oraz Przegląd dla próbki poznańskiej (2 obiekty infrastruktury, 1 zgłoszenie). Test z zablokowanymi kaflami sprawdza komunikat, odpowiedzi obu lokalnych źródeł i stan przełączników. Skrypt test-stack.sh zakończył się pomyślnie (23 testy backendu, 3 scenariusze Playwright, Ruff, TypeScript i ESLint).

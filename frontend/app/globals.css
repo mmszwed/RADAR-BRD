@@ -761,3 +761,68 @@ blockquote {
   font-size: 0.81rem;
   padding: 10px 4px;
 }
+.mapPanel .sectionTitle {
+  margin: 0;
+}
+.mapPanel .map {
+  height: clamp(340px, 43vh, 490px);
+  width: 100%;
+  margin: 0;
+  border-radius: 12px;
+}
+.mapPanel .mapExpanded {
+  height: clamp(400px, 61vh, 780px);
+}
+.mapPanel .map:fullscreen {
+  height: 100vh;
+  border-radius: 0;
+}
+.mapPanel .maplibregl-ctrl button {
+  min-height: 0;
+  padding: 0;
+}
+.mapLegend,
+.mapCredits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.mapLegend {
+  margin: 16px 0;
+}
+.mapLegend button {
+  font-size: 0.83rem;
+  border-radius: 20px;
+  min-height: 34px;
+  padding: 6px 12px;
+  color: #516577;
+}
+.mapLegend button[aria-pressed="true"] {
+  border-color: #9bc9bb;
+  background: #edf8f4;
+  color: #123e39;
+}
+.mapLegend button[aria-pressed="false"] i {
+  opacity: 0.45;
+}
+.lineSwatch {
+  width: 18px;
+  height: 3px;
+  border-radius: 4px;
+  transform: rotate(-25deg);
+}
+.pointSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.mapCredits {
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin: 7px 0 12px;
+}
+.mapPanel .maplibregl-ctrl-attrib a {
+  text-decoration: underline;
+}

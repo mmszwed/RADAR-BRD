@@ -2,6 +2,9 @@ import { test, expect } from "@playwright/test";
 test("plik SOR → weryfikacja → pismo → zatwierdzenie → DOCX", async ({
   page,
 }) => {
+  await page.route("https://tile.openstreetmap.org/**", (route) =>
+    route.abort(),
+  );
   const name = "E2E " + Date.now();
   await page.goto("/");
   await page
@@ -37,7 +40,25 @@ test("plik SOR → weryfikacja → pismo → zatwierdzenie → DOCX", async ({
   await page.getByRole("button", { name: "Pobierz DOCX" }).click();
   expect((await download).suggestedFilename()).toMatch(/-v2.docx$/);
   await expect(page.getByText("Pobranie zatwierdzonego DOCX")).toBeVisible();
+  const layers = ["cycling", "tram"].map((layer) =>
+    page.waitForResponse(
+      (r) => r.url().endsWith("/map/poznan/" + layer) && r.ok(),
+    ),
+  );
   await page.getByRole("button", { name: "Mapa", exact: true }).click();
+  await expect(
+    page.getByText(/Nie udało się pobrać części podkładu/),
+  ).toBeVisible();
+  for (const response of await Promise.all(layers)) {
+    expect((await response.json()).features.length).toBeGreaterThan(0);
+  }
+  const tram = page.getByRole("button", { name: "Torowiska tramwajowe" });
+  await expect(tram).toHaveAttribute("aria-pressed", "false");
+  await tram.click();
+  await expect(tram).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Trasy rowerowe" }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByText("4 przypadków bez potwierdzonego miejsca zdarzenia."),
   ).toBeVisible();
