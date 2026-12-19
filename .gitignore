@@ -1,4 +1,3 @@
-cat > .gitignore <<'EOF'
 .env
 .env.*
 !.env.example
@@ -22,4 +21,8 @@ uploads/
 exports/
 *.dcm
 *.dicom
-EOF
+test-results/
+playwright-report/
+*.tsbuildinfo
+.ruff_cache/
+.DS_Store

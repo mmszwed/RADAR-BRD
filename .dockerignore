@@ -1,0 +1,12 @@
+**
+!backend
+!backend/**
+!config
+!config/**
+!contracts
+!contracts/**
+!data
+!data/synthetic
+!data/synthetic/**
+backend/.venv
+**/__pycache__

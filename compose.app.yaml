@@ -1,44 +1,70 @@
-# Target full stack: requires backend/Dockerfile, frontend/Dockerfile and code.
-# Run with: docker compose -f compose.yaml -f compose.app.yaml up --build
+x-app: &app
+  build: {context: ., dockerfile: backend/Dockerfile}
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  volumes:
+    - radar_roles:/run/radar:ro
+  restart: unless-stopped
+x-runtime: &runtime
+  DB_HOST: db
+  DB_PORT: 5432
+  POSTGRES_DB: ${POSTGRES_DB:-radar_brd}
+  RADAR_DB_ROLES: /run/radar/roles.json
+  LLM_MODE: ${LLM_MODE:-mock}
+  PCSS_API_URL: ${PCSS_API_URL:-https://llm.hpc.psnc.pl/v1/chat/completions}
+  PCSS_MODEL: ${PCSS_MODEL:-Bielik-11B-v3.0-Instruct}
+  MIN_PUBLIC_CELL_COUNT: ${MIN_PUBLIC_CELL_COUNT:-5}
+  MIN_CLUSTER_CASES: ${MIN_CLUSTER_CASES:-1}
+  WEIGHT_SHARE: ${WEIGHT_SHARE:-0.15}
+  WEIGHT_DIRECTNESS: ${WEIGHT_DIRECTNESS:-0.60}
+  WEIGHT_COVERAGE: ${WEIGHT_COVERAGE:-0.25}
 services:
   migrate:
-    build: ./backend
-    env_file: .env
-    command: ["alembic", "upgrade", "head"]
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment:
+      DB_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-radar_brd}
+      POSTGRES_USER: ${POSTGRES_USER:-radar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      ROLE_OUTPUT: /run/radar/roles.json
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.provision"]
+    volumes: [radar_roles:/run/radar]
     depends_on:
       db:
         condition: service_healthy
     restart: "no"
   backend:
-    build: ./backend
-    env_file: .env
-    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-    ports:
-      - "127.0.0.1:8000:8000"
-    volumes:
-      - radar_exports:/app/exports
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    restart: unless-stopped
+    <<: *app
+    environment:
+      <<: *runtime
+      DEMO_AUTH_ENABLED: ${DEMO_AUTH_ENABLED:-true}
+      ALLOW_REAL_IMPORT: ${ALLOW_REAL_IMPORT:-false}
+      RADAR_ACCOUNTS: ${RADAR_ACCOUNTS:-[]}
+      LLM_MAX_ATTEMPTS: ${LLM_MAX_ATTEMPTS:-3}
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready',timeout=3).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    ports: ["127.0.0.1:${RADAR_API_PORT:-8000}:8000"]
   worker:
-    build: ./backend
-    env_file: .env
+    <<: *app
+    environment:
+      <<: *runtime
+      PCSS_API_KEY: ${PCSS_API_KEY:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-90}
+      LLM_CONCURRENCY: ${LLM_CONCURRENCY:-2}
     command: ["python", "-m", "app.worker"]
-    volumes:
-      - radar_exports:/app/exports
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-    restart: unless-stopped
   frontend:
     build: ./frontend
     environment:
       BACKEND_INTERNAL_URL: http://backend:8000
-    ports:
-      - "127.0.0.1:3000:3000"
+    ports: ["127.0.0.1:${RADAR_UI_PORT:-3000}:3000"]
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 volumes:
-  radar_exports:
+  radar_roles:

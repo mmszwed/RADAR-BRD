@@ -1,31 +1,91 @@
-# RADAR BRD — pakiet startowy dla Codexa
+# RADAR BRD · Poznań
 
-**Cel:** automatycznie przekształcać dokumentację SOR dotyczącą rowerów i hulajnóg oraz dane miejskie w uzasadnione, gotowe do weryfikacji, podpisania i wysłania sprawy urzędowe. Interfejs ma być prosty: problem → dowody → działanie → gotowy dokument.
+RADAR BRD prowadzi analityka i urzędnika od importu notatek SOR przez weryfikację dowodów do zatwierdzonej wersji pisma w DOCX. Dostarczona próbka zawiera cztery fikcyjne przypadki i pięć notatek. Dwa przypadki mają potwierdzony uraz. We wszystkich czterech lokalizacja zdarzenia jest nieustalona.
 
 ## Start
-1. Rozpakuj pakiet do nowego repozytorium (pliki w jego katalogu głównym).
-2. W terminalu: `git init`, następnie `cp .env.example .env`.
-3. Ustaw własne hasło bazy i klucz PCSS w lokalnym `.env`. Nie commituj klucza ani danych medycznych.
-4. `docker compose up -d db` uruchamia PostgreSQL/PostGIS. 
-5. Otwórz repo w Codexie i przekaż polecenie z `AGENTS.md` oraz `docs/07_IMPLEMENTATION.md`.
-6. Po utworzeniu aplikacji i Dockerfile uruchom pełny system: `docker compose -f compose.yaml -f compose.app.yaml up --build`.
 
-## Dokumentacja (kolejność czytania)
-- [PRD](docs/01_PRD.md) — produkt, użytkownicy, funkcje i granice.
-- [Architektura i stack](docs/02_ARCHITECTURE.md) — komponenty, przepływy, deployment.
-- [Dane i baza](docs/03_DATA_MODEL.md) — encje, model medyczny, geolokalizacja.
-- [Integracja LLM](docs/04_LLM.md) — endpoint PCSS, schemat, prompty, walidacja.
-- [API](docs/05_API.md) — kontrakty frontend/backend.
-- [UX i workflow](docs/06_UX_WORKFLOW.md) — ekrany, dokument, zatwierdzenie.
-- [Implementacja i testy](docs/07_IMPLEMENTATION.md) — podział prac, DoD, scenariusz demo.
-- [Bezpieczeństwo i jakość](docs/08_SECURITY_QUALITY.md).
-- [Roadmapa](docs/09_ROADMAP.md).
-- `contracts/medical-extraction.schema.json` — przykładowy ścisły kontrakt wyników AI.
-- `config/interventions.json` — demonstracyjny katalog działań (do zatwierdzenia przez specjalistę).
-- `compose.yaml`, `compose.app.yaml`, `.env.example` — konfiguracja startowa.
-- `AGENTS.md` — instrukcje dla agentów kodujących.
+Wymagany jest Docker z Compose v2. W katalogu RADAR-BRD wykonaj:
 
-**Status:** specyfikacja i konfiguracja startowa; brak zaimplementowanego frontendu/back-endu. Endpoint i model PCSS pochodzą z informacji zespołu; nie sprawdzano połączenia bez klucza. Dane demonstracyjne muszą być jawnie oznaczone. Nie zakładamy, że SOR reprezentuje wszystkie wypadki w Poznaniu.
+```sh
+# Tylko przy pierwszym uruchomieniu, jeśli brakuje lokalnej konfiguracji
+test -f .env || cp .env.example .env
+```
 
-## Próbki
-`data/synthetic/sor_demo.csv` zawiera 4 fikcyjne przypadki i 5 notatek, a `contracts/medical-extraction.example.json` jest walidowanym przykładem wyniku dla SYN-001 (referencje notatek N1/N2 należy przypisać podczas importu). To mały fixture testowy, nie zbiór do wyznaczania statystyk miasta. Na Macu ARM sprawdź dostępność manifestu obrazu PostGIS; jeśli nie ma wersji ARM64, użyj zgodnego obrazu lub jawnego linux/amd64 z emulacją po weryfikacji.
+Ustaw własne POSTGRES_PASSWORD w .env przed utworzeniem wolumenu. Domyślny LLM_MODE=mock pozwala uruchomić demonstrację bez klucza. Pierwsze budowanie obrazów wymaga pobrania zależności.
+
+```sh
+docker compose -f compose.yaml -f compose.app.yaml up -d --build
+docker compose -f compose.yaml -f compose.app.yaml ps
+```
+
+Panel działa pod [localhost:3000](http://localhost:3000). Kontrakt API jest dostępny w [OpenAPI](http://localhost:8000/docs), a gotowość usług można sprawdzić przez [proxy Next.js](http://localhost:3000/api/v1/health/ready). PostgreSQL 16 z PostGIS używa wolumenu radar_db. Migrator jednorazowo wykonuje Alembic i nadaje prawa dwóm loginom SQL. Hasła loginów zapisuje w lokalnym wolumenie radar_roles. Kontenery aplikacyjne odczytują ten wolumen. Klucz PCSS jest przekazywany tylko workerowi. Obraz PostGIS działa na tym Macu ARM przez emulację linux/amd64.
+
+## Demonstracja od CSV do DOCX
+
+1. Jako **Analityk · demo** wybierz **Źródła i jakość → Wczytaj próbkę SOR**. Ten sam importer przyjmuje własny syntetyczny CSV, pozwala przypisać nagłówki, obejrzeć podgląd i raport błędnych wierszy. Plik ma limit 5 MB. Rozpoznawane kodowania to UTF-8 z opcjonalnym BOM i Windows-1250. Obsługiwane separatory to przecinek, średnik i tabulator.
+2. Poczekaj na zakończenie ekstrakcji. **Przegląd** pokazuje liczby z SQL. **Źródła i jakość** pokazują stan zadań, procent przetworzenia, przypadki do weryfikacji i braki. Mock ma adnotacje dla tekstów dostarczonej próbki. Inny tekst trafia do kolejki analityka. Analityk może porównać wynik z notatką, poprawić go, zatwierdzić lub odrzucić z uzasadnieniem.
+3. Wybierz **Urzędnik · demo**, ten sam zbiór i **Otwórz paszport**. Przy zmienionych filtrach użyj **Problemy → Przelicz problemy**. Paszport zawiera okres, licznik i mianownik, pokrycie lokalizacji, mechanizm, działania, składniki oceny i alternatywy. Wiarygodność katalogu wymaga potwierdzenia przez inżyniera. Dla tej próbki proponowane działanie ma zakres ogólnomiejski.
+4. Wybierz **Utwórz projekt sprawy → Edytuj projekt**. Wpisz demonstracyjnego adresata, zapisz wersję i wybierz **Przekaż do zatwierdzenia**. Po sprawdzeniu treści oraz adresata zaznacz potwierdzenie i wybierz **Zatwierdź wersję → Pobierz DOCX**. Historia rejestruje wersje, akceptację i eksport. Oznaczenie faktycznego przekazania wymaga osobnego potwierdzenia i powodu.
+5. Na **Mapie** przełączaj warstwy i filtry. Próbka nie ma punktów medycznych. Osobna warstwa pokazuje fikcyjną infrastrukturę i zgłoszenie. Mapa działa bez zewnętrznych kafli i geokodera. Obiekty mają też wykaz tekstowy dostępny bez WebGL.
+
+Próbkę można również wczytać przez tę samą ścieżkę HTTP poleceniem:
+
+```sh
+docker compose -f compose.yaml -f compose.app.yaml exec -T backend python -m app.seed_demo
+```
+
+## Dostęp i PCSS
+
+Lokalne role demonstracyjne działają wyłącznie na zbiorach synthetic. Przełącznik ról służy do prezentacji. Konta imienne ustawia się przez RADAR_ACCOUNTS jako tablicę obiektów z polami actor, role, token i datasets. Dopuszczone role to analyst, officer i manager. Datasets zawiera nazwy dozwolonych źródeł. Token jest obsługiwany w panelu **Konto imienne** oraz jako Bearer w API. Dla środowiska imiennego ustaw DEMO_AUTH_ENABLED=false. Wysłanie rzeczywistego pliku wymaga dodatkowo ALLOW_REAL_IMPORT=true, trybu PCSS, uprawnionego analityka oraz potwierdzenia uprzedniej anonimizacji i dopuszczenia materiału. Aplikacja nie anonimizuje samodzielnie swobodnego tekstu.
+
+Ustaw LLM_MODE=pcss i PCSS_API_KEY w lokalnym .env i odtwórz usługi poleceniem startowym. Worker korzysta z https://llm.hpc.psnc.pl/v1/chat/completions i modelu Bielik-11B-v3.0-Instruct. Wysyła pseudolosową referencję przypadku, ograniczony zestaw nagłówków notatki oraz dopuszczony tekst. Pomija źródłowy identyfikator pacjenta i narodowość. Każdy rzeczywisty wynik modelu wymaga analityka przed publikacją. Kolejka ponawia timeout, 429 i 5xx, respektuje Retry-After i domyślnie wykonuje maksymalnie trzy próby. Po naprawie konfiguracji analityk może ponowić nieudane zadanie.
+
+Niezależna próba połączenia przesyła jedno ustalone fikcyjne zdanie. Działa także przy LLM_MODE=mock i wymaga ważnego klucza:
+
+```sh
+docker compose -f compose.yaml -f compose.app.yaml exec -T worker python -m app.smoke_pcss
+```
+
+Sprawdzono rzeczywisty endpoint, model, obsługę response_format=json_schema oraz zgodność wartości bicycle i cytatu na tej próbce. Do pomiaru jakości klinicznej wciąż potrzebny jest niezależnie oceniony zbiór.
+
+## Model danych i reguły
+
+- Przypadek jest unikalny w obrębie źródła i trybu. Import rozróżnia przypadek, wersje notatek, ustalenia medyczne oraz opcjonalne zdarzenie drogowe. Wielu urazów jednego przypadku nie sumuje się jako wielu przypadków. Powtórzenie importu jest idempotentne.
+- Opcjonalne kolumny typ_zrodla, modalnosc i status_opisu zachowują metadane wcześniej sporządzonego opisu. Wartości obejmują odpowiednio clinical_note/radiology_report/hospital_diagnosis/other, XR/CT/MR/US/OTHER/unknown i final/preliminary/amended/unknown. Opisy i oznaczenia badań pozostają w schemacie restricted.
+- Etap miejski otrzymuje zatwierdzone kategorie oraz niejawne referencje. Cytaty, źródłowe klucze i uzasadnienia korekt pozostają w strefie ograniczonej. Widok jakości udostępnia liczności. Domyślną podstawą czasu jest data kontaktu. Filtr dzielnicy wymaga zweryfikowanego miejsca zdarzenia.
+- Ranking najpierw sprawdza warunki katalogu, następnie łączy bezpośredniość działania, pokrycie lokalizacji i udział przypadków. Wagi oraz minimalną liczność grupy definiuje .env.example. Liczebności i podstawa źródłowa są zamrażane przy tworzeniu projektu. Edycja zatwierdzonego pisma tworzy nową wersję wymagającą akceptacji.
+- [Portal demonstracyjny mieszkańca](http://localhost:3000/mieszkancy) publikuje wyłącznie zbiorczą liczebność syntetycznej próbki po przekroczeniu lub osiągnięciu progu (domyślnie 5). Publiczne filtry są wyłączone. Zgłoszenie tekstowe można śledzić kodem odbioru. Analityk widzi sąsiednie zgłoszenia tej samej kategorii do 50 m i decyduje o publikacji punktu. Warstwa miejska zawiera wyłącznie kategorię i geometrię. Zgłoszenie nie zwiększa liczby przypadków SOR.
+
+## Weryfikacja
+
+Pełny odbiór wymaga dodatkowo Node.js 22.13+ i lokalnego Google Chrome. Skrypt tworzy osobny projekt Compose z pustą bazą i losowymi portami localhost, uruchamia migracje, Ruff, pytest, sprawdzenie TypeScript, ESLint i Playwright. Po teście usuwa kontenery i wolumeny tej instancji. Operacyjny zbiór demonstracyjny zachowuje stan.
+
+```sh
+./scripts/test-stack.sh
+python3 scripts/check-secrets.py
+```
+
+Praca nad pojedynczym modułem:
+
+```sh
+cd backend
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check app migrations tests
+cd ../frontend
+npm ci
+npm run typecheck
+npm run lint
+npm run build
+```
+
+Lokalne pytest bez RADAR_TEST_DB=1 pomija testy wymagające migrowanego PostGIS. Pełny odbiór wykonuje je na prawdziwej bazie. Do oceny na oznaczonych danych służy python -m app.quality GOLD.jsonl PREDICTIONS.jsonl uruchamiane w strefie ograniczonej. Każdy wiersz ma strukturę kontraktu, z tym samym case_ref w parze plików. Wynik zawiera TP, FP, FN, precision, recall, F1 i liczbę nieznanych wartości per pole, oddzielnie dla statusów urazu.
+
+## Dokumentacja i granice wdrożenia
+
+[Zadania](TASKS.md) · [Checkpointy](CHECKPOINTS.md) · [Postęp i wyniki](PROGRESS.md) · [Decyzje implementacyjne](docs/10_DECISIONS.md)
+
+[PRD](docs/01_PRD.md) · [Architektura](docs/02_ARCHITECTURE.md) · [Dane](docs/03_DATA_MODEL.md) · [LLM](docs/04_LLM.md) · [API](docs/05_API.md) · [UX](docs/06_UX_WORKFLOW.md) · [Implementacja](docs/07_IMPLEMENTATION.md) · [Bezpieczeństwo](docs/08_SECURITY_QUALITY.md) · [Roadmapa](docs/09_ROADMAP.md)
+
+MVP obejmuje lokalny obieg pisma do eksportu i ręcznego odnotowania przekazania. Rzeczywisty podpis elektroniczny, EZD, automatyczna wysyłka, zewnętrzne źródła miejskie i integracje medyczne wymagają odrębnego wdrożenia. Dokumentacja SOR w tym zakresie nie daje mianownika ekspozycji ani pełnej liczby wypadków w mieście. Przed pilotażem pozostają uzgodnienia z dostawcami i IOD, procedury dostępu i retencji, backup i odtwarzanie, katalog zatwierdzony przez specjalistę oraz ocena ekstrakcji na niezależnych danych.
