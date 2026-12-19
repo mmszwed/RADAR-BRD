@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 COPY backend/requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir -r requirements.txt
 COPY backend/ .
 COPY prototypes/reguly /app/prototypes/reguly
 COPY prototypes/dane_miejskie/osm/drogi_rowerowe.geojson prototypes/dane_miejskie/osm/torowiska_tramwajowe.geojson /app/prototypes/dane_miejskie/osm/

@@ -9,12 +9,20 @@ import json
 from collections import Counter
 from datetime import datetime
 from io import BytesIO
+from pathlib import Path
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from docx import Document
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import ListFlowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.city_map import check_place
 from app.city_reports import LINK_METERS, PROBLEMS, READERS, SOURCE_URL, _case_locations
@@ -532,4 +540,86 @@ def document_docx(id: UUID, user=Depends(READERS)):
         out.getvalue(),
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         headers={"Content-Disposition": f'attachment; filename="{c["number"].replace("/", "-")}.docx"'},
+    )
+
+
+FONTS = [
+    (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    ),
+    ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf"),
+]
+
+
+def _font():
+    """A TrueType font with Polish glyphs; the built-in PDF fonts cannot render ą, ę, ł, ś, ź, ż."""
+    if "Doc" not in pdfmetrics.getRegisteredFontNames():
+        regular, bold = next((pair for pair in FONTS if Path(pair[0]).exists()), (None, None))
+        if not regular:
+            fail(500, "PDF_FONT_MISSING")
+        pdfmetrics.registerFont(TTFont("Doc", regular))
+        pdfmetrics.registerFont(TTFont("Doc-Bold", bold))
+    return "Doc"
+
+
+def _escape(text):
+    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+@router.get("/inbox/{id}/document.pdf")
+def document_pdf(id: UUID, user=Depends(READERS)):
+    c = compose(passport_of(id, user))
+    font = _font()
+    base = getSampleStyleSheet()
+    body = base["BodyText"].clone("body", fontName=font, fontSize=10, leading=14)
+    small = body.clone("small", fontSize=8, leading=11, textColor=colors.grey)
+    h1 = base["Title"].clone("h1", fontName=font + "-Bold", fontSize=15, leading=19, alignment=0)
+    h2 = base["Heading2"].clone("h2", fontName=font + "-Bold", fontSize=11, leading=15, spaceBefore=8)
+    bullets = lambda lines: ListFlowable(  # noqa: E731
+        [Paragraph(_escape(x), body) for x in lines],
+        bulletType="bullet",
+        leftIndent=12,
+        bulletFontName=font,
+    )
+    story = [
+        Paragraph(
+            "ZATWIERDZONO" if c["status"] == "approved" else "PROJEKT — wymaga weryfikacji i podpisu", small
+        ),
+        Paragraph(_escape(c["subject"]), h1),
+        Paragraph(f"{c['number']} · {c['date']}", small),
+        Spacer(1, 6),
+        Paragraph("<b>Adresat:</b> " + _escape(c["recipient"]), body),
+        Spacer(1, 6),
+        *[Paragraph(_escape(x), body) for x in c["body"]],
+        Paragraph("Dowody", h2),
+    ]
+    table = Table(
+        [
+            [Paragraph(_escape(e["label"]), body), Paragraph(_escape(e["value"]), body)]
+            for e in c["evidence"]
+        ],
+        colWidths=[7 * cm, 9.5 * cm],
+    )
+    table.setStyle(
+        TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.grey), ("VALIGN", (0, 0), (-1, -1), "TOP")])
+    )
+    story.append(table)
+    story.append(Paragraph("Proponowane działania", h2))
+    for h in c["horizons"]:
+        story += [
+            Paragraph("<b>" + h["horizon"] + "</b>", body),
+            bullets(h["items"] or ["brak propozycji"]),
+        ]
+    for title, lines in (("Źródła", c["sources"]), ("Ograniczenia", c["limitations"])):
+        story += [Paragraph(title, h2), bullets(lines)]
+    story += [Spacer(1, 24), Paragraph("Data i podpis osoby uprawnionej: ________________________", body)]
+    out = BytesIO()
+    SimpleDocTemplate(out, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, title=c["subject"]).build(
+        story
+    )
+    return Response(
+        out.getvalue(),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{c["number"].replace("/", "-")}.pdf"'},
     )

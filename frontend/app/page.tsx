@@ -42,6 +42,7 @@ import {
 import { Sources, ImportResult } from "../components/Source";
 import { CaseFile } from "../components/CaseFile";
 import { CityReports } from "../components/CityReports";
+import { CityOverview } from "../components/CityOverview";
 import { InboxPanel } from "../components/Inbox";
 const MapPanel = dynamic(() => import("../components/MapPanel"), {
   ssr: false,
@@ -574,6 +575,7 @@ export default function Dashboard() {
             <Sources
               key={token + ds}
               api={api}
+              token={token}
               run={run}
               onImport={imported}
               onDemo={demo}
@@ -584,23 +586,31 @@ export default function Dashboard() {
               updated={refresh}
             />
           ) : !ds ? (
-            <section className="panel empty">
-              <div className="tile">
-                <Database />
-              </div>
-              <h2>Wybierz źródło danych</h2>
-              <p>Do rozpoczęcia analizy potrzebny jest zbiór przypadków SOR.</p>
-              {session?.role === "analyst" && (
-                <button className="primary" disabled={busy} onClick={demo}>
-                  <FlaskConical size={16} />
-                  Wczytaj próbkę SOR
-                </button>
+            <>
+              {tab === "home" && (
+                <CityOverview api={api} onOpen={(t) => navTo(t)} />
               )}
-            </section>
+              <section className="panel empty">
+                <div className="tile">
+                  <Database />
+                </div>
+                <h2>Wybierz źródło danych</h2>
+                <p>
+                  Do rozpoczęcia analizy potrzebny jest zbiór przypadków SOR.
+                </p>
+                {session?.role === "analyst" && (
+                  <button className="primary" disabled={busy} onClick={demo}>
+                    <FlaskConical size={16} />
+                    Wczytaj próbkę SOR
+                  </button>
+                )}
+              </section>
+            </>
           ) : (
             <>
               {tab === "home" && (
                 <div className="stack">
+                  <CityOverview api={api} onOpen={(t) => navTo(t)} />
                   <div className="metrics">
                     {[
                       {

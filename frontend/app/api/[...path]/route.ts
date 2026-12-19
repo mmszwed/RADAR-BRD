@@ -5,7 +5,7 @@ async function forward(
   ctx: { params: Promise<{ path: string[] }> },
 ) {
   const { path } = await ctx.params;
-  if (path[0] !== "v1" || path.some((s) => !/^[\w-]+$/.test(s)))
+  if (path[0] !== "v1" || path.some((s) => !/^[\w-]+(\.(pdf|docx))?$/.test(s)))
     return new Response(null, { status: 404 });
   const base = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
   const headers = new Headers();
@@ -32,4 +32,4 @@ async function forward(
   }
   return new Response(response.body, { status: response.status, headers: out });
 }
-export { forward as GET, forward as POST, forward as PATCH };
+export { forward as GET, forward as POST, forward as PATCH, forward as PUT };

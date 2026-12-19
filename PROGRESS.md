@@ -87,3 +87,12 @@ W Chrome sprawdzono podkład OSM, trasy rowerowe i torowiska w zakładce Mapa dl
 - Zatwierdzanie zbiorcze tylko usterek (`POST /inbox/approve-batch`); wnioski wymagają indywidualnej decyzji.
 - Paszport: lata, statusy, podmioty, SOR w pobliżu, liczniki rowerowe, źródła, historia; horyzonty doraźne / organizacyjne / infrastrukturalne z odrzuceniem nieuzasadnionych działań wg mapy.
 - Pismo z wielu źródeł: `GET /inbox/{id}/document` i `.docx`. Frontend: zakładka „Skrzynka”.
+
+### C10 · finalizacja demo T14 + odbiór · 19.12.2026
+
+- Eksport PDF pisma ze skrzynki (`GET /inbox/{id}/document.pdf`, reportlab + DejaVu dla polskich znaków).
+- Zdjęcia w zgłoszeniach mieszkańców (0014 `restricted.citizen_photos`): zmniejszane w przeglądarce, na serwerze weryfikowane i przekodowane do JPEG bez EXIF/GPS; podgląd w moderacji.
+- UX: panel „Miasto w liczbach” na przeglądzie; pośrednik API przepuszcza `.pdf`/`.docx` i PUT (wcześniej pobieranie pism i zapis progów zwracały 404/405).
+- Wydajność (`scripts/perf_test.py`, 10 równoległych użytkowników, 500 żądań): 0 błędów, mediana 0,2–0,9 s, p95 ≤ 1,4 s.
+- E2E `frontend/tests/city.spec.ts`: przegląd → zgłoszenia → mapa; skrzynka (paszport, PDF, zatwierdzenie zbiorcze); zdjęcie mieszkańca → moderacja. 3/3 na lokalnym stosie. `scripts/test-stack.sh` wczytuje dane miejskie przed E2E.
+- Scenariusz dla jury: `docs/SCENARIUSZ_PREZENTACJI.md`.

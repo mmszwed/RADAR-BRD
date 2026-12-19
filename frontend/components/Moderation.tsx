@@ -1,22 +1,32 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Api, List, Run } from "./api";
+import { Api, List, Run, request } from "./api";
 type Report = {
   id: string;
   description: string;
   latitude: number;
   longitude: number;
   nearby: number;
+  has_photo?: boolean;
 };
 export function Moderation({
   api,
+  token,
   ds,
   run,
 }: {
   api: Api;
+  token: string;
   ds: string;
   run: Run;
 }) {
+  const [photos, setPhotos] = useState<Record<string, string>>({});
+  const showPhoto = (id: string) =>
+    run(async () => {
+      const res = await request(token, "/citizen/moderation/" + id + "/photo");
+      const href = URL.createObjectURL(await res.blob());
+      setPhotos((p) => ({ ...p, [id]: href }));
+    });
   const [rows, setRows] = useState<Report[]>([]),
     [seq, setSeq] = useState(0),
     [err, setErr] = useState("");
@@ -44,6 +54,18 @@ export function Moderation({
             {r.latitude}, {r.longitude} · zgłoszenia tej kategorii do 50 m:{" "}
             {r.nearby}
           </small>
+          {r.has_photo &&
+            (photos[r.id] ? (
+              <p>
+                <img
+                  src={photos[r.id]}
+                  alt="Zdjęcie dołączone przez mieszkańca"
+                  style={{ maxWidth: 320, display: "block" }}
+                />
+              </p>
+            ) : (
+              <button onClick={() => showPhoto(r.id)}>Pokaż zdjęcie</button>
+            ))}
           <div className="actions">
             {[
               ["published", "Opublikuj punkt z kategorią"],

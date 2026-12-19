@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 const categories: Record<string, string> = {
   surface: "Nawierzchnia",
@@ -26,6 +26,10 @@ export default function Portal() {
     [description, setDescription] = useState(""),
     [lat, setLat] = useState(""),
     [lon, setLon] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null),
+    [photoPreview, setPhotoPreview] = useState<string | null>(null),
+    [photoErr, setPhotoErr] = useState(""),
+    fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     fetch("/api/v1/public/summary")
       .then((r) => {
@@ -54,12 +58,52 @@ export default function Portal() {
       if (data.receipt) {
         setReceipt(data.receipt);
         setDescription("");
+        setPhoto(null);
+        setPhotoPreview(null);
+        if (fileRef.current) fileRef.current.value = "";
       }
       setStatus(data.status);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Błąd połączenia.");
     } finally {
       setBusy(false);
+    }
+  }
+  function clearPhoto() {
+    setPhoto(null);
+    setPhotoPreview(null);
+    setPhotoErr("");
+    if (fileRef.current) fileRef.current.value = "";
+  }
+  async function onPhoto(file: File | undefined) {
+    clearPhoto();
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) {
+      setPhotoErr("Plik jest większy niż 15 MB. Wybierz mniejsze zdjęcie.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw Error("brak canvas");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+      const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+      if (b64.length > 3000000) {
+        setPhotoErr("Zdjęcie jest zbyt duże. Wybierz inne zdjęcie.");
+        return;
+      }
+      setPhoto(b64);
+      setPhotoPreview(dataUrl);
+    } catch {
+      setPhotoErr("Nie udało się wczytać zdjęcia. Wybierz plik graficzny.");
+      if (fileRef.current) fileRef.current.value = "";
     }
   }
   return (
@@ -103,6 +147,7 @@ export default function Portal() {
                     description,
                     latitude: Number(lat),
                     longitude: Number(lon),
+                    ...(photo ? { photo } : {}),
                   });
                 }}
               >
@@ -129,6 +174,37 @@ export default function Portal() {
                     onChange={(e) => setDescription(e.target.value)}
                   />
                 </label>
+                <label>
+                  Zdjęcie (opcjonalnie)
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => onPhoto(e.target.files?.[0])}
+                  />
+                </label>
+                <small>
+                  Zdjęcie jest zmniejszane w przeglądarce, a dane z aparatu (np.
+                  lokalizacja GPS) są usuwane przed wysłaniem.
+                </small>
+                {photoErr && (
+                  <p role="alert" className="alert">
+                    {photoErr}
+                  </p>
+                )}
+                {photoPreview && (
+                  <div className="stack">
+                    <img
+                      src={photoPreview}
+                      alt="Podgląd zdjęcia"
+                      style={{ maxWidth: 160 }}
+                    />
+                    <button type="button" onClick={clearPhoto}>
+                      Usuń zdjęcie
+                    </button>
+                  </div>
+                )}
                 <div className="formgrid">
                   <label>
                     Szerokość geograficzna

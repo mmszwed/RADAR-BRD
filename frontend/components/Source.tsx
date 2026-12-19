@@ -41,6 +41,7 @@ const defaults: Record<string, string> = {
 };
 export function Sources({
   api,
+  token,
   run,
   onImport,
   onDemo,
@@ -51,6 +52,7 @@ export function Sources({
   updated,
 }: {
   api: Api;
+  token: string;
   run: Run;
   onImport: (r: ImportResult) => Promise<void>;
   onDemo: () => void;
@@ -269,7 +271,9 @@ export function Sources({
           </div>
         </section>
       )}
-      {analyst && ds && <Moderation api={api} ds={ds} run={run} />}
+      {analyst && ds && (
+        <Moderation api={api} token={token} ds={ds} run={run} />
+      )}
       {analyst && ds && <Jobs api={api} ds={ds} run={run} />}
       {summary && (
         <section className="panel">

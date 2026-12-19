@@ -348,13 +348,13 @@ export function InboxPanel({
     act(async () => {
       setDoc(await api<Doc>("/inbox/" + id + "/document"));
     });
-  const download = (id: string) =>
+  const download = (id: string, ext: "docx" | "pdf", name: string) =>
     act(async () => {
-      const res = await request(token, "/inbox/" + id + "/document.docx");
+      const res = await request(token, "/inbox/" + id + "/document." + ext);
       const href = URL.createObjectURL(await res.blob());
       const a = document.createElement("a");
       a.href = href;
-      a.download = "pismo-" + id.slice(0, 8) + ".docx";
+      a.download = name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(href), 3000);
     });
@@ -748,8 +748,32 @@ export function InboxPanel({
             <button disabled={busy} onClick={() => preview(passport.id)}>
               Podgląd pisma
             </button>
-            <button disabled={busy} onClick={() => download(passport.id)}>
+            <button
+              disabled={busy}
+              onClick={() =>
+                download(
+                  passport.id,
+                  "docx",
+                  "pismo-" + passport.id.slice(0, 8) + ".docx",
+                )
+              }
+            >
               <Download size={16} /> Pobierz .docx
+            </button>
+            <button
+              disabled={busy}
+              onClick={() =>
+                download(
+                  passport.id,
+                  "pdf",
+                  (
+                    passport.document?.number ??
+                    "pismo-" + passport.id.slice(0, 8)
+                  ).replace(/[\\/:*?"<>|\s]+/g, "-") + ".pdf",
+                )
+              }
+            >
+              <Download size={16} /> Pobierz PDF
             </button>
           </div>
 
