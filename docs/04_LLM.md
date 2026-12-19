@@ -51,12 +51,14 @@ Cel: algorytm robi większość pracy, a Bielik tylko przypadki niepewne. Mniej 
 
 **Zgłoszenia mieszkańców (F13):** krok 1 to kategoria aplikacji (publiczny format Smart City ma tylko kategorię, więc filtr kończy się tutaj, bez LLM), krok 2 to słowa kluczowe i 16 kodów problemów (SYGNALIZACJA_AWARIA, KROTKIE_ZIELONE, PORZUCONA_HULAJNOGA, ZASTAWIONY_CHODNIK, BRAK_PRZEJSCIA, NIEBEZPIECZNE_PRZEJSCIE, PREDKOSC, WIDOCZNOSC, TOROWISKO, PRZYSTANEK, OSWIETLENIE, ZNAK, SLISKO, KRAWEZNIK, NAWIERZCHNIA_ROWEROWA, DZIURA; bez negacji, bo „nie działa” to problem), krok 3 to LLM dla niepewnych. Format odpowiedzi: `transportowe`, `tryb`, `problem`, `typ (usterka/zagrożenie)`, `pilne`, `cytat`.
 
+Kod, słownik i zbiory testowe: [prototypes/](../prototypes/README.md) (`python3 -I prototypes/reguly/silnik.py ocen`).
+
 **Wynik prototypu na danych syntetycznych różnych autorów** (100 notatek SOR w 10 stylach, 120 zgłoszeń):
 
 | Miara | Wynik |
 |---|---|
 | Notatki rozwiązane bez LLM | 89% (na 1 500 notatkach jednego generatora: 96%) |
-| Tryb / mechanizm / druga strona | 88% / 96% / 86% |
+| Tryb / mechanizm / druga strona | 88% / 96% / 90% |
 | Przyczyny | precyzja 90%, czułość 82% |
 | Ulica / typ miejsca / kask / ciężkość | 83% / 82% / 100% / 97% |
 | Filtr transportowy zgłoszeń | trafność 96% (precyzja 100%, czułość 94%) |

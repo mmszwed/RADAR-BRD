@@ -1,6 +1,6 @@
 # Analiza przyczyn wypadków i automatyzacja
 
-Stan: 19.12.2026. Analiza na danych publicznych opisanych w [11_ZRODLA_DANYCH.md](11_ZRODLA_DANYCH.md). Silnik reguł i słownik opisuje [04_LLM.md](04_LLM.md), sekcja „Etap 0”. Prototyp silnika (`silnik.py`, `slownik.py`) istnieje poza repo i zostanie przeniesiony do backendu w zadaniu T19.
+Stan: 19.12.2026. Analiza na danych publicznych opisanych w [11_ZRODLA_DANYCH.md](11_ZRODLA_DANYCH.md). Silnik reguł i słownik opisuje [04_LLM.md](04_LLM.md), sekcja „Etap 0”. Prototyp silnika i słownika jest w [prototypes/reguly/](../prototypes/README.md); do backendu trafi w zadaniu T19.
 
 ## 1. Co mówią dane: główne wnioski
 
@@ -58,7 +58,7 @@ Kody przyczyn są te same co w słowniku reguł (T19). Docelowo tabela trafi do 
 |---|---|
 | tryb (rower / hulajnoga / pieszy…) | 88% |
 | mechanizm (upadek / zderzenie / potrącenie…) | 96% |
-| druga strona | 86% |
+| druga strona | 90% |
 | przyczyny | precyzja 90%, czułość 82% |
 | typ miejsca | 82% |
 | ulica | 83% |

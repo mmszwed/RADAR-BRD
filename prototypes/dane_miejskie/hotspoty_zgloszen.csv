@@ -1,0 +1,436 @@
+lat;lon;kategoria;subkategoria;liczba_zgloszen;suma_poparc;adres;osiedle;glowny_adresat;pierwsze;ostatnie
+52.35455;16.98538;Drogi;uszkodzony chodnik/ulica;51;137;Strzyżowska;Krzesiny-Pokrzywno-Garaszewo;ZDM;2021-02-20;2026-07-24
+52.41138;16.89609;Drogi;uszkodzony chodnik/ulica;50;23;Szamarzewskiego;Jeżyce;ZDM;2021-05-15;2026-08-26
+52.36202;17.03148;Drogi;uszkodzony chodnik/ulica;43;223;Dereniowa;Szczepankowo-Spławie-Krzesinki;ZDM;2022-02-28;2026-11-24
+52.35672;16.97554;Drogi;uszkodzony chodnik/ulica;42;34;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2021-11-29;2026-12-11
+52.41205;16.86934;Drogi;uszkodzony chodnik/ulica;38;13;DW307;Ławica;ZDM;2022-02-16;2026-08-16
+52.41119;16.89704;Drogi;uszkodzony chodnik/ulica;36;9;Szamarzewskiego;Jeżyce;ZDM;2022-02-17;2026-12-17
+52.41295;16.90235;Drogi;uszkodzony chodnik/ulica;36;4;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2022-05-09;2026-08-06
+52.4109;16.89919;Drogi;uszkodzony chodnik/ulica;34;6;Wawrzyniaka;Jeżyce;ZDM;2021-05-15;2026-06-22
+52.41249;16.88952;Drogi;uszkodzony chodnik/ulica;34;6;Przybyszewskiego;Ogrody;ZDM;2022-10-05;2026-10-21
+52.41398;16.90471;Drogi;uszkodzony chodnik/ulica;34;10;Kościelna;Jeżyce;ZDM;2022-11-15;2026-11-22
+52.40843;16.89852;Drogi;uszkodzony znak/sygnalizacja;34;0;Wawrzyniaka;Jeżyce;ZDM;2023-05-30;2026-09-17
+52.41695;16.90699;Drogi;uszkodzony chodnik/ulica;33;6;Kościelna;Jeżyce;ZDM;2021-05-15;2026-06-27
+52.43597;16.92001;Drogi;uszkodzony znak/sygnalizacja;33;2;Aleje Solidarności;Winiary;Zarząd Transportu Miejskiego;2021-06-22;2026-10-24
+52.4124;16.89003;Drogi;uszkodzony chodnik/ulica;32;7;Szamarzewskiego;Jeżyce;ZDM;2022-07-02;2026-09-25
+52.40502;16.8924;Drogi;uszkodzony chodnik/ulica;32;3;Wojskowa;Św. Łazarz;ZDM;2022-08-07;2026-01-10
+52.45445;16.86459;Drogi;uszkodzony chodnik/ulica;31;212;Hanny Malewskiej;Strzeszyn;ZDM;2023-02-09;2026-12-10
+52.47636;16.7663;Drogi;uszkodzony chodnik/ulica;30;110;Bojerowa;Kiekrz;ZDM;2023-02-01;2026-10-23
+52.41262;16.90398;Drogi;uszkodzony chodnik/ulica;30;4;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-11-29;2026-06-28
+52.41289;16.90303;Drogi;uszkodzony chodnik/ulica;29;15;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2021-05-18;2026-06-25
+52.4136;16.89914;Drogi;uszkodzony chodnik/ulica;29;4;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2022-11-29;2026-09-24
+52.41398;16.89754;Drogi;uszkodzony chodnik/ulica;28;10;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-05-24;2026-09-08
+52.39418;16.9286;Drogi;uszkodzony chodnik/ulica;27;1;Jana Spychalskiego;Wilda;ZDM;2023-09-11;2024-10-10
+52.40652;16.91083;Drogi;uszkodzony chodnik/ulica;26;2;Bałtyk;Św. Łazarz;Zarząd Transportu Miejskiego;2023-02-19;2025-07-21
+52.40503;16.89172;Drogi;uszkodzony chodnik/ulica;26;2;Marcelińska;Św. Łazarz;ZDM;2023-02-28;2026-01-24
+52.45409;16.86396;Drogi;uszkodzony chodnik/ulica;26;167;Hanny Malewskiej;Strzeszyn;ZDM;2023-11-28;2026-12-12
+52.41048;16.89535;Drogi;uszkodzony chodnik/ulica;25;5;Polna;Jeżyce;ZDM;2022-01-29;2026-05-25
+52.3994;16.89308;Drogi;uszkodzony chodnik/ulica;25;7;Stanisława Wyspiańskiego;Św. Łazarz;ZDM;2022-08-31;2026-12-15
+52.45405;16.86528;Drogi;uszkodzony chodnik/ulica;25;84;Łucji Danielewskiej;Strzeszyn;ZDM;2023-03-13;2026-11-23
+52.4075;16.91214;Drogi;uszkodzony znak/sygnalizacja;25;3;Rondo Kaponiera;Jeżyce;ZDM;2023-05-18;2026-06-15
+52.41308;16.9038;Drogi;uszkodzony znak/sygnalizacja;25;0;Kościelna;Jeżyce;ZDM;2023-06-17;2026-09-25
+52.40865;16.89439;Drogi;uszkodzony chodnik/ulica;24;1;Polna;Św. Łazarz;ZDM;2021-10-21;2026-11-12
+52.40441;16.86699;Drogi;uszkodzony chodnik/ulica;24;26;Marcelińska;Ławica;ZDM;2022-02-10;2026-11-05
+52.41142;16.8768;Drogi;uszkodzony chodnik/ulica;24;7;Szpitalna;Ogrody;ZDM;2022-06-20;2025-06-09
+52.36108;17.03093;Drogi;uszkodzony chodnik/ulica;24;192;Dereniowa;Szczepankowo-Spławie-Krzesinki;ZDM;2023-02-02;2026-06-13
+52.41103;16.90317;Drogi;uszkodzony chodnik/ulica;23;13;Kraszewskiego;Jeżyce;ZDM;2020-09-18;2026-12-13
+52.39537;16.96282;Drogi;uszkodzony znak/sygnalizacja;23;16;Milczańska;Rataje;ZDM;2021-05-01;2026-04-26
+52.417;16.88222;Drogi;uszkodzony chodnik/ulica;23;5;Ogrody, Poznań, Polska;Ogrody;ZDM;2021-05-04;2025-12-06
+52.41244;16.90538;Drogi;uszkodzony chodnik/ulica;23;6;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2021-08-24;2026-09-26
+52.40792;16.90144;Drogi;uszkodzony chodnik/ulica;23;6;Kraszewskiego;Jeżyce;ZDM;2022-03-25;2026-10-01
+52.4089;16.89441;Drogi;uszkodzony chodnik/ulica;23;2;Polna;Jeżyce;ZDM;2022-06-03;2025-08-07
+52.41103;16.91144;Drogi;uszkodzony chodnik/ulica;23;10;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2022-12-05;2026-09-02
+52.47613;16.7661;Drogi;uszkodzony chodnik/ulica;23;108;Bojerowa;Kiekrz;ZDM;2023-01-28;2026-03-02
+52.40846;16.8985;Drogi;uszkodzony chodnik/ulica;23;1;Wawrzyniaka;Jeżyce;ZDM;2023-01-28;2025-08-13
+52.40959;16.88846;Drogi;uszkodzony chodnik/ulica;23;8;Bukowska;Stary Grunwald;ZDM;2023-02-26;2026-11-06
+52.41137;16.89615;Drogi;uszkodzony znak/sygnalizacja;23;7;Szamarzewskiego;Jeżyce;ZDM;2023-04-06;2026-11-06
+52.41202;16.90379;Drogi;uszkodzony znak/sygnalizacja;23;1;Kraszewskiego;Jeżyce;ZDM;2023-09-19;2026-06-07
+52.40901;16.90313;Drogi;uszkodzony znak/sygnalizacja;22;6;Kraszewskiego;Jeżyce;Zarząd Transportu Miejskiego;2020-08-22;2026-11-04
+52.35659;16.97615;Drogi;uszkodzony chodnik/ulica;22;26;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2021-12-02;2026-10-31
+52.39739;16.90173;Drogi;uszkodzony chodnik/ulica;22;6;Głogowska;Św. Łazarz;ZDM;2021-12-31;2026-10-02
+52.35486;16.98383;Drogi;uszkodzony chodnik/ulica;22;85;Strzyżowska;Krzesiny-Pokrzywno-Garaszewo;ZDM;2022-01-05;2025-08-20
+52.40548;16.90009;Drogi;uszkodzony chodnik/ulica;22;2;Matejki;Św. Łazarz;ZDM;2022-04-21;2026-06-29
+52.40596;16.90077;Drogi;uszkodzony chodnik/ulica;22;0;Matejki;Św. Łazarz;ZDM;2022-12-08;2026-07-01
+52.41253;16.90462;Drogi;uszkodzony znak/sygnalizacja;22;2;Jana Henryka Dąbrowskiego;Jeżyce;Zarząd Transportu Miejskiego;2023-05-02;2026-11-04
+52.41111;16.89783;Drogi;uszkodzony znak/sygnalizacja;22;11;Staszica;Jeżyce;ZDM;2023-05-05;2026-08-08
+52.42004;16.89382;Drogi;uszkodzony znak/sygnalizacja;21;1;Stefana Żeromskiego;Ogrody;ZDM;2021-04-21;2026-11-13
+52.40197;16.9093;Drogi;uszkodzony znak/sygnalizacja;21;2;Dworzec Zachodni;Św. Łazarz;ZDM;2021-05-14;2025-11-18
+52.40839;16.86778;Drogi;uszkodzony chodnik/ulica;21;13;Bułgarska;Ławica;ZDM;2021-06-27;2026-08-14
+52.40808;16.91233;Drogi;uszkodzony znak/sygnalizacja;21;1;Rondo Kaponiera Poziom, Poznań 9.5;Jeżyce;ZDM;2022-04-11;2025-12-20
+52.44754;16.94533;Drogi;uszkodzony znak/sygnalizacja;21;14;Os. Łokietka;Naramowice;ZDM;2022-04-26;2026-12-03
+52.36157;17.03126;Drogi;uszkodzony chodnik/ulica;21;127;Dereniowa;Szczepankowo-Spławie-Krzesinki;ZDM;2023-02-06;2026-11-24
+52.40915;16.89248;Drogi;zieleń przyuliczna;21;1;Bukowska;Jeżyce;ZDM;2023-04-16;2026-06-24
+52.41399;16.90767;Drogi;uszkodzony chodnik/ulica;21;3;Poznańska;Jeżyce;ZDM;2023-10-10;2026-10-14
+52.41298;16.90229;Drogi;uszkodzony znak/sygnalizacja;21;0;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2024-02-06;2026-09-25
+52.35501;16.9831;Drogi;uszkodzony chodnik/ulica;20;109;Strzyżowska;Krzesiny-Pokrzywno-Garaszewo;ZDM;2021-02-18;2026-01-10
+52.44243;16.90535;Drogi;uszkodzony chodnik/ulica;20;18;Juraszów;Winiary;ZDM;2021-05-27;2026-08-16
+52.4565;16.85992;Drogi;uszkodzony chodnik/ulica;20;69;Poetycka;Strzeszyn;ZDM;2022-03-26;2026-11-18
+52.41245;16.89005;Drogi;uszkodzony znak/sygnalizacja;20;0;Szamarzewskiego;Jeżyce;ZDM;2022-06-05;2026-09-30
+52.41055;16.91307;Drogi;uszkodzony znak/sygnalizacja;20;7;Most Teatralny;Jeżyce;ZDM;2022-08-22;2025-10-05
+52.36237;17.03166;Drogi;uszkodzony chodnik/ulica;20;114;Porzeczkowa;Szczepankowo-Spławie-Krzesinki;ZDM;2022-09-07;2026-10-25
+52.41049;16.8991;Drogi;uszkodzony chodnik/ulica;20;8;Wawrzyniaka;Jeżyce;ZDM;2023-03-30;2025-03-31
+52.39801;16.90303;Drogi;uszkodzony chodnik/ulica;20;1;Głogowska;Św. Łazarz;ZDM;2023-08-01;2026-09-05
+52.40297;16.89229;Drogi;uszkodzony znak/sygnalizacja;20;2;Grunwaldzka;Św. Łazarz;ZDM;2023-08-13;2026-11-06
+52.41708;16.90622;Drogi;uszkodzony chodnik/ulica;19;13;Kościelna;Jeżyce;ZDM;2021-05-01;2026-11-02
+52.3709;17.00536;Drogi;uszkodzony chodnik/ulica;19;107;Dyniowa;Szczepankowo-Spławie-Krzesinki;ZDM;2021-12-31;2026-10-29
+52.39305;16.92157;Drogi;uszkodzony chodnik/ulica;19;12;Czajcza;Wilda;ZDM;2022-12-27;2026-12-01
+52.41335;16.8847;Drogi;uszkodzony chodnik/ulica;19;3;Szamarzewskiego;Ogrody;ZDM;2023-04-04;2026-10-25
+52.41016;16.8962;Drogi;uszkodzony znak/sygnalizacja;19;0;Jackowskiego;Jeżyce;ZDM;2023-04-20;2026-07-02
+52.4035;16.89223;Drogi;uszkodzony znak/sygnalizacja;19;0;Wojskowa;Św. Łazarz;ZDM;2023-05-03;2026-07-21
+52.40655;16.91157;Drogi;uszkodzony znak/sygnalizacja;19;2;Bałtyk;Jeżyce;ZDM;2023-06-10;2026-09-04
+52.41006;16.91311;Drogi;uszkodzony znak/sygnalizacja;19;1;Most Teatralny;Jeżyce;ZDM;2023-06-13;2026-08-30
+52.47692;16.76215;Drogi;uszkodzony chodnik/ulica;19;53;Admirała J Unruga;Kiekrz;ZDM;2023-12-21;2026-03-13
+52.41415;16.89702;Drogi;uszkodzony chodnik/ulica;18;17;Polna;Jeżyce;ZDM;2022-02-28;2026-02-05
+52.35719;16.97401;Drogi;uszkodzony chodnik/ulica;18;11;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2022-04-17;2026-09-16
+52.40518;16.89308;Drogi;uszkodzony chodnik/ulica;18;2;Marcelińska;Św. Łazarz;ZDM;2022-11-05;2025-11-10
+52.40996;16.89873;Drogi;uszkodzony chodnik/ulica;18;2;Jackowskiego;Jeżyce;ZDM;2022-12-06;2026-01-24
+52.41241;16.89861;Drogi;uszkodzony chodnik/ulica;18;7;Staszica;Jeżyce;ZDM;2022-12-07;2025-02-16
+52.40693;16.8936;Drogi;uszkodzony znak/sygnalizacja;18;0;Polna;Św. Łazarz;ZDM;2023-03-20;2025-09-15
+52.41455;16.90522;Drogi;uszkodzony znak/sygnalizacja;18;2;Kościelna;Jeżyce;ZDM;2023-04-19;2026-08-16
+52.41311;16.90069;Drogi;uszkodzony chodnik/ulica;18;1;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-06-01;2026-06-26
+52.41247;16.90391;Drogi;uszkodzony znak/sygnalizacja;18;2;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-08-22;2026-07-05
+52.40555;16.93243;Drogi;uszkodzony znak/sygnalizacja;17;0;Wrocławska;Stare Miasto;ZDM;2020-11-11;2025-04-26
+52.4116;16.9085;Drogi;uszkodzony chodnik/ulica;17;6;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2021-03-04;2025-12-02
+52.41312;16.90164;Drogi;uszkodzony chodnik/ulica;17;7;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2021-06-05;2025-04-30
+52.4134;16.91525;Drogi;uszkodzony znak/sygnalizacja;17;2;Poznańska;Jeżyce;ZDM;2021-08-10;2025-10-05
+52.35681;16.97525;Drogi;uszkodzony chodnik/ulica;17;19;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2022-08-24;2026-07-21
+52.41342;16.92311;Drogi;uszkodzony znak/sygnalizacja;17;2;Kościuszki;Stare Miasto;ZDM;2022-10-28;2025-10-23
+52.40845;16.90751;Drogi;uszkodzony chodnik/ulica;17;6;Zwierzyniecka;Jeżyce;ZDM;2022-11-13;2026-12-06
+52.40554;16.93278;Drogi;uszkodzony znak/sygnalizacja;17;0;Wrocławska;Stare Miasto;ZDM;2022-11-19;2026-11-06
+52.41344;16.88469;Drogi;uszkodzony znak/sygnalizacja;17;0;Szamarzewskiego;Ogrody;ZDM;2023-06-17;2025-11-12
+52.41548;16.90541;Drogi;uszkodzony znak/sygnalizacja;17;5;Stanisława Barańczaka;Jeżyce;ZDM;2023-06-27;2026-11-22
+52.40699;16.90692;Drogi;uszkodzony chodnik/ulica;17;6;Bukowska;Św. Łazarz;ZDM;2023-07-01;2026-08-10
+52.41099;16.90545;Drogi;uszkodzony chodnik/ulica;17;3;Słowackiego;Jeżyce;ZDM;2023-09-11;2025-09-28
+52.39893;16.89607;Drogi;uszkodzony chodnik/ulica;17;2;Stanisława Wyspiańskiego;Św. Łazarz;ZDM;2023-09-18;2026-11-04
+52.35621;16.97787;Drogi;uszkodzony chodnik/ulica;17;16;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2023-10-31;2026-07-21
+52.37743;16.9413;Drogi;uszkodzony chodnik/ulica;16;28;Romana Maya;Starołęka-Minikowo;ZDM;2020-12-12;2025-02-26
+52.35544;16.94305;Drogi;uszkodzony chodnik/ulica;16;51;Oświęcimska;Starołęka-Minikowo;ZDM;2021-02-22;2026-08-23
+52.40345;16.91151;Drogi;uszkodzony znak/sygnalizacja;16;0;Most Dworcowy;Św. Łazarz;ZDM;2021-10-24;2025-09-13
+52.45499;16.86516;Drogi;uszkodzony chodnik/ulica;16;96;Hanny Malewskiej;Strzeszyn;ZDM;2022-02-18;2026-03-01
+52.39857;16.90076;Drogi;uszkodzony chodnik/ulica;16;4;Berwińskiego;Św. Łazarz;ZDM;2022-02-24;2026-11-11
+52.41129;16.89676;Drogi;uszkodzony chodnik/ulica;16;4;Szamarzewskiego;Jeżyce;ZDM;2022-06-20;2026-12-02
+52.36135;17.03107;Drogi;uszkodzony chodnik/ulica;16;103;Dereniowa;Szczepankowo-Spławie-Krzesinki;ZDM;2022-11-09;2026-11-24
+52.41438;16.89615;Drogi;uszkodzony chodnik/ulica;16;4;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2022-11-15;2025-03-02
+52.4104;16.89535;Drogi;uszkodzony znak/sygnalizacja;16;0;Jackowskiego 43/lok. U-1;Jeżyce;ZDM;2023-06-08;2026-08-13
+52.40905;16.91009;Drogi;uszkodzony znak/sygnalizacja;16;0;Mickiewicza;Jeżyce;ZDM;2023-06-13;2026-10-02
+52.41748;16.88234;Drogi;uszkodzony chodnik/ulica;16;2;Jana Henryka Dąbrowskiego;Ogrody;ZDM;2023-06-17;2026-08-15
+52.40947;16.89873;Drogi;uszkodzony chodnik/ulica;16;0;Wawrzyniaka;Jeżyce;ZDM;2023-06-21;2026-02-25
+52.40266;16.94243;Drogi;uszkodzony znak/sygnalizacja;16;6;Most Św. Rocha;Stare Miasto;ZDM;2023-06-26;2026-10-07
+52.41204;16.90377;Drogi;uszkodzony chodnik/ulica;16;1;Rynek Jeżycki;Jeżyce;ZDM;2023-07-01;2025-10-01
+52.40906;16.97225;Drogi;uszkodzony znak/sygnalizacja;16;0;Termalna;Warszawskie-Pomet-Maltańskie;ZDM;2023-07-28;2026-12-14
+52.37654;16.91476;Drogi;uszkodzony chodnik/ulica;16;22;Wspólna;Wilda;ZDM;2023-08-17;2026-07-02
+52.40807;16.91311;Drogi;uszkodzony znak/sygnalizacja;16;4;Rondo Kaponiera;Jeżyce;ZDM;2023-09-01;2026-10-16
+52.3989;16.87668;Drogi;uszkodzony chodnik/ulica;16;3;Grochowska;Grunwald Południe;ZDM;2023-09-23;2025-07-21
+52.41211;16.90604;Drogi;uszkodzony znak/sygnalizacja;16;0;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-10-11;2026-01-13
+52.41493;16.89435;Drogi;uszkodzony chodnik/ulica;16;5;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-12-11;2025-09-07
+52.41502;16.89316;Drogi;uszkodzony chodnik/ulica;16;6;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-12-30;2026-11-12
+52.35607;16.9785;Drogi;uszkodzony chodnik/ulica;16;19;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2024-01-30;2026-07-13
+52.41297;16.90549;Drogi;uszkodzony chodnik/ulica;16;0;Żurawia;Jeżyce;ZDM;2024-04-09;2025-11-18
+52.414;16.88152;Drogi;uszkodzony znak/sygnalizacja;16;3;Szamarzewskiego;Ogrody;ZDM;2024-04-09;2026-08-12
+52.41392;16.89245;Drogi;uszkodzony znak/sygnalizacja;16;3;Długosza;Jeżyce;ZDM;2024-08-24;2026-09-25
+52.47583;16.76228;Drogi;uszkodzony chodnik/ulica;16;32;Teresy Remiszewskiej;Kiekrz;ZDM;2024-10-24;2026-06-16
+52.35732;16.974;Drogi;uszkodzony chodnik/ulica;16;11;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2025-08-31;2026-12-15
+52.40698;16.92294;Drogi;uszkodzony znak/sygnalizacja;15;3;Święty Marcin;Stare Miasto;ZDM;2020-09-20;2026-11-04
+52.37206;17.00468;Drogi;uszkodzony chodnik/ulica;15;111;Szparagowa;Szczepankowo-Spławie-Krzesinki;ZDM;2021-03-01;2025-04-17
+52.41069;16.90004;Drogi;uszkodzony chodnik/ulica;15;5;Szamarzewskiego;Jeżyce;ZDM;2021-07-05;2026-06-06
+52.40802;16.92526;Drogi;uszkodzony znak/sygnalizacja;15;3;Ratajczaka;Stare Miasto;ZDM;2021-07-05;2026-11-07
+52.44493;16.89606;Drogi;uszkodzony chodnik/ulica;15;11;Jasielska;Podolany;ZDM;2021-11-09;2026-11-03
+52.40696;16.89233;Drogi;uszkodzony chodnik/ulica;15;0;Rokietnicka;Św. Łazarz;ZDM;2022-11-18;2025-12-27
+52.47505;16.76523;Drogi;uszkodzony chodnik/ulica;15;61;Bojerowa;Kiekrz;ZDM;2023-01-23;2026-03-13
+52.44862;16.8633;Drogi;uszkodzony chodnik/ulica;15;38;Macewicza;Strzeszyn;ZDM;2023-02-01;2026-11-20
+52.41206;16.89845;Drogi;zieleń przyuliczna;15;1;Staszica;Jeżyce;ZDM;2023-03-13;2026-06-02
+52.40497;16.89061;Drogi;uszkodzony chodnik/ulica;15;1;Marcelińska 30 /;Św. Łazarz;ZDM;2023-04-20;2026-05-21
+52.41209;16.89149;Drogi;uszkodzony znak/sygnalizacja;15;0;Szamarzewskiego;Jeżyce;ZDM;2023-05-30;2026-05-24
+52.40999;16.9163;Drogi;uszkodzony znak/sygnalizacja;15;0;Fredry;Stare Miasto;ZDM;2023-06-17;2026-12-17
+52.40091;16.89274;Drogi;uszkodzony chodnik/ulica;15;1;Wojskowa;Św. Łazarz;ZDM;2023-06-19;2026-12-03
+52.40257;16.91211;Drogi;uszkodzony chodnik/ulica;15;0;Poznań Główny;Wilda;ZDM;2023-06-25;2025-08-28
+52.40947;16.87615;Drogi;uszkodzony chodnik/ulica;15;0;Świt;Grunwald Północ;ZDM;2023-06-28;2026-11-16
+52.41194;16.89836;Drogi;uszkodzony chodnik/ulica;15;4;Staszica;Jeżyce;ZDM;2023-08-08;2026-08-11
+52.45641;16.85936;Drogi;uszkodzony chodnik/ulica;15;46;Emilii Waśniowskiej;Strzeszyn;ZDM;2023-11-12;2026-06-24
+52.40095;16.89265;Drogi;uszkodzony znak/sygnalizacja;15;0;Wojskowa;Św. Łazarz;ZDM;2023-11-15;2026-11-07
+52.41356;16.89928;Drogi;uszkodzony znak/sygnalizacja;15;1;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-11-29;2026-01-02
+52.41092;16.89922;Drogi;uszkodzony znak/sygnalizacja;15;3;Wawrzyniaka;Jeżyce;ZDM;2023-12-04;2026-01-08
+52.41449;16.9053;Drogi;uszkodzony chodnik/ulica;15;8;Kościelna;Jeżyce;ZDM;2023-12-24;2026-10-17
+52.40955;16.90223;Drogi;uszkodzony znak/sygnalizacja;15;0;Kraszewskiego;Jeżyce;ZDM;2024-01-10;2026-08-10
+52.36895;16.93225;Drogi;uszkodzony chodnik/ulica;14;6;Starołęka PKM;Starołęka-Minikowo;ZDM;2021-04-22;2026-04-10
+52.40155;16.92147;Drogi;uszkodzony znak/sygnalizacja;14;7;Wierzbięcice;Wilda;ZDM;2021-10-29;2025-05-30
+52.40208;16.89257;Drogi;uszkodzony chodnik/ulica;14;1;Wojskowa;Św. Łazarz;ZDM;2022-05-19;2026-11-24
+52.41345;16.90557;Drogi;uszkodzony chodnik/ulica;14;2;Żurawia;Jeżyce;ZDM;2022-06-06;2026-12-04
+52.44259;16.94089;Drogi;uszkodzony znak/sygnalizacja;14;3;Lechicka;Naramowice;ZDM;2022-08-21;2026-09-05
+52.38898;16.88227;Drogi;uszkodzony chodnik/ulica;14;3;Macieja Palacza;Grunwald Południe;ZDM;2022-10-18;2026-03-06
+52.42109;16.90863;Drogi;uszkodzony chodnik/ulica;14;1;Nad Wierzbakiem;Sołacz;ZDM;2022-11-24;2026-01-17
+52.41295;16.90376;Drogi;uszkodzony chodnik/ulica;14;0;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-03-10;2026-05-20
+52.4039;16.91084;Drogi;uszkodzony znak/sygnalizacja;14;0;Most Dworcowy;Św. Łazarz;Zarząd Transportu Miejskiego;2023-03-19;2025-09-13
+52.41432;16.89706;Drogi;uszkodzony chodnik/ulica;14;9;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-05-15;2026-12-15
+52.40353;16.89242;Drogi;uszkodzony chodnik/ulica;14;3;Wojskowa;Św. Łazarz;ZDM;2023-05-19;2026-08-12
+52.40896;16.89363;Drogi;uszkodzony chodnik/ulica;14;1;Polna Szpital;Jeżyce;ZDM;2023-05-21;2026-07-20
+52.41199;16.89841;Drogi;uszkodzony znak/sygnalizacja;14;5;Staszica;Jeżyce;ZDM;2023-05-27;2026-08-11
+52.40891;16.89452;Drogi;uszkodzony znak/sygnalizacja;14;3;Polna;Jeżyce;ZDM;2023-07-01;2026-09-30
+52.41547;16.89074;Drogi;uszkodzony znak/sygnalizacja;14;0;Żeromskiego, Poznań, Polska;Ogrody;Zarząd Transportu Miejskiego;2023-07-10;2026-09-09
+52.41159;16.89819;Drogi;uszkodzony znak/sygnalizacja;14;4;Staszica;Jeżyce;ZDM;2023-07-10;2026-09-29
+52.40508;16.93104;Drogi;uszkodzony znak/sygnalizacja;14;0;Plac Wiosny Ludów Róg, Szymańskiego;Stare Miasto;ZDM;2023-08-23;2025-08-19
+52.3514;17.03974;Drogi;uszkodzony chodnik/ulica;14;2;Borecka;Szczepankowo-Spławie-Krzesinki;ZDM;2023-10-13;2026-05-18
+52.39243;16.91997;Drogi;uszkodzony chodnik/ulica;14;5;28 Czerwca 1956;Wilda;ZDM;2023-10-31;2026-08-07
+52.40907;16.87848;Drogi;uszkodzony znak/sygnalizacja;14;0;Szronowa;Grunwald Północ;ZDM;2024-03-21;2025-05-29
+52.41139;16.90379;Drogi;uszkodzony chodnik/ulica;14;2;Kraszewskiego;Jeżyce;ZDM;2024-04-12;2026-09-23
+52.41156;16.92754;Drogi;uszkodzony znak/sygnalizacja;14;1;Młyńska;Stare Miasto;ZDM;2024-10-03;2026-12-02
+52.37449;16.94073;Drogi;uszkodzony chodnik/ulica;13;11;Romana Maya;Starołęka-Minikowo;ZDM;2020-09-17;2025-11-01
+52.37717;16.94161;Drogi;uszkodzony chodnik/ulica;13;40;;Starołęka-Minikowo;ZDM;2020-10-07;2025-08-13
+52.3409;16.98756;Drogi;uszkodzony znak/sygnalizacja;13;6;Krzesiny;Krzesiny-Pokrzywno-Garaszewo;ZDM;2020-12-12;2026-06-22
+52.41554;16.91009;Drogi;uszkodzony chodnik/ulica;13;4;Jeżycka;Jeżyce;ZDM;2021-01-03;2026-05-05
+52.39696;16.96225;Drogi;uszkodzony chodnik/ulica;13;18;Katowicka;Rataje;Zarząd Transportu Miejskiego;2021-02-06;2026-04-17
+52.40403;16.89244;Drogi;uszkodzony znak/sygnalizacja;13;4;Wojskowa;Św. Łazarz;ZDM;2021-03-04;2026-01-10
+52.36797;16.9993;Drogi;uszkodzony chodnik/ulica;13;14;Wieprawska;Szczepankowo-Spławie-Krzesinki;ZDM;2021-05-20;2026-05-20
+52.39088;16.92011;Drogi;uszkodzony chodnik/ulica;13;17;28 Czerwca 1956 r.;Wilda;ZDM;2021-07-07;2026-03-11
+52.41559;16.9191;Drogi;uszkodzony znak/sygnalizacja;13;2;Wielkopolska;Stare Miasto;ZDM;2021-08-12;2025-05-17
+52.37134;16.94389;Drogi;uszkodzony chodnik/ulica;13;49;Śliska;Starołęka-Minikowo;ZDM;2021-11-30;2026-09-20
+52.3973;16.90206;Drogi;uszkodzony chodnik/ulica;13;1;Głogowska;Św. Łazarz;ZDM;2021-12-03;2026-10-04
+52.41008;16.89519;Drogi;uszkodzony chodnik/ulica;13;1;Polna;Jeżyce;ZDM;2022-01-29;2025-09-21
+52.35536;16.98147;Drogi;uszkodzony chodnik/ulica;13;43;Strzyżowska;Krzesiny-Pokrzywno-Garaszewo;ZDM;2022-02-07;2026-07-21
+52.41105;16.8277;Drogi;uszkodzony chodnik/ulica;13;14;Złotowska;Ławica;ZDM;2022-03-22;2026-10-04
+52.45596;16.86058;Drogi;uszkodzony chodnik/ulica;13;102;Literacka;Strzeszyn;ZDM;2022-04-12;2026-05-07
+52.41147;16.92137;Drogi;uszkodzony chodnik/ulica;13;2;Tadeusza Kościuszki;Stare Miasto;ZDM;2022-06-02;2026-12-14
+52.41107;16.9405;Drogi;uszkodzony znak/sygnalizacja;13;0;Szyperska;Stare Miasto;ZDM;2022-07-09;2025-12-03
+52.41658;16.89521;Drogi;uszkodzony chodnik/ulica;13;7;Janickiego;Jeżyce;ZDM;2022-11-15;2026-10-09
+52.40696;16.89303;Drogi;uszkodzony chodnik/ulica;13;0;Rokietnicka;Św. Łazarz;ZDM;2022-11-18;2026-04-07
+52.41196;16.90519;Drogi;uszkodzony chodnik/ulica;13;1;Prusa;Jeżyce;ZDM;2022-12-12;2026-08-07
+52.42063;16.90841;Drogi;uszkodzony znak/sygnalizacja;13;0;Nad Wierzbakiem;Sołacz;ZDM;2023-03-12;2026-09-07
+52.41549;16.89103;Drogi;uszkodzony chodnik/ulica;13;8;Żeromskiego, Poznań, Polska;Ogrody;Zarząd Transportu Miejskiego;2023-04-18;2026-03-30
+52.40653;16.91103;Drogi;uszkodzony znak/sygnalizacja;13;0;Bałtyk;Jeżyce;Zarząd Transportu Miejskiego;2023-04-20;2025-12-30
+52.41442;16.87952;Drogi;uszkodzony chodnik/ulica;13;3;Szamarzewskiego;Ogrody;ZDM;2023-05-12;2026-07-02
+52.41385;16.88211;Drogi;uszkodzony znak/sygnalizacja;13;0;Szamarzewskiego;Ogrody;ZDM;2023-05-19;2026-08-20
+52.409;16.89385;Drogi;zieleń przyuliczna;13;1;Polna;Jeżyce;ZDM;2023-06-02;2026-11-03
+52.40445;16.89242;Drogi;uszkodzony chodnik/ulica;13;1;Wojskowa;Św. Łazarz;ZDM;2023-06-03;2026-02-06
+52.40545;16.89319;Drogi;uszkodzony chodnik/ulica;13;1;Polna;Św. Łazarz;ZDM;2023-06-08;2026-02-13
+52.40354;16.91222;Drogi;uszkodzony chodnik/ulica;13;2;Dworcowa;Stare Miasto;ZDM;2023-06-25;2025-10-25
+52.41045;16.91396;Drogi;uszkodzony znak/sygnalizacja;13;1;Most Teatralny;Jeżyce;ZDM;2023-07-04;2026-09-30
+52.40753;16.91391;Drogi;uszkodzony znak/sygnalizacja;13;2;most Uniwersytecki;Stare Miasto;ZDM;2023-07-14;2026-10-29
+52.39751;16.9045;Drogi;uszkodzony chodnik/ulica;13;7;Kanałowa;Św. Łazarz;ZDM;2023-08-16;2026-10-27
+52.39999;16.9277;Drogi;uszkodzony znak/sygnalizacja;13;5;Królowej Jadwigi;Stare Miasto;ZDM;2023-09-17;2026-11-30
+52.40895;16.90393;Drogi;uszkodzony znak/sygnalizacja;13;0;Zwierzyniecka;Jeżyce;ZDM;2023-10-14;2025-12-09
+52.40998;16.89867;Drogi;uszkodzony znak/sygnalizacja;13;2;Jackowskiego;Jeżyce;ZDM;2023-10-24;2025-07-31
+52.3935;16.92141;Drogi;uszkodzony chodnik/ulica;13;5;Wierzbięcice;Wilda;ZDM;2023-11-09;2026-04-10
+52.45421;16.86481;Drogi;uszkodzony chodnik/ulica;13;34;Łucji Danielewskiej;Strzeszyn;ZDM;2023-11-15;2026-12-11
+52.41099;16.89865;Drogi;uszkodzony znak/sygnalizacja;13;0;Szamarzewskiego;Jeżyce;ZDM;2023-11-24;2026-08-14
+52.41354;16.9148;Drogi;uszkodzony chodnik/ulica;13;0;Poznańska;Jeżyce;ZDM;2023-12-16;2026-04-02
+52.443;16.91295;Drogi;uszkodzony znak/sygnalizacja;13;4;Lechicka;Piątkowo;ZDM;2024-09-21;2026-10-18
+52.34243;16.93916;Drogi;uszkodzony chodnik/ulica;13;2;Ożarowska;Głuszyna;ZDM;2025-11-19;2026-12-11
+52.41942;16.92244;Drogi;uszkodzony chodnik/ulica;12;0;Przepadek;Stare Miasto;Zarząd Transportu Miejskiego;2019-07-03;2026-08-16
+52.41847;16.90769;Drogi;uszkodzony chodnik/ulica;12;13;Grudzieniec;Sołacz;ZDM;2020-10-16;2026-07-06
+52.34747;17.01987;Drogi;uszkodzony chodnik/ulica;12;22;Dobrepole;Szczepankowo-Spławie-Krzesinki;ZDM;2021-03-04;2025-12-14
+52.41057;16.93768;Drogi;uszkodzony znak/sygnalizacja;12;2;Stawna;Stare Miasto;ZDM;2021-04-08;2025-09-29
+52.41645;16.90916;Drogi;uszkodzony znak/sygnalizacja;12;5;Jeżycka;Jeżyce;ZDM;2021-04-09;2026-11-05
+52.35516;16.98235;Drogi;uszkodzony chodnik/ulica;12;55;Strzyżowska;Krzesiny-Pokrzywno-Garaszewo;ZDM;2021-04-17;2025-07-25
+52.44302;16.913;Drogi;uszkodzony chodnik/ulica;12;6;Lechicka;Winiary;ZDM;2021-06-02;2026-08-13
+52.39892;16.87605;Drogi;uszkodzony znak/sygnalizacja;12;2;Grochowska;Grunwald Południe;Zarząd Transportu Miejskiego;2021-07-06;2026-03-16
+52.4109;16.90612;Drogi;uszkodzony chodnik/ulica;12;4;Słowackiego;Jeżyce;ZDM;2021-07-28;2026-09-23
+52.41012;16.91001;Drogi;uszkodzony chodnik/ulica;12;0;Słowackiego;Jeżyce;ZDM;2021-08-14;2026-05-18
+52.39723;16.90187;Drogi;uszkodzony chodnik/ulica;12;2;Głogowska;Św. Łazarz;ZDM;2021-08-27;2026-12-14
+52.40203;16.96303;Drogi;uszkodzony znak/sygnalizacja;12;1;Katowicka;Rataje;ZDM;2021-10-19;2026-04-09
+52.3975;16.89775;Drogi;uszkodzony chodnik/ulica;12;3;Limanowskiego;Św. Łazarz;ZDM;2022-01-23;2026-11-13
+52.4005;16.86761;Drogi;uszkodzony chodnik/ulica;12;4;Podkomorska;Grunwald Południe;ZDM;2022-02-03;2025-03-30
+52.40486;16.88837;Drogi;uszkodzony znak/sygnalizacja;12;1;Przybyszewskiego;Stary Grunwald;ZDM;2022-02-04;2026-09-20
+52.44292;16.9046;Drogi;uszkodzony chodnik/ulica;12;11;Strzeszyńska;Podolany;ZDM;2022-02-15;2026-07-03
+52.42447;16.89541;Drogi;uszkodzony chodnik/ulica;12;5;Warmińska;Sołacz;ZDM;2022-06-07;2026-11-18
+52.42811;16.89855;Drogi;uszkodzony znak/sygnalizacja;12;4;Wojska Polskiego;Sołacz;ZDM;2022-06-24;2026-06-20
+52.41035;16.89315;Drogi;uszkodzony znak/sygnalizacja;12;0;Skwer Jackowskiego/Gorczyczewskiego, Jackowskiego;Jeżyce;ZDM;2022-07-03;2025-09-11
+52.39499;16.92139;Drogi;uszkodzony chodnik/ulica;12;15;Wierzbięcice;Wilda;ZDM;2022-07-21;2026-03-28
+52.40751;16.90845;Drogi;uszkodzony chodnik/ulica;12;3;Zeylanda;Jeżyce;ZDM;2022-08-14;2026-05-18
+52.40604;16.89337;Drogi;uszkodzony chodnik/ulica;12;0;Polna;Św. Łazarz;ZDM;2022-08-26;2026-01-10
+52.41232;16.86936;Drogi;uszkodzony chodnik/ulica;12;4;Bukowska;Wola;ZDM;2022-09-17;2024-12-19
+52.40303;16.91528;Drogi;uszkodzony znak/sygnalizacja;12;0;Poznań Główny;Stare Miasto;ZDM;2022-10-06;2026-02-12
+52.41647;16.90674;Drogi;uszkodzony znak/sygnalizacja;12;3;Kościelna;Jeżyce;Zarząd Transportu Miejskiego;2022-10-13;2026-09-24
+52.40845;16.9076;Drogi;uszkodzony znak/sygnalizacja;12;1;Zwierzyniecka;Jeżyce;ZDM;2022-10-23;2026-08-14
+52.41298;16.89482;Drogi;uszkodzony chodnik/ulica;12;3;Kassyusza;Jeżyce;ZDM;2022-11-05;2026-10-16
+52.41163;16.89454;Drogi;uszkodzony chodnik/ulica;12;11;Szamarzewskiego;Jeżyce;ZDM;2022-11-22;2026-12-01
+52.4075;16.88249;Drogi;uszkodzony chodnik/ulica;12;0;Opalenicka;Stary Grunwald;ZDM;2022-11-28;2026-11-05
+52.41545;16.90612;Drogi;uszkodzony znak/sygnalizacja;12;1;Kościelna;Jeżyce;ZDM;2022-12-20;2026-08-16
+52.40697;16.91328;Drogi;uszkodzony chodnik/ulica;12;1;Rondo Kaponiera;Jeżyce;ZDM;2023-01-18;2025-09-16
+52.35644;16.97687;Drogi;uszkodzony chodnik/ulica;12;28;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2023-01-31;2026-02-25
+52.40903;16.89863;Drogi;uszkodzony chodnik/ulica;12;2;Wawrzyniaka;Jeżyce;ZDM;2023-03-06;2025-02-24
+52.39155;16.92471;Drogi;uszkodzony chodnik/ulica;12;1;Dolna Wilda;Wilda;ZDM;2023-03-10;2026-11-11
+52.40201;16.90928;Drogi;uszkodzony chodnik/ulica;12;1;Głogowska;Św. Łazarz;ZDM;2023-03-25;2026-03-15
+52.41059;16.8909;Drogi;uszkodzony znak/sygnalizacja;12;0;Długosza;Jeżyce;ZDM;2023-05-10;2025-11-19
+52.40345;16.91062;Drogi;uszkodzony chodnik/ulica;12;1;Głogowska;Św. Łazarz;ZDM;2023-05-20;2025-10-26
+52.40503;16.9208;Drogi;uszkodzony chodnik/ulica;12;4;Kościuszki;Stare Miasto;ZDM;2023-05-21;2026-11-14
+52.40819;16.8986;Drogi;uszkodzony chodnik/ulica;12;6;Szylinga;Św. Łazarz;ZDM;2023-05-22;2026-06-28
+52.37214;16.88925;Drogi;uszkodzony chodnik/ulica;12;1;Korzenna;Świerczewo;ZDM;2023-05-25;2025-11-05
+52.4104;16.90839;Drogi;uszkodzony znak/sygnalizacja;12;0;Słowackiego;Jeżyce;ZDM;2023-05-28;2026-02-04
+52.40246;16.89246;Drogi;uszkodzony chodnik/ulica;12;1;Wojskowa;Św. Łazarz;ZDM;2023-06-19;2025-08-14
+52.40396;16.92405;Drogi;uszkodzony znak/sygnalizacja;12;1;Powstańców Wielkopolskich;Stare Miasto;ZDM;2023-06-24;2025-08-03
+52.40565;16.92008;Drogi;uszkodzony chodnik/ulica;12;6;Stanisława Taczaka;Stare Miasto;ZDM;2023-07-01;2025-07-17
+52.41119;16.83149;Drogi;uszkodzony chodnik/ulica;12;18;Szczecińska;Ławica;ZDM;2023-07-08;2026-03-30
+52.41252;16.90459;Drogi;uszkodzony chodnik/ulica;12;2;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-07-12;2026-10-15
+52.3999;16.92834;Drogi;uszkodzony znak/sygnalizacja;12;0;Półwiejska;Stare Miasto;Zarząd Transportu Miejskiego;2023-07-24;2025-08-02
+52.39404;16.89837;Drogi;uszkodzony chodnik/ulica;12;0;Głogowska;Św. Łazarz;ZDM;2023-08-12;2026-10-23
+52.40558;16.93151;Drogi;uszkodzony znak/sygnalizacja;12;1;plac Wiosny Ludów;Stare Miasto;ZDM;2023-08-28;2026-10-01
+52.40258;16.92304;Drogi;uszkodzony znak/sygnalizacja;12;0;Kościuszki;Stare Miasto;ZDM;2023-09-03;2026-09-15
+52.41338;16.90091;Drogi;uszkodzony znak/sygnalizacja;12;2;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-09-17;2026-12-16
+52.4138;16.89834;Drogi;uszkodzony znak/sygnalizacja;12;2;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-09-22;2026-09-26
+52.41162;16.89449;Drogi;uszkodzony znak/sygnalizacja;12;5;Szamarzewskiego;Jeżyce;ZDM;2023-10-03;2026-01-05
+52.42106;16.9085;Drogi;uszkodzony znak/sygnalizacja;12;0;Nad Wierzbakiem;Sołacz;ZDM;2023-10-27;2025-08-03
+52.41199;16.89624;Drogi;uszkodzony chodnik/ulica;12;3;Polna;Jeżyce;ZDM;2023-11-01;2026-11-24
+52.40953;16.95614;Drogi;uszkodzony chodnik/ulica;12;0;Rondo Śródka;Ostrów Tumski-Śródka-Zawady-Komandoria;Zarząd Transportu Miejskiego;2023-11-12;2026-05-20
+52.41006;16.89698;Drogi;uszkodzony znak/sygnalizacja;12;0;Jackowskiego;Jeżyce;ZDM;2024-01-11;2025-02-12
+52.41502;16.89301;Drogi;uszkodzony znak/sygnalizacja;12;0;Długosza;Jeżyce;ZDM;2024-01-14;2026-11-05
+52.404;16.89068;Drogi;uszkodzony chodnik/ulica;12;0;Niecała;Św. Łazarz;ZDM;2024-01-22;2026-06-28
+52.41889;16.87838;Drogi;uszkodzony chodnik/ulica;12;6;Jana Henryka Dąbrowskiego;Ogrody;ZDM;2024-04-03;2026-08-07
+52.4099;16.89898;Drogi;uszkodzony znak/sygnalizacja;12;1;Jackowskiego;Jeżyce;ZDM;2024-05-01;2026-02-10
+52.41693;16.88478;Drogi;zieleń przyuliczna;12;4;Botaniczna;Ogrody;ZDM;2024-05-09;2026-10-05
+52.41105;16.93445;Drogi;uszkodzony znak/sygnalizacja;12;1;Małe Garbary;Stare Miasto;ZDM;2024-05-09;2026-05-26
+52.39953;16.8929;Drogi;uszkodzony znak/sygnalizacja;12;0;Wojskowa;Św. Łazarz;ZDM;2024-05-23;2026-11-22
+52.39167;16.923;Drogi;uszkodzony znak/sygnalizacja;11;1;Świętego Jerzego;Wilda;ZDM;2021-01-12;2026-07-29
+52.43055;16.90624;Drogi;uszkodzony chodnik/ulica;11;5;Błękitna;Winiary;ZDM;2021-02-02;2026-02-08
+52.40802;16.91228;Drogi;uszkodzony chodnik/ulica;11;0;Rondo Kaponiera;Jeżyce;Zarząd Transportu Miejskiego;2021-03-17;2026-05-22
+52.38052;16.91524;Drogi;uszkodzony chodnik/ulica;11;15;Rolna;Wilda;ZDM;2021-04-12;2026-09-28
+52.40649;16.91148;Drogi;uszkodzony chodnik/ulica;11;0;Bałtyk;Św. Łazarz;Zarząd Transportu Miejskiego;2021-05-01;2025-08-07
+52.39998;16.92776;Drogi;uszkodzony chodnik/ulica;11;9;Półwiejska;Stare Miasto;ZDM;2021-09-02;2026-10-01
+52.41011;16.90244;Drogi;uszkodzony chodnik/ulica;11;1;Szamarzewskiego;Jeżyce;ZDM;2021-09-04;2026-06-16
+52.3905;16.92249;Drogi;uszkodzony znak/sygnalizacja;11;2;Krzyżowa;Wilda;ZDM;2021-09-28;2026-06-09
+52.37651;16.91606;Drogi;uszkodzony znak/sygnalizacja;11;4;Wspólna;Wilda;ZDM;2021-10-21;2025-12-15
+52.403;16.88937;Drogi;uszkodzony znak/sygnalizacja;11;1;;Św. Łazarz;ZDM;2021-11-28;2026-09-24
+52.45301;16.88441;Drogi;uszkodzony chodnik/ulica;11;0;Cieplicka;Podolany;ZDM;2022-02-17;2026-04-13
+52.35467;16.9847;Drogi;uszkodzony chodnik/ulica;11;43;Strzyżowska;Krzesiny-Pokrzywno-Garaszewo;ZDM;2022-02-18;2024-02-14
+52.41403;16.91602;Drogi;uszkodzony znak/sygnalizacja;11;1;Poznańska;Sołacz;ZDM;2022-02-23;2026-09-29
+52.39736;16.90223;Drogi;uszkodzony znak/sygnalizacja;11;2;Głogowska;Św. Łazarz;ZDM;2022-03-24;2026-01-18
+52.42237;16.97606;Drogi;uszkodzony chodnik/ulica;11;3;Gnieźnieńska;Główna;ZDM;2022-04-21;2026-04-19
+52.40992;16.9038;Drogi;uszkodzony chodnik/ulica;11;1;Zwierzyniecka;Jeżyce;ZDM;2022-05-28;2026-04-01
+52.39794;16.89614;Drogi;uszkodzony chodnik/ulica;11;4;Limanowskiego;Św. Łazarz;ZDM;2022-06-30;2026-09-24
+52.39442;16.89929;Drogi;uszkodzony chodnik/ulica;11;4;rynek Łazarski;Św. Łazarz;ZDM;2022-08-07;2026-04-10
+52.42388;16.90992;Drogi;uszkodzony chodnik/ulica;11;10;Nad Wierzbakiem;Sołacz;ZDM;2022-09-19;2026-10-07
+52.39796;16.89613;Drogi;zieleń przyuliczna;11;2;Limanowskiego;Św. Łazarz;ZDM;2022-10-02;2026-10-17
+52.39552;16.86293;Drogi;uszkodzony znak/sygnalizacja;11;2;Jugosłowiańska;Grunwald Południe;ZDM;2022-10-07;2026-10-07
+52.40888;16.90461;Drogi;uszkodzony chodnik/ulica;11;0;Zwierzyniecka;Jeżyce;ZDM;2022-11-19;2026-05-08
+52.41112;16.89752;Drogi;uszkodzony chodnik/ulica;11;3;Szamarzewskiego;Jeżyce;ZDM;2022-11-21;2025-12-17
+52.41159;16.88528;Drogi;uszkodzony chodnik/ulica;11;3;Grodziska;Ogrody;ZDM;2022-12-07;2026-08-07
+52.4069;16.8752;Drogi;uszkodzony chodnik/ulica;11;4;Grochowska;Grunwald Północ;ZDM;2023-02-07;2026-11-16
+52.37107;17.00468;Drogi;uszkodzony chodnik/ulica;11;54;Brokułowa;Szczepankowo-Spławie-Krzesinki;ZDM;2023-02-14;2026-10-29
+52.41051;16.89908;Drogi;uszkodzony znak/sygnalizacja;11;2;Wawrzyniaka;Jeżyce;ZDM;2023-02-22;2025-07-18
+52.44899;16.86379;Drogi;uszkodzony chodnik/ulica;11;17;Stanisława Rostworowskiego;Strzeszyn;ZDM;2023-02-27;2025-03-03
+52.4034;16.91063;Drogi;uszkodzony znak/sygnalizacja;11;3;Głogowska;Św. Łazarz;ZDM;2023-03-11;2026-04-21
+52.3725;16.94149;Drogi;uszkodzony chodnik/ulica;11;70;Śliska;Starołęka-Minikowo;ZDM;2023-03-19;2026-06-17
+52.41115;16.87694;Drogi;uszkodzony chodnik/ulica;11;2;Szpitalna;Grunwald Północ;ZDM;2023-03-24;2025-06-13
+52.42095;16.8732;Drogi;uszkodzony chodnik/ulica;11;2;Polska;Wola;ZDM;2023-04-05;2026-08-13
+52.40892;16.89858;Drogi;uszkodzony znak/sygnalizacja;11;0;Wawrzyniaka;Jeżyce;ZDM;2023-04-29;2025-03-12
+52.40915;16.89226;Drogi;uszkodzony znak/sygnalizacja;11;0;Bukowska;Jeżyce;ZDM;2023-05-02;2025-02-08
+52.4135;16.91545;Drogi;uszkodzony chodnik/ulica;11;1;Poznańska;Jeżyce;ZDM;2023-05-15;2026-08-02
+52.41115;16.89756;Drogi;zieleń przyuliczna;11;2;Szamarzewskiego;Jeżyce;ZDM;2023-05-21;2025-11-01
+52.40409;16.89477;Drogi;uszkodzony chodnik/ulica;11;0;Grunwaldzka;Św. Łazarz;ZDM;2023-05-30;2026-06-29
+52.40509;16.89844;Drogi;uszkodzony chodnik/ulica;11;0;Grunwaldzka;Św. Łazarz;ZDM;2023-05-30;2026-04-04
+52.40001;16.89897;Drogi;uszkodzony chodnik/ulica;11;1;Siemiradzkiego;Św. Łazarz;ZDM;2023-06-08;2026-12-16
+52.40138;16.92868;Drogi;uszkodzony znak/sygnalizacja;11;1;Półwiejska;Stare Miasto;ZDM;2023-06-17;2026-10-02
+52.41746;16.88213;Drogi;uszkodzony znak/sygnalizacja;11;2;Jana Henryka Dąbrowskiego;Ogrody;ZDM;2023-06-17;2026-08-18
+52.40757;16.91457;Drogi;uszkodzony znak/sygnalizacja;11;0;Święty Marcin;Stare Miasto;ZDM;2023-06-17;2026-02-13
+52.40153;16.89263;Drogi;uszkodzony chodnik/ulica;11;2;Wojskowa;Św. Łazarz;ZDM;2023-06-19;2026-06-22
+52.38495;16.91441;Drogi;uszkodzony chodnik/ulica;11;4;28 Czerwca 1956 r.;Wilda;ZDM;2023-06-21;2026-12-18
+52.40998;16.89913;Drogi;uszkodzony chodnik/ulica;11;4;Jackowskiego;Jeżyce;ZDM;2023-06-21;2026-06-07
+52.40701;16.90763;Drogi;uszkodzony znak/sygnalizacja;11;0;Zeylanda;Jeżyce;ZDM;2023-06-24;2026-08-11
+52.40955;16.91295;Drogi;uszkodzony znak/sygnalizacja;11;2;Roosevelta 18, Budynek Globis IV p Biuro;Jeżyce;ZDM;2023-07-09;2026-10-20
+52.38398;16.91766;Drogi;uszkodzony chodnik/ulica;11;4;Rolna;Wilda;ZDM;2023-07-21;2026-07-05
+52.40747;16.91301;Drogi;uszkodzony znak/sygnalizacja;11;1;Rondo Kaponiera;Jeżyce;ZDM;2023-07-29;2026-01-02
+52.43663;16.81574;Drogi;zieleń przyuliczna;11;0;Kościerzyńska;Krzyżowniki-Smochowice;ZDM;2023-08-30;2026-06-30
+52.45697;16.88855;Drogi;uszkodzony chodnik/ulica;11;14;Jana Koźmiana;Podolany;ZDM;2023-10-04;2026-04-21
+52.41401;16.91244;Drogi;uszkodzony znak/sygnalizacja;11;0;Jeżycka;Jeżyce;ZDM;2023-10-11;2026-11-05
+52.40099;16.90762;Drogi;uszkodzony chodnik/ulica;11;9;Głogowska;Św. Łazarz;ZDM;2023-10-23;2026-11-02
+52.40596;16.92834;Drogi;uszkodzony znak/sygnalizacja;11;0;Święty Marcin;Stare Miasto;ZDM;2023-11-09;2025-07-02
+52.41043;16.90903;Drogi;uszkodzony chodnik/ulica;11;0;Słowackiego;Jeżyce;ZDM;2023-12-04;2026-09-27
+52.40857;16.9099;Drogi;uszkodzony znak/sygnalizacja;11;1;Mickiewicza;Jeżyce;ZDM;2024-01-21;2026-04-08
+52.4295;16.84766;Drogi;uszkodzony chodnik/ulica;11;6;Tatrzańska;Wola;ZDM;2024-01-25;2024-12-14
+52.41111;16.87769;Drogi;uszkodzony chodnik/ulica;11;4;Szpitalna;Grunwald Północ;ZDM;2024-02-14;2025-08-05
+52.45753;16.8784;Drogi;uszkodzony chodnik/ulica;11;1;Kosowska;Podolany;ZDM;2024-02-19;2025-12-28
+52.4613;16.86534;Drogi;uszkodzony chodnik/ulica;11;6;Biskupińska;Podolany;ZDM;2024-03-22;2025-10-05
+52.404;16.92402;Drogi;uszkodzony chodnik/ulica;11;4;Ratajczaka;Stare Miasto;ZDM;2024-03-31;2025-12-06
+52.40844;16.91236;Drogi;uszkodzony znak/sygnalizacja;11;1;Rondo Kaponiera;Jeżyce;ZDM;2024-04-11;2025-10-22
+52.40433;16.93703;Drogi;uszkodzony znak/sygnalizacja;11;1;Pl. Bernardyński;Stare Miasto;ZDM;2024-04-13;2026-08-20
+52.35233;16.93395;Drogi;uszkodzony chodnik/ulica;11;16;Oświęcimska;Starołęka-Minikowo;ZDM;2024-05-20;2026-08-08
+52.39911;16.8947;Drogi;uszkodzony znak/sygnalizacja;11;0;Stanisława Wyspiańskiego;Św. Łazarz;ZDM;2024-06-15;2026-05-18
+52.41129;16.90471;Drogi;uszkodzony znak/sygnalizacja;11;0;Słowackiego;Jeżyce;ZDM;2024-09-02;2026-09-27
+52.34595;17.02385;Drogi;uszkodzony chodnik/ulica;11;4;Dobrepole;Szczepankowo-Spławie-Krzesinki;ZDM;2024-09-12;2026-05-20
+52.38851;16.84988;Drogi;uszkodzony znak/sygnalizacja;11;1;Budziszyńska;Junikowo;ZDM;2024-09-17;2026-11-22
+52.41045;16.95633;Drogi;uszkodzony chodnik/ulica;11;0;Warszawska;Ostrów Tumski-Śródka-Zawady-Komandoria;ZDM;2024-11-08;2026-03-09
+52.40454;16.89998;Drogi;uszkodzony chodnik/ulica;11;0;Matejki;Św. Łazarz;ZDM;2024-12-06;2026-11-02
+52.36061;16.97977;Drogi;uszkodzony chodnik/ulica;11;4;Sanocka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2026-03-03;2026-11-02
+52.34089;16.98752;Drogi;uszkodzony chodnik/ulica;10;20;Krzesiny;Krzesiny-Pokrzywno-Garaszewo;ZDM;2020-09-19;2026-07-12
+52.40702;16.93698;Drogi;uszkodzony znak/sygnalizacja;10;5;plac Kolegiacki;Stare Miasto;ZDM;2021-02-11;2026-11-10
+52.37666;16.97224;Drogi;uszkodzony chodnik/ulica;10;9;Dziadoszańska;Żegrze;ZDM;2021-03-16;2024-03-26
+52.41333;16.90076;Drogi;uszkodzony chodnik/ulica;10;3;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2021-05-15;2026-09-24
+52.36302;16.99677;Drogi;uszkodzony znak/sygnalizacja;10;3;Rodawska;Szczepankowo-Spławie-Krzesinki;ZDM;2021-06-10;2026-05-01
+52.40443;16.93626;Drogi;uszkodzony znak/sygnalizacja;10;1;Za Bramką;Stare Miasto;ZDM;2021-07-08;2026-11-29
+52.45058;16.89062;Drogi;uszkodzony chodnik/ulica;10;3;Strzeszyńska;Podolany;ZDM;2021-07-15;2024-12-20
+52.42146;16.90866;Drogi;uszkodzony znak/sygnalizacja;10;2;Nad Wierzbakiem;Sołacz;ZDM;2021-07-24;2026-08-13
+52.41197;16.91926;Drogi;uszkodzony znak/sygnalizacja;10;4;Al. Niepodległości;Stare Miasto;ZDM;2021-07-26;2026-09-29
+52.39303;16.89525;Drogi;uszkodzony znak/sygnalizacja;10;2;Kasprzaka;Św. Łazarz;ZDM;2021-09-02;2026-02-03
+52.38399;16.91763;Drogi;uszkodzony znak/sygnalizacja;10;1;Rolna;Wilda;ZDM;2021-10-03;2026-12-16
+52.38295;16.91698;Drogi;uszkodzony znak/sygnalizacja;10;0;Rolna;Wilda;Zarząd Transportu Miejskiego;2021-10-12;2026-01-22
+52.39555;16.86233;Drogi;uszkodzony znak/sygnalizacja;10;2;Bułgarska;Grunwald Południe;ZDM;2022-02-10;2026-06-29
+52.44448;16.89557;Drogi;uszkodzony chodnik/ulica;10;14;Jasielska;Podolany;ZDM;2022-02-15;2026-02-26
+52.45342;16.86611;Drogi;uszkodzony chodnik/ulica;10;72;Łucji Danielewskiej;Strzeszyn;ZDM;2022-02-16;2025-08-05
+52.40947;16.98085;Drogi;uszkodzony znak/sygnalizacja;10;0;Warszawska;Warszawskie-Pomet-Maltańskie;ZDM;2022-03-28;2026-10-18
+52.40905;16.90218;Drogi;uszkodzony chodnik/ulica;10;0;Zwierzyniecka;Jeżyce;ZDM;2022-03-29;2026-06-30
+52.45553;16.85919;Drogi;uszkodzony chodnik/ulica;10;25;Honoriusza Balzaka;Strzeszyn;ZDM;2022-04-12;2026-11-29
+52.40659;16.88833;Drogi;uszkodzony chodnik/ulica;10;0;Rokietnicka;Stary Grunwald;ZDM;2022-05-09;2025-04-02
+52.44358;16.8794;Drogi;uszkodzony chodnik/ulica;10;11;Teokryta;Strzeszyn;ZDM;2022-05-13;2026-05-29
+52.40842;16.92512;Drogi;uszkodzony chodnik/ulica;10;1;Ratajczaka;Stare Miasto;ZDM;2022-05-20;2026-05-28
+52.41096;16.89842;Drogi;uszkodzony chodnik/ulica;10;3;Szamarzewskiego;Jeżyce;ZDM;2022-06-03;2026-11-16
+52.41804;16.88085;Drogi;uszkodzony chodnik/ulica;10;2;Jana Henryka Dąbrowskiego;Ogrody;ZDM;2022-06-29;2025-12-14
+52.41042;16.91689;Drogi;uszkodzony chodnik/ulica;10;0;Wieniawskiego;Stare Miasto;ZDM;2022-07-07;2025-10-11
+52.40953;16.93518;Drogi;uszkodzony chodnik/ulica;10;1;Żydowska;Stare Miasto;ZDM;2022-07-24;2024-09-06
+52.40859;16.89435;Drogi;uszkodzony znak/sygnalizacja;10;0;Polna;Św. Łazarz;ZDM;2022-08-17;2026-05-23
+52.40347;16.94382;Drogi;uszkodzony znak/sygnalizacja;10;0;Za Groblą;Stare Miasto;ZDM;2022-09-15;2026-11-10
+52.45445;16.88365;Drogi;uszkodzony chodnik/ulica;10;2;Strzeszyńska;Podolany;ZDM;2022-09-28;2025-10-31
+52.4075;16.91948;Drogi;uszkodzony znak/sygnalizacja;10;2;Święty Marcin;Stare Miasto;ZDM;2022-10-05;2026-11-16
+52.40844;16.92518;Drogi;uszkodzony znak/sygnalizacja;10;1;Ratajczaka;Stare Miasto;ZDM;2022-10-15;2026-11-07
+52.41793;16.89597;Drogi;uszkodzony chodnik/ulica;10;9;Janickiego;Jeżyce;ZDM;2022-11-15;2026-05-07
+52.43007;16.95202;Drogi;uszkodzony znak/sygnalizacja;10;2;Wilczak;Stare Winogrady;ZDM;2023-01-11;2026-03-19
+52.4045;16.90006;Drogi;uszkodzony znak/sygnalizacja;10;2;Matejki;Św. Łazarz;ZDM;2023-01-20;2026-02-04
+52.41751;16.90685;Drogi;uszkodzony chodnik/ulica;10;14;Kościelna;Jeżyce;ZDM;2023-01-27;2026-05-28
+52.39591;16.95946;Drogi;uszkodzony chodnik/ulica;10;18;Czesława Niemena;Rataje;ZDM;2023-03-02;2025-02-05
+52.43865;16.86859;Drogi;uszkodzony chodnik/ulica;10;22;"ROD ""Rusałka"", Koszalińska 3, Poznań, Polska";Sołacz;ZDM;2023-03-16;2026-08-28
+52.35695;16.97462;Drogi;uszkodzony chodnik/ulica;10;14;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2023-03-17;2026-06-28
+52.41842;16.87389;Drogi;uszkodzony chodnik/ulica;10;0;Nowina;Ogrody;ZDM;2023-03-24;2026-09-04
+52.35166;17.03958;Drogi;uszkodzony chodnik/ulica;10;3;Borecka;Szczepankowo-Spławie-Krzesinki;ZDM;2023-04-07;2025-09-23
+52.41344;16.90457;Drogi;uszkodzony znak/sygnalizacja;10;4;Poznańska;Jeżyce;ZDM;2023-04-12;2026-09-24
+52.40263;16.94299;Drogi;uszkodzony znak/sygnalizacja;10;0;Most Św. Rocha;Stare Miasto;ZDM;2023-05-03;2026-08-10
+52.4076;16.84473;Drogi;uszkodzony chodnik/ulica;10;4;Stanisława Jachowicza;Ławica;ZDM;2023-05-05;2026-08-20
+52.46119;16.86527;Drogi;uszkodzony chodnik/ulica;10;3;Biskupińska;Podolany;ZDM;2023-05-14;2025-09-19
+52.41314;16.90071;Drogi;uszkodzony znak/sygnalizacja;10;0;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-05-17;2026-03-03
+52.40492;16.87546;Drogi;uszkodzony chodnik/ulica;10;4;Grochowska;Grunwald Północ;ZDM;2023-05-19;2026-08-13
+52.41295;16.8778;Drogi;uszkodzony chodnik/ulica;10;3;Miodowa;Ogrody;ZDM;2023-05-29;2026-07-30
+52.41296;16.92249;Drogi;uszkodzony znak/sygnalizacja;10;1;Kościuszki;Stare Miasto;ZDM;2023-05-30;2025-10-26
+52.40988;16.90535;Drogi;uszkodzony chodnik/ulica;10;6;Sienkiewicza;Jeżyce;ZDM;2023-05-30;2026-07-18
+52.41052;16.90775;Drogi;uszkodzony chodnik/ulica;10;0;Słowackiego;Jeżyce;ZDM;2023-06-01;2025-10-08
+52.41036;16.89314;Drogi;zieleń przyuliczna;10;1;Skwer Jackowskiego/Gorczyczewskiego, Jackowskiego;Jeżyce;ZDM;2023-06-02;2026-08-01
+52.39562;16.8906;Drogi;uszkodzony znak/sygnalizacja;10;0;Jarochowskiego;Św. Łazarz;Zarząd Zieleni Miejskiej;2023-06-19;2025-03-14
+52.40398;16.89243;Drogi;uszkodzony chodnik/ulica;10;1;Wojskowa;Św. Łazarz;ZDM;2023-06-21;2026-10-13
+52.41209;16.90011;Drogi;uszkodzony znak/sygnalizacja;10;2;Wawrzyniaka;Jeżyce;ZDM;2023-07-08;2026-07-07
+52.39509;16.89523;Drogi;uszkodzony chodnik/ulica;10;1;Sczanieckiej;Św. Łazarz;ZDM;2023-07-21;2026-04-24
+52.41355;16.90454;Drogi;uszkodzony chodnik/ulica;10;8;Poznańska;Jeżyce;ZDM;2023-07-22;2026-05-31
+52.40901;16.83845;Drogi;uszkodzony chodnik/ulica;10;4;Krasnoludków;Ławica;ZDM;2023-08-04;2026-04-02
+52.40514;16.93093;Drogi;uszkodzony chodnik/ulica;10;0;Plac Wiosny Ludów Róg, Szymańskiego;Stare Miasto;ZDM;2023-08-23;2025-12-03
+52.39393;16.92211;Drogi;uszkodzony chodnik/ulica;10;6;Górna Wilda;Wilda;ZDM;2023-09-18;2026-12-01
+52.4306;16.93634;Drogi;uszkodzony chodnik/ulica;10;0;Murawa;Nowe Winogrady Południe;ZDM;2023-09-21;2026-03-18
+52.41012;16.90286;Drogi;uszkodzony chodnik/ulica;10;0;Kraszewskiego;Jeżyce;ZDM;2023-10-07;2025-09-19
+52.40998;16.91078;Drogi;uszkodzony znak/sygnalizacja;10;0;Mickiewicza;Jeżyce;ZDM;2023-10-15;2026-03-05
+52.40949;16.89872;Drogi;zieleń przyuliczna;10;0;Wawrzyniaka;Jeżyce;ZDM;2023-10-20;2025-03-09
+52.41431;16.89708;Drogi;uszkodzony znak/sygnalizacja;10;2;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-10-29;2026-12-15
+52.4087;16.89538;Drogi;uszkodzony chodnik/ulica;10;3;Bukowska;Jeżyce;ZDM;2023-11-15;2025-02-03
+52.47541;16.76546;Drogi;uszkodzony chodnik/ulica;10;44;Bojerowa;Kiekrz;ZDM;2023-11-25;2026-02-28
+52.42694;16.92061;Drogi;uszkodzony znak/sygnalizacja;10;0;Słowiańska;Stare Winogrady;ZDM;2023-12-02;2026-01-30
+52.4104;16.90152;Drogi;uszkodzony chodnik/ulica;10;1;Szamarzewskiego;Jeżyce;ZDM;2023-12-13;2026-03-15
+52.41496;16.90525;Drogi;uszkodzony znak/sygnalizacja;10;0;Kościelna;Jeżyce;ZDM;2023-12-16;2026-12-15
+52.40853;16.93546;Drogi;uszkodzony chodnik/ulica;10;1;Klasztorna;Stare Miasto;ZDM;2023-12-18;2026-03-26
+52.34204;16.93902;Drogi;uszkodzony chodnik/ulica;10;5;Ożarowska;Głuszyna;ZDM;2023-12-27;2026-09-24
+52.41368;16.89876;Drogi;uszkodzony chodnik/ulica;10;1;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2023-12-28;2026-04-04
+52.40905;16.87849;Drogi;uszkodzony chodnik/ulica;10;0;Szronowa;Grunwald Północ;ZDM;2024-01-07;2026-03-25
+52.45806;16.867;Drogi;uszkodzony chodnik/ulica;10;35;Poli Gojawiczyńskiej;Strzeszyn;ZDM;2024-01-10;2026-12-16
+52.44479;16.95315;Drogi;uszkodzony chodnik/ulica;10;22;Karpia;Naramowice;ZDM;2024-01-25;2026-05-19
+52.35632;16.97759;Drogi;uszkodzony chodnik/ulica;10;14;Dębicka;Krzesiny-Pokrzywno-Garaszewo;ZDM;2024-02-21;2026-11-01
+52.40755;16.91304;Drogi;uszkodzony chodnik/ulica;10;1;Rondo Kaponiera;Jeżyce;Zarząd Transportu Miejskiego;2024-03-25;2026-04-17
+52.4065;16.93301;Drogi;uszkodzony znak/sygnalizacja;10;0;Wrocławska;Stare Miasto;ZDM;2024-04-06;2026-01-03
+52.41091;16.91232;Drogi;uszkodzony znak/sygnalizacja;10;0;Jana Henryka Dąbrowskiego;Jeżyce;ZDM;2024-04-13;2026-09-29
+52.38909;16.91548;Drogi;uszkodzony chodnik/ulica;10;2;Kosińskiego;Wilda;ZDM;2024-04-16;2026-11-11
+52.39842;16.89856;Drogi;uszkodzony chodnik/ulica;10;1;Stanisława Wyspiańskiego;Św. Łazarz;ZDM;2024-07-10;2026-12-06
+52.40764;16.90297;Drogi;uszkodzony chodnik/ulica;10;0;Bukowska;Jeżyce;ZDM;2024-09-04;2025-11-06
+52.40649;16.92461;Drogi;uszkodzony znak/sygnalizacja;10;2;Święty Marcin;Stare Miasto;ZDM;2024-09-06;2026-01-25
+52.41448;16.90497;Drogi;uszkodzony chodnik/ulica;10;0;Kościelna;Jeżyce;ZDM;2024-09-18;2026-01-13
+52.42859;16.89684;Drogi;uszkodzony znak/sygnalizacja;10;0;Wojska Polskiego;Sołacz;ZDM;2024-12-20;2026-10-06

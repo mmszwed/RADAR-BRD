@@ -98,7 +98,7 @@ Kolejny etap łączy urazy z SOR ze zgłoszeniami mieszkańców ze Smart City Po
 - sprawdzanie na mapie, czy proponowany element już istnieje;
 - dwa strumienie spraw: usterka i wniosek o zmianę.
 
-Zakres i kryteria: F11–F16 w [PRD](docs/01_PRD.md), zadania T19–T24 w [TASKS.md](TASKS.md), decyzje v3 w [10_DECISIONS.md](docs/10_DECISIONS.md).
+Działający prototyp słownika i reguł ze zbiorami testowymi i danymi miejskimi jest w [prototypes/](prototypes/README.md) (`python3 -I prototypes/reguly/silnik.py ocen`, bez Dockera i klucza). Zakres i kryteria: F11–F16 w [PRD](docs/01_PRD.md), zadania T19–T24 w [TASKS.md](TASKS.md), decyzje v3 w [10_DECISIONS.md](docs/10_DECISIONS.md).
 
 ## Dokumentacja i granice wdrożenia
 

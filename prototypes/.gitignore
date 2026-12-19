@@ -1,0 +1,5 @@
+# wyniki lokalnych przebiegów i duże pliki odtwarzane skryptami
+reguly/wynik_oceny.json
+dane_miejskie/zgloszenia_transportowe_*.csv
+dane_miejskie/osm/ulice.geojson
+dane_miejskie/osm/generatory_ruchu.geojson

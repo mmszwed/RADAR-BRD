@@ -20,7 +20,7 @@ Status odnosi się do kryterium w danym wierszu. Przebiegi weryfikacji i ogranic
 | T15 | P2 | Pilotaż, IOD, katalog zatwierdzony przez ZDM, gold set 50–100 | T12, partnerzy | Zgodę, oceny specjalistów i wyniki per pole potwierdza partner | Roadmapa, wymaga partnerów |
 | T16 | P2 | GEOPOZ/OSM, ekspozycja, remonty, pogoda, CPR/112/999, ZTM, FHIR/PACS | T15 | Każdy adapter ma dopuszczone źródło, kontrakt, świeżość i test jakości | Roadmapa, wymaga partnerów |
 | T17 | P2 | Koszty, efekty, podpis/EZD, analizy przed/po i SUMO | T15–16 | Metodologia, autoryzacja wysyłki i potwierdzony odbiór | Roadmapa, wymaga partnerów |
-| T19 | P1 v3 | Moduł reguł (słownik, negacje, gazeter ulic) przed ekstrakcją LLM; LLM tylko dla `llm_reasons` | T05 | Testy na zbiorach różnych autorów; raport % bez LLM i trafności per pole; ten sam walidator cytatu | Backlog P1 |
+| T19 | P1 v3 | Moduł reguł (słownik, negacje, gazeter ulic) przed ekstrakcją LLM; LLM tylko dla `llm_reasons` | T05 | Testy na zbiorach różnych autorów; raport % bez LLM i trafności per pole; ten sam walidator cytatu | Prototyp w prototypes/reguly, backend: backlog P1 |
 | T20 | P1 v3 | Adapter Smart City (format publiczny i z treścią), deduplikacja, odrzucenie danych zgłaszającego | T13 | Import pliku publicznego bez dubli; brak PII zgłaszającego w bazie | Backlog P1 |
 | T21 | P1 v3 | Filtr transportowy: kategoria → słowa → LLM; powód odrzucenia | T19–20 | Precyzja i czułość na zbiorze syntetycznym; odrzucone widoczne z powodem | Backlog P1 |
 | T22 | P1 v3 | Warstwy OSM/GTFS w city.infrastructure i warunki `jeśli brak / jeśli jest` w katalogu | T10 | Paszport pokazuje stan infrastruktury i odrzucony wariant „już istnieje” | Backlog P1 |

@@ -1,0 +1,34 @@
+kategoria;subkategoria;liczba;glowny_adresat;udzial_glownego_proc;inni_adresaci
+Pojazdy;nieprawidłowe parkowanie;51044;Straż Miejska;100;Miejski Inżynier Ruchu (1), Wydział Gospodarki Komunalnej (1)
+Drogi;uszkodzony chodnik/ulica;21751;ZDM;94;Zarząd Transportu Miejskiego (534), Zarząd Zieleni Miejskiej (169), Miejski Inżynier Ruchu (167)
+Drogi;uszkodzony znak/sygnalizacja;12980;ZDM;84;Zarząd Transportu Miejskiego (968), Miejski Inżynier Ruchu (534), Zarząd Zieleni Miejskiej (297)
+Czystość;drobne odpady;8048;ZDM;47;Wydział Gospodarki Komunalnej (3111), Zarząd Transportu Miejskiego (416), Wydział Gospodarki Nieruchomościami (269)
+Czystość;inne;5137;Wydział Gospodarki Komunalnej;42;ZDM (1997), Zarząd Transportu Miejskiego (467), Zarząd Zieleni Miejskiej (172)
+Drogi;zieleń przyuliczna;4874;ZDM;85;Straż Miejska (225), Zarząd Zieleni Miejskiej (160), Wydział Gospodarki Nieruchomościami (76)
+Pojazdy;pozostawienie wraku pojazdu;4798;Straż Miejska;100;
+Czystość;wysypisko śmieci;3830;Wydział Gospodarki Komunalnej;66;ZDM (734), Wydział Gospodarki Nieruchomościami (305), Zakład Lasów Poznańskich (72)
+Drogi;uszkodzone oświetlenie drogowe;1851;ZDM;91;Zarząd Zieleni Miejskiej (70), Zarząd Transportu Miejskiego (38), Wydział Gospodarki Komunalnej (15)
+Środowisko;powietrze;1333;Straż Miejska;100;
+Czystość;odpady zielone;1133;ZDM;57;Wydział Gospodarki Komunalnej (389), Zarząd Zieleni Miejskiej (36), Wydział Gospodarki Nieruchomościami (24)
+Społeczna inwentaryzacja reklam;wolnostojące;1100;Wydział Urbanistyki i Architektury;80;ZDM (166), Wydział Gospodarki Nieruchomościami (50), Straż Miejska (2)
+Środowisko;inne;1075;Straż Miejska;100;Zarząd Zieleni Miejskiej (3), ZDM (1)
+Zwierzęta;martwe zwierzę;1063;Straż Miejska;100;
+Społeczna inwentaryzacja reklam;na innych obiektach;848;Wydział Urbanistyki i Architektury;88;Wydział Gospodarki Nieruchomościami (38), ZDM (33), Straż Miejska (27)
+Czystość;parki;795;Zarząd Zieleni Miejskiej;66;Wydział Gospodarki Komunalnej (121), ZDM (54), Zakład Lasów Poznańskich (50)
+Społeczna inwentaryzacja reklam;na budynkach;638;Wydział Urbanistyki i Architektury;93;Straż Miejska (18), Wydział Gospodarki Nieruchomościami (14), ZDM (13)
+Zwierzęta;zwierzęta;518;Straż Miejska;100;
+Inicjatywa;drogi i chodniki;481;ZDM;33;WJPM Północ (137), Miejski Inżynier Ruchu (63), WJPM Śródmieście (50)
+Czystość;odpady wielkogabarytowe;451;Wydział Gospodarki Komunalnej;81;ZDM (41), Wydział Gospodarki Nieruchomościami (22), Zakład Lasów Poznańskich (6)
+Środowisko;cieki wodne;245;Straż Miejska;100;
+Komunikacja miejska;Przystanki i tory;187;Zarząd Transportu Miejskiego;92;ZDM (11), Straż Miejska (3), Miejski Inżynier Ruchu (1)
+Czystość;deratyzacja;127;Wydział Gospodarki Komunalnej;84;ZDM (8), Zarząd Zieleni Miejskiej (4), Miasto Poznań (2)
+Inicjatywa;zieleń;126;ZDM;37;WJPM Północ (33), WJPM Śródmieście (24), WJPM Nowe Miasto (10)
+Inicjatywa;obiekty rekreacyjno-sportowe, mała architektura;104;WJPM Północ;39;WJPM Śródmieście (24), WJPM Nowe Miasto (13), Zarząd Zieleni Miejskiej (13)
+Inicjatywa;inne;93;WJPM Północ;30;WJPM Śródmieście (18), WJPM Nowe Miasto (11), Straż Miejska (10)
+Zwierzęta;inne;75;Straż Miejska;99;Zarząd Zieleni Miejskiej (1)
+Komunikacja miejska;Tablice i rozkład jazdy;57;Zarząd Transportu Miejskiego;100;
+Społeczna inwentaryzacja reklam;plakaty i materiały wyborcze;38;Wydział Urbanistyki i Architektury;100;
+Komunikacja miejska;Awarie biletomatów;26;Zarząd Transportu Miejskiego;100;
+Inicjatywa;wydarzenia kulturalno-społeczne;9;WJPM Śródmieście;44;WJPM Północ (3), WJPM Południe (1), Straż Miejska (1)
+Komunikacja miejska;Pętle, dworce i parkingi P&R;9;Zarząd Transportu Miejskiego;44;ZDM (3), Wydział Gospodarki Komunalnej (1), Wydział Gospodarki Nieruchomościami (1)
+Inicjatywa;placówki oświatowe;2;WJPM Północ;50;WJPM Śródmieście (1)

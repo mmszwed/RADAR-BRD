@@ -1,6 +1,6 @@
 # Źródła danych: co realnie jest dostępne
 
-Rozpoznanie wykonano 19.12.2026. Korzystano tylko z oficjalnych API i plików do pobrania, bez scrapowania. Surowe pliki (ok. 40 MB) **nie są w repo** zgodnie z `.gitignore` (`data/*`). Przechowuje je lokalnie zespół analityczny razem ze skryptami do odświeżenia. Dopuszczenie każdego źródła do pracy z rzeczywistymi danymi nadal wymaga potwierdzenia licencji i świeżości (T16).
+Rozpoznanie wykonano 19.12.2026. Korzystano tylko z oficjalnych API i plików do pobrania, bez scrapowania. Najważniejsze przycięte pliki (tabela adresatów, hotspoty, liczniki, ulice, osiedla, warstwy OSM) oraz skrypty do odświeżenia są w [prototypes/](../prototypes/README.md). Duże pliki źródłowe (pełne zgłoszenia, ulice OSM, statystyki krajowe) nie są w repo i można je odtworzyć skryptami. Dopuszczenie każdego źródła do pracy z rzeczywistymi danymi nadal wymaga potwierdzenia licencji i świeżości (T16).
 
 ## 1. Zgłoszenia Smart City Poznań: format potwierdzony
 

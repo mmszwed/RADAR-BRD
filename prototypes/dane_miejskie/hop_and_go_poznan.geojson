@@ -1,0 +1,4389 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9044101942765,
+          52.3604856975972
+        ]
+      },
+      "properties": {
+        "numer": "3145",
+        "nazwa": "28 Czerwca 1956 - WDGiR",
+        "rozmiar": "1,5 x 15,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9259914971963,
+          52.4149047532849
+        ]
+      },
+      "properties": {
+        "numer": "3244",
+        "nazwa": "Św. Barbary - al. Niepodległości",
+        "rozmiar": "2,5 x 8,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9296594630705,
+          52.4102042154304
+        ]
+      },
+      "properties": {
+        "numer": "3148",
+        "nazwa": "Aleje Marcinkowskiego - 23 Lutego",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.909132,
+          52.430317
+        ]
+      },
+      "properties": {
+        "numer": "3003",
+        "nazwa": "Bonin - Chata Polska",
+        "rozmiar": "2,0 x 11,00",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8337966080848,
+          52.41100552681
+        ]
+      },
+      "properties": {
+        "numer": "3044",
+        "nazwa": "Brzechwy - Maklakiewicza",
+        "rozmiar": "2,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8834198321463,
+          52.3643657336426
+        ]
+      },
+      "properties": {
+        "numer": "3045",
+        "nazwa": "Buczka - Kołłątaja",
+        "rozmiar": "2,5 x 13,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8653574772971,
+          52.4118301084574
+        ]
+      },
+      "properties": {
+        "numer": "3046",
+        "nazwa": "Bukowska - Kolorowa",
+        "rozmiar": "2,0 x 6,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8944009726635,
+          52.4090564255172
+        ]
+      },
+      "properties": {
+        "numer": "3048",
+        "nazwa": "Bukowska - Polna",
+        "rozmiar": "6,0 x 2,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8891177683113,
+          52.4097690744499
+        ]
+      },
+      "properties": {
+        "numer": "3049",
+        "nazwa": "Bukowska - Przybyszewskiego",
+        "rozmiar": "2,5 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.877247629757,
+          52.4110591094155
+        ]
+      },
+      "properties": {
+        "numer": "3050",
+        "nazwa": "Bukowska - Szpitalna",
+        "rozmiar": "2,5 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8668166853658,
+          52.404678709602
+        ]
+      },
+      "properties": {
+        "numer": "3051",
+        "nazwa": "Bułgarska - Marcelińska",
+        "rozmiar": "2,5 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8622415671327,
+          52.39574395122
+        ]
+      },
+      "properties": {
+        "numer": "3052",
+        "nazwa": "Bułgarska - Stadion",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9815552147286,
+          52.3939558560342
+        ]
+      },
+      "properties": {
+        "numer": "3150",
+        "nazwa": "Chartowo - Bliźniąt",
+        "rozmiar": "3,0 x 9,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8901989273084,
+          52.415902019004
+        ]
+      },
+      "properties": {
+        "numer": "3055",
+        "nazwa": "Dąbrowskiego - Wilkońskich",
+        "rozmiar": "2,5 x 14,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8915799546869,
+          52.3821817377471
+        ]
+      },
+      "properties": {
+        "numer": "3056",
+        "nazwa": "Dmowskiego - Bosa",
+        "rozmiar": "2,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9004148432326,
+          52.3918038699917
+        ]
+      },
+      "properties": {
+        "numer": "3057",
+        "nazwa": "Dmowskiego - Stablewskiego",
+        "rozmiar": "2,5 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.935017,
+          52.398661
+        ]
+      },
+      "properties": {
+        "numer": "3156",
+        "nazwa": "Droga Dębińska - Królowej Jadwigi",
+        "rozmiar": "2,5 x 19,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9148788119689,
+          52.4019164360054
+        ]
+      },
+      "properties": {
+        "numer": "3157",
+        "nazwa": "Dworzec Autobusowy",
+        "rozmiar": "2,0 x 10,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9092832709677,
+          52.4017147499371
+        ]
+      },
+      "properties": {
+        "numer": "3058",
+        "nazwa": "Dworzec Zachodni",
+        "rozmiar": "1,5 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9399567622812,
+          52.4076727394337
+        ]
+      },
+      "properties": {
+        "numer": "3158",
+        "nazwa": "Ewangelicka - Plac Międzymoście",
+        "rozmiar": "2,0 x 20,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9380265137248,
+          52.4104008293449
+        ]
+      },
+      "properties": {
+        "numer": "3162",
+        "nazwa": "Garbary - Małe Garbary Pd",
+        "rozmiar": "1,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9387932068966,
+          52.4165548250058
+        ]
+      },
+      "properties": {
+        "numer": "3004",
+        "nazwa": "Garbary PKM",
+        "rozmiar": "2,0 x 12,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8912429556292,
+          52.3870774509706
+        ]
+      },
+      "properties": {
+        "numer": "3059",
+        "nazwa": "Głogowska - Krauthofera",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9103524427149,
+          52.4033940515414
+        ]
+      },
+      "properties": {
+        "numer": "3062",
+        "nazwa": "Głogowska - MTP",
+        "rozmiar": "11,0 x 2,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9709017257936,
+          52.4212883704426
+        ]
+      },
+      "properties": {
+        "numer": "3005",
+        "nazwa": "Główna - Harcerska",
+        "rozmiar": "2,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9259867456354,
+          52.3984070588035
+        ]
+      },
+      "properties": {
+        "numer": "3165",
+        "nazwa": "Górna Wilda - Spadzista",
+        "rozmiar": "1,5 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8764557366436,
+          52.3995682418441
+        ]
+      },
+      "properties": {
+        "numer": "3068",
+        "nazwa": "Grochowska - Grunwaldzka",
+        "rozmiar": "2,0 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8752859597926,
+          52.404644336582
+        ]
+      },
+      "properties": {
+        "numer": "3069",
+        "nazwa": "Grochowska - Marcelińska",
+        "rozmiar": "2,0 x 5,5; 2,0 x 3,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8504739892511,
+          52.3889033587495
+        ]
+      },
+      "properties": {
+        "numer": "3071",
+        "nazwa": "Grunwaldzka - Jeleniogórska",
+        "rozmiar": "2,0 x 23,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9071854849324,
+          52.4065136188879
+        ]
+      },
+      "properties": {
+        "numer": "3072",
+        "nazwa": "Grunwaldzka - MTP",
+        "rozmiar": "2,0 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8931882514612,
+          52.4032819921125
+        ]
+      },
+      "properties": {
+        "numer": "3073",
+        "nazwa": "Grunwaldzka - Wojskowa",
+        "rozmiar": "2,0 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9144908912773,
+          52.3853669827613
+        ]
+      },
+      "properties": {
+        "numer": "3169",
+        "nazwa": "Hetmańska - Traugutta",
+        "rozmiar": "1,5 x 3,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9139443482389,
+          52.3850330116065
+        ]
+      },
+      "properties": {
+        "numer": "3168",
+        "nazwa": "Hetmańska - 28 czerwca 1956",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8949414920249,
+          52.3900109796327
+        ]
+      },
+      "properties": {
+        "numer": "3075",
+        "nazwa": "Hetmańska - Głogowska",
+        "rozmiar": "2,5 x 11,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8862694402838,
+          52.3876541581196
+        ]
+      },
+      "properties": {
+        "numer": "3077",
+        "nazwa": "Jarochowskiego - Palacza",
+        "rozmiar": "2,5 x 13,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8920000540041,
+          52.3931507343643
+        ]
+      },
+      "properties": {
+        "numer": "3078",
+        "nazwa": "Jarochowskiego - Potworowskiego",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8956889515034,
+          52.3985052602194
+        ]
+      },
+      "properties": {
+        "numer": "3080",
+        "nazwa": "Jarochowskiego - Wyspiańskiego",
+        "rozmiar": "1,5 x 22,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9054852852774,
+          52.39329224846
+        ]
+      },
+      "properties": {
+        "numer": "3081",
+        "nazwa": "Kolejowa - Karwowskiego",
+        "rozmiar": "4,5 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9621435322443,
+          52.3986962849199
+        ]
+      },
+      "properties": {
+        "numer": "3173",
+        "nazwa": "Katowicka - Polanka",
+        "rozmiar": "2,5 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9157232155135,
+          52.3890517943497
+        ]
+      },
+      "properties": {
+        "numer": "3183",
+        "nazwa": "Kosińskiego - Prądzyńskiego",
+        "rozmiar": "3,5 x 10,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9180049175917,
+          52.4071398580592
+        ]
+      },
+      "properties": {
+        "numer": "3177",
+        "nazwa": "Św. Marcin - al. Niepodległości",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9038862593785,
+          52.4125070054993
+        ]
+      },
+      "properties": {
+        "numer": "3089",
+        "nazwa": "Rynek Jeżycki / Kraszewskiego / Dąbrowskiego",
+        "rozmiar": "2,0 x 11,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9021300241659,
+          52.409107464042
+        ]
+      },
+      "properties": {
+        "numer": "3091",
+        "nazwa": "Kraszewskiego - Zwierzyniecka",
+        "rozmiar": "11,0 x 13,0 x 8,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.921722,
+          52.411444
+        ]
+      },
+      "properties": {
+        "numer": "3185",
+        "nazwa": "Libelta - Urząd Miasta",
+        "rozmiar": "5,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9326139011863,
+          52.4096158139056
+        ]
+      },
+      "properties": {
+        "numer": "3189",
+        "nazwa": "Masztalarska - Kramarska",
+        "rozmiar": "3,0 x 6,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8998573011653,
+          52.4034053745283
+        ]
+      },
+      "properties": {
+        "numer": "3100",
+        "nazwa": "Matejki - Konopnickiej",
+        "rozmiar": "2,0 x 17,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9210776026261,
+          52.401309584208
+        ]
+      },
+      "properties": {
+        "numer": "3191",
+        "nazwa": "Matyi - Wierzbięcice",
+        "rozmiar": "2,0 x 11,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8958983840959,
+          52.393919633921
+        ]
+      },
+      "properties": {
+        "numer": "3105",
+        "nazwa": "Morawskiego - Kasprzaka",
+        "rozmiar": "5,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.913918754971,
+          52.4103369023034
+        ]
+      },
+      "properties": {
+        "numer": "3106",
+        "nazwa": "Most Teatralny - Fredry",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9138807540578,
+          52.4106527533679
+        ]
+      },
+      "properties": {
+        "numer": "3108",
+        "nazwa": "Most Teatralny - Roosvelta",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9394145548069,
+          52.4048691952416
+        ]
+      },
+      "properties": {
+        "numer": "3192",
+        "nazwa": "Mostowa - Dowbora-Muśnickiego",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9404827650834,
+          52.4386098657698
+        ]
+      },
+      "properties": {
+        "numer": "3007",
+        "nazwa": "Murawa - Dobrowolskiego",
+        "rozmiar": "2,0 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9088096531498,
+          52.4210864041135
+        ]
+      },
+      "properties": {
+        "numer": "3008",
+        "nazwa": "Nad Wierzbakiem - Al. Wielkopolska",
+        "rozmiar": "3,0 x 2,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8935018188931,
+          52.4150790323182
+        ]
+      },
+      "properties": {
+        "numer": "3009",
+        "nazwa": "Dąbrowskiego - Janickiego",
+        "rozmiar": "",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8718009155502,
+          52.3943482701614
+        ]
+      },
+      "properties": {
+        "numer": "3109",
+        "nazwa": "Palacza - Świetlana",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.903010367162,
+          52.3982557757419
+        ]
+      },
+      "properties": {
+        "numer": "3110",
+        "nazwa": "Park Wilsona",
+        "rozmiar": "2,0 x 5,0; 2,0 x 10",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9030612096665,
+          52.3721198941778
+        ]
+      },
+      "properties": {
+        "numer": "3203",
+        "nazwa": "Pętla Dębiec",
+        "rozmiar": "2,5 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8819823951068,
+          52.3816829349451
+        ]
+      },
+      "properties": {
+        "numer": "3111",
+        "nazwa": "Pętla Górczyn",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.835000788352,
+          52.3837380772907
+        ]
+      },
+      "properties": {
+        "numer": "3112",
+        "nazwa": "Pętla Junikowo",
+        "rozmiar": "1,5 x 6",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9494272245665,
+          52.372277942441
+        ]
+      },
+      "properties": {
+        "numer": "3204",
+        "nazwa": "Pętla Unii Lubelskiej",
+        "rozmiar": "2,5 x 6,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9469216179897,
+          52.4277342749307
+        ]
+      },
+      "properties": {
+        "numer": "3010",
+        "nazwa": "Pętla Wilczak",
+        "rozmiar": "2,0 x 17,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8758068202034,
+          52.4159117456382
+        ]
+      },
+      "properties": {
+        "numer": "3113",
+        "nazwa": "Piękna - Złota",
+        "rozmiar": "2,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9627148407064,
+          52.3857549370436
+        ]
+      },
+      "properties": {
+        "numer": "3205",
+        "nazwa": "Piłsudskiego - Inflancka",
+        "rozmiar": "3,0 x 13,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9496830301211,
+          52.4021721467166
+        ]
+      },
+      "properties": {
+        "numer": "3208",
+        "nazwa": "Piotrowo - Politechnika",
+        "rozmiar": "4,0 x 6,0; 4,0 x 8,0;\n3,5 x 10,0;\n4,0 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9485175461735,
+          52.4010307269251
+        ]
+      },
+      "properties": {
+        "numer": "3207",
+        "nazwa": "Piotrowo - Kórnicka",
+        "rozmiar": "5,0 x 3,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9309533234521,
+          52.438824876222
+        ]
+      },
+      "properties": {
+        "numer": "3011",
+        "nazwa": "Połabska - Armeńska",
+        "rozmiar": "2,0 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9116313469632,
+          52.4029106756153
+        ]
+      },
+      "properties": {
+        "numer": "3213",
+        "nazwa": "Poznań Główny",
+        "rozmiar": "",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9123801393961,
+          52.4137577936249
+        ]
+      },
+      "properties": {
+        "numer": "3116",
+        "nazwa": "Poznańska - Jeżycka",
+        "rozmiar": "2,5 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9282583897832,
+          52.4009317305877
+        ]
+      },
+      "properties": {
+        "numer": "3215",
+        "nazwa": "Półwiejska - Kościuszki",
+        "rozmiar": "2,5 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9311734318347,
+          52.4050563287294
+        ]
+      },
+      "properties": {
+        "numer": "3216",
+        "nazwa": "Półwiejska - Strzelecka",
+        "rozmiar": "2,5 x 18,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9449428960688,
+          52.447829705181
+        ]
+      },
+      "properties": {
+        "numer": "3015",
+        "nazwa": "Praw Kobiet - Łużycka",
+        "rozmiar": "1,8 x 11,00",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9250908735348,
+          52.4066305348448
+        ]
+      },
+      "properties": {
+        "numer": "3016",
+        "nazwa": "Ratajczaka - Św Marcin",
+        "rozmiar": "",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9202755519552,
+          52.4363070057316
+        ]
+      },
+      "properties": {
+        "numer": "3021",
+        "nazwa": "PST Aleje Solidarności PnW",
+        "rozmiar": "2,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9199958418554,
+          52.4363212404364
+        ]
+      },
+      "properties": {
+        "numer": "3022",
+        "nazwa": "PST Aleje Solidarności PnZ",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9203744718629,
+          52.4354914279864
+        ]
+      },
+      "properties": {
+        "numer": "3019",
+        "nazwa": "PST Aleje Solidarności PdW",
+        "rozmiar": "2,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9197365385998,
+          52.4355419282917
+        ]
+      },
+      "properties": {
+        "numer": "3020",
+        "nazwa": "PST Aleje Solidarności PdZ",
+        "rozmiar": "2,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9198058343071,
+          52.4510023848889
+        ]
+      },
+      "properties": {
+        "numer": "3025",
+        "nazwa": "PST Kurpińskiego PnW",
+        "rozmiar": "2,3 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9192512393592,
+          52.4511655640962
+        ]
+      },
+      "properties": {
+        "numer": "3026",
+        "nazwa": "PST Kurpińskiego PnZ",
+        "rozmiar": "2,5 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9198198751766,
+          52.4504791941752
+        ]
+      },
+      "properties": {
+        "numer": "3024",
+        "nazwa": "PST Kurpińskiego PdW",
+        "rozmiar": "2,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9192744957626,
+          52.4502590404022
+        ]
+      },
+      "properties": {
+        "numer": "3023",
+        "nazwa": "PST Kurpińskiego PdZ",
+        "rozmiar": "2,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9196805527241,
+          52.4274248592529
+        ]
+      },
+      "properties": {
+        "numer": "3029",
+        "nazwa": "PST Słowiańska PnW",
+        "rozmiar": "2,0 x 8,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9191382917029,
+          52.427393409521
+        ]
+      },
+      "properties": {
+        "numer": "3030",
+        "nazwa": "PST Słowiańska PnZ",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9196855548577,
+          52.4268844620823
+        ]
+      },
+      "properties": {
+        "numer": "3027",
+        "nazwa": "PST Słowiańska PdW",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9191156640145,
+          52.4268815740365
+        ]
+      },
+      "properties": {
+        "numer": "3028",
+        "nazwa": "PST Słowiańska PdZ",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.909752706554,
+          52.4158232183597
+        ]
+      },
+      "properties": {
+        "numer": "3031",
+        "nazwa": "Jeżycka - Szkoła Podstawowa 23",
+        "rozmiar": "2,5 x 3,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.917787516897,
+          52.4637547292671
+        ]
+      },
+      "properties": {
+        "numer": "3032",
+        "nazwa": "PST Sobieskiego - Szeligowskiego",
+        "rozmiar": "2,0 x 12,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9173146284559,
+          52.4607932994718
+        ]
+      },
+      "properties": {
+        "numer": "3035",
+        "nazwa": "PST Szymanowskiego PnW",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9167802805134,
+          52.4607735476077
+        ]
+      },
+      "properties": {
+        "numer": "3036",
+        "nazwa": "PST Szymanowskiego PnZ",
+        "rozmiar": "2,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9173357451356,
+          52.4599515756195
+        ]
+      },
+      "properties": {
+        "numer": "3033",
+        "nazwa": "PST Szymanowskiego PdW",
+        "rozmiar": "2,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9167749425924,
+          52.4599411795575
+        ]
+      },
+      "properties": {
+        "numer": "3034",
+        "nazwa": "PST Szymanowskiego PdZ",
+        "rozmiar": "2,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9249817421442,
+          52.4082198994825
+        ]
+      },
+      "properties": {
+        "numer": "3220",
+        "nazwa": "Ratajczaka - 27 Grudnia",
+        "rozmiar": "",
+        "nieaktywny": "1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8898185122297,
+          52.4030599725893
+        ]
+      },
+      "properties": {
+        "numer": "3119",
+        "nazwa": "Rondo Jana Nowaka Jeziorańskiego",
+        "rozmiar": "2,5 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9120042869113,
+          52.4073499343344
+        ]
+      },
+      "properties": {
+        "numer": "3120",
+        "nazwa": "Rondo Kaponiera Bałtyk",
+        "rozmiar": "2,0 X 3,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9130745669104,
+          52.4074225440352
+        ]
+      },
+      "properties": {
+        "numer": "3121",
+        "nazwa": "Rondo Kaponiera Dworcowa",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9115622115349,
+          52.4081826151951
+        ]
+      },
+      "properties": {
+        "numer": "3122",
+        "nazwa": "Rondo Kaponiera / Zwierzyniecka",
+        "rozmiar": "2,0 X 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.913419163129,
+          52.4081353940275
+        ]
+      },
+      "properties": {
+        "numer": "3123",
+        "nazwa": "Rondo Kaponiera UAM",
+        "rozmiar": "3,5 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9500653602169,
+          52.3962903525589
+        ]
+      },
+      "properties": {
+        "numer": "3225",
+        "nazwa": "Rondo Rataje",
+        "rozmiar": "2,5 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9372270500441,
+          52.4336758556923
+        ]
+      },
+      "properties": {
+        "numer": "3039",
+        "nazwa": "Rondo Solidarności - Castorama",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9436214502007,
+          52.3807725820725
+        ]
+      },
+      "properties": {
+        "numer": "3226",
+        "nazwa": "Rondo Starołęka",
+        "rozmiar": "2,5 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9576468716161,
+          52.4104068170887
+        ]
+      },
+      "properties": {
+        "numer": "3227",
+        "nazwa": "Rondo Śródka - OSW",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9558407856953,
+          52.4098095220244
+        ]
+      },
+      "properties": {
+        "numer": "3228",
+        "nazwa": "Rondo Śródka - Dworzec",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9571152579672,
+          52.409479559328
+        ]
+      },
+      "properties": {
+        "numer": "3229",
+        "nazwa": "Rondo Śródka - Malta",
+        "rozmiar": "2,5 x 9,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9562721169981,
+          52.4104606069711
+        ]
+      },
+      "properties": {
+        "numer": "3230",
+        "nazwa": "Rondo Śródka - Śródka",
+        "rozmiar": "3,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8865288445357,
+          52.3707068269919
+        ]
+      },
+      "properties": {
+        "numer": "3124",
+        "nazwa": "Rondo Świerczewo",
+        "rozmiar": "2,0 X 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9554157073776,
+          52.3768829675697
+        ]
+      },
+      "properties": {
+        "numer": "3231",
+        "nazwa": "Rondo Żegrze",
+        "rozmiar": "3,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9012978122676,
+          52.3947844767755
+        ]
+      },
+      "properties": {
+        "numer": "3125",
+        "nazwa": "Rynek Łazarski",
+        "rozmiar": "2,0 x 12,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9201137827921,
+          52.3927278985616
+        ]
+      },
+      "properties": {
+        "numer": "3236",
+        "nazwa": "Rynek Wildecki",
+        "rozmiar": "2,5 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9316957419147,
+          52.4079195801473
+        ]
+      },
+      "properties": {
+        "numer": "3237",
+        "nazwa": "Sieroca - Paderewskiego",
+        "rozmiar": "",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9264092661494,
+          52.3950628699778
+        ]
+      },
+      "properties": {
+        "numer": "3239",
+        "nazwa": "Spychalskiego - Dolna Wilda",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9307449433223,
+          52.3673183887504
+        ]
+      },
+      "properties": {
+        "numer": "3240",
+        "nazwa": "Starołęka PKM",
+        "rozmiar": "3,5 x 3,5 x 3,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8513799873493,
+          52.4065301324807
+        ]
+      },
+      "properties": {
+        "numer": "3126",
+        "nazwa": "Strzegomska - Gałczyńskiego",
+        "rozmiar": "2,5 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8910928636468,
+          52.4123110608616
+        ]
+      },
+      "properties": {
+        "numer": "3127",
+        "nazwa": "Szamarzewskiego - Długosza",
+        "rozmiar": "2,0 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8989087643957,
+          52.4108793060351
+        ]
+      },
+      "properties": {
+        "numer": "3128",
+        "nazwa": "Szamarzewskiego - Wawrzyniaka",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8847306520543,
+          52.4134621886673
+        ]
+      },
+      "properties": {
+        "numer": "3129",
+        "nazwa": "Szamotulska - Szamarzewskiego",
+        "rozmiar": "2,5 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9190445082395,
+          52.4558517316713
+        ]
+      },
+      "properties": {
+        "numer": "3040",
+        "nazwa": "Szeligowskiego - Park Zygmunta Mahlika",
+        "rozmiar": "2,0 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8824875195136,
+          52.4171676853441
+        ]
+      },
+      "properties": {
+        "numer": "3130",
+        "nazwa": "Szpitalna - Dąbrowskiego",
+        "rozmiar": "",
+        "nieaktywny": "1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9065331074623,
+          52.4170626929893
+        ]
+      },
+      "properties": {
+        "numer": "3135",
+        "nazwa": "Św. Wawrzyńca - Kościelna",
+        "rozmiar": "2,0 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9026524047246,
+          52.4185450633727
+        ]
+      },
+      "properties": {
+        "numer": "3136",
+        "nazwa": "Św. Wawrzyńca - Stara Św. Wawrzyńca",
+        "rozmiar": "2,0 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9210146319497,
+          52.4057384166208
+        ]
+      },
+      "properties": {
+        "numer": "3250",
+        "nazwa": "Taczaka - Garncarska",
+        "rozmiar": "2,5 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9534652605155,
+          52.3989421513284
+        ]
+      },
+      "properties": {
+        "numer": "3254",
+        "nazwa": "Trasa Kórnicka - Jana Pawła II",
+        "rozmiar": "3,5 x 14,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9774231786951,
+          52.3896328729879
+        ]
+      },
+      "properties": {
+        "numer": "3256",
+        "nazwa": "Trasa Kórnicka - os. Lecha",
+        "rozmiar": "2,5 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9630770218869,
+          52.3963500318001
+        ]
+      },
+      "properties": {
+        "numer": "3257",
+        "nazwa": "Trasa Kórnicka - Polanka",
+        "rozmiar": "3,0 x 3,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9929359033714,
+          52.4096881627008
+        ]
+      },
+      "properties": {
+        "numer": "3260",
+        "nazwa": "Warszawska - Mogileńska",
+        "rozmiar": "3,0 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9516256017932,
+          52.4120001826912
+        ]
+      },
+      "properties": {
+        "numer": "3262",
+        "nazwa": "Wartostarda - Brama Poznania",
+        "rozmiar": "2,5 x 13,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9504025222317,
+          52.4300388307311
+        ]
+      },
+      "properties": {
+        "numer": "3041",
+        "nazwa": "Wilczak - ZDM",
+        "rozmiar": "2,3 x 4,8",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8983942352139,
+          52.428278096185
+        ]
+      },
+      "properties": {
+        "numer": "3042",
+        "nazwa": "Wojska Polskiego - Niestachowska",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9054290998959,
+          52.4259310894267
+        ]
+      },
+      "properties": {
+        "numer": "3043",
+        "nazwa": "Wojska Polskiego - Wołyńska",
+        "rozmiar": "2,0 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9351349261984,
+          52.4043974755683
+        ]
+      },
+      "properties": {
+        "numer": "3271",
+        "nazwa": "Zielona - Lewandowskiej",
+        "rozmiar": "2,0 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8744930974699,
+          52.4468227651075
+        ]
+      },
+      "properties": {
+        "numer": "3006",
+        "nazwa": "Literacka - Owidiusza",
+        "rozmiar": "2,0 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9288336869636,
+          52.406725174035
+        ]
+      },
+      "properties": {
+        "numer": "3188",
+        "nazwa": "Marcinkowskiego - Podgórna",
+        "rozmiar": "2,5 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9663854934589,
+          52.3946003664313
+        ]
+      },
+      "properties": {
+        "numer": "3255",
+        "nazwa": "Trasa Kórnicka - Łacina",
+        "rozmiar": "2,0 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9708936556767,
+          52.3926349408465
+        ]
+      },
+      "properties": {
+        "numer": "3258",
+        "nazwa": "Trasa Kórnicka - Tysiąclecia",
+        "rozmiar": "2,0 x 8,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9446643521412,
+          52.4516014533119
+        ]
+      },
+      "properties": {
+        "numer": "3013",
+        "nazwa": "Praw Kobiet - Jasna Rola",
+        "rozmiar": "1,8 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9461173524989,
+          52.4403818461698
+        ]
+      },
+      "properties": {
+        "numer": "3014",
+        "nazwa": "Praw Kobiet - Lechicka",
+        "rozmiar": "3,0 x 11,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9460066692865,
+          52.4324283658333
+        ]
+      },
+      "properties": {
+        "numer": "3018",
+        "nazwa": "Praw Kobiet - Serbska Pn",
+        "rozmiar": "3,0 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9456892578932,
+          52.4315560740342
+        ]
+      },
+      "properties": {
+        "numer": "3017",
+        "nazwa": "Praw Kobiet - Serbska Pd",
+        "rozmiar": "3,5 x 8,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9548790165485,
+          52.4037634969218
+        ]
+      },
+      "properties": {
+        "numer": "3170",
+        "nazwa": "Jana Pawła II - Malta",
+        "rozmiar": "2,0 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9080109299784,
+          52.4085326742084
+        ]
+      },
+      "properties": {
+        "numer": "3140",
+        "nazwa": "Zwierzyniecka - Gajowa",
+        "rozmiar": "2,0 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9071674416432,
+          52.4083954687539
+        ]
+      },
+      "properties": {
+        "numer": "3141",
+        "nazwa": "Zwierzyniecka - Stare ZOO",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9720024357401,
+          52.4089655193038
+        ]
+      },
+      "properties": {
+        "numer": "3261",
+        "nazwa": "Warszawska - Termalna",
+        "rozmiar": "2,5 x 10,00",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9464447763384,
+          52.4016393617717
+        ]
+      },
+      "properties": {
+        "numer": "3179",
+        "nazwa": "Kórnicka - Przystań",
+        "rozmiar": "3,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9353734269023,
+          52.4070464332189
+        ]
+      },
+      "properties": {
+        "numer": "3211",
+        "nazwa": "Plac Kolegiacki",
+        "rozmiar": "2,5 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9181066220441,
+          52.4098322199492
+        ]
+      },
+      "properties": {
+        "numer": "3147",
+        "nazwa": "Al. Niepodległości - Fredry",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9003001701664,
+          52.4053596479745
+        ]
+      },
+      "properties": {
+        "numer": "3099",
+        "nazwa": "Matejki - Grunwaldzka",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9193976643169,
+          52.4018718634496
+        ]
+      },
+      "properties": {
+        "numer": "3190",
+        "nazwa": "Matyi - Nowy Rynek",
+        "rozmiar": "2,0 x 20,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9507505299931,
+          52.4034145971889
+        ]
+      },
+      "properties": {
+        "numer": "3206",
+        "nazwa": "Piotrowo - Berdychowo",
+        "rozmiar": "2,5 x 10,0;\n2,5 x 10,0;\n5,0 x 4,0;\n5,0 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9550174511636,
+          52.4028616038166
+        ]
+      },
+      "properties": {
+        "numer": "3171",
+        "nazwa": "Jana Pawła II - Baraniaka",
+        "rozmiar": "3,0 x 6,0 x 1,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9554270561287,
+          52.4121116720114
+        ]
+      },
+      "properties": {
+        "numer": "3149",
+        "nazwa": "Bydgoska - Gdańska",
+        "rozmiar": "4,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9539711710342,
+          52.4110921504837
+        ]
+      },
+      "properties": {
+        "numer": "3235",
+        "nazwa": "Rynek Śródecki",
+        "rozmiar": "1,5 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9468880230233,
+          52.4102218330302
+        ]
+      },
+      "properties": {
+        "numer": "3270",
+        "nazwa": "Wyszyńskiego - Panny Marii",
+        "rozmiar": "1,5 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9434918205808,
+          52.4026236731741
+        ]
+      },
+      "properties": {
+        "numer": "3193",
+        "nazwa": "Mostowa - Ewangelicka",
+        "rozmiar": "2,5 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.953279902178,
+          52.3996004350783
+        ]
+      },
+      "properties": {
+        "numer": "3172",
+        "nazwa": "Jana Pawła II - Kaliska",
+        "rozmiar": "2,5 x 2,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9441184465928,
+          52.4065731057076
+        ]
+      },
+      "properties": {
+        "numer": "3202",
+        "nazwa": "Park Nad Wartą",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9435359065441,
+          52.4094158926067
+        ]
+      },
+      "properties": {
+        "numer": "3152",
+        "nazwa": "Chwaliszewo - Estkowskiego",
+        "rozmiar": "2,5 x 3,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9365896808384,
+          52.4097346242289
+        ]
+      },
+      "properties": {
+        "numer": "3242",
+        "nazwa": "Szewska - Dominikańska",
+        "rozmiar": "2,0 x 13,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9350913401436,
+          52.4097132833557
+        ]
+      },
+      "properties": {
+        "numer": "3273",
+        "nazwa": "Żydowska - Dominikańska",
+        "rozmiar": "2,0 x 12,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.937223,
+          52.407274
+        ]
+      },
+      "properties": {
+        "numer": "3267",
+        "nazwa": "Wodna - Plac Kolegiacki",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9373185377702,
+          52.4041864123795
+        ]
+      },
+      "properties": {
+        "numer": "3209",
+        "nazwa": "Plac Bernardyński",
+        "rozmiar": "4,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.930640484402,
+          52.4038961213935
+        ]
+      },
+      "properties": {
+        "numer": "3154",
+        "nazwa": "Długa - Półwiejska",
+        "rozmiar": "1,5 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9308212036834,
+          52.4022713404286
+        ]
+      },
+      "properties": {
+        "numer": "3183",
+        "nazwa": "Kwiatowa - Rybaki",
+        "rozmiar": "1,5 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9227356443196,
+          52.4129212095205
+        ]
+      },
+      "properties": {
+        "numer": "3197",
+        "nazwa": "Nowowiejskiego - Kościuszki",
+        "rozmiar": "3,5 x 9,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9227972393684,
+          52.4192589119537
+        ]
+      },
+      "properties": {
+        "numer": "3038",
+        "nazwa": "Pułaskiego - Przepadek",
+        "rozmiar": "2,0 x 5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9381427667047,
+          52.4113324155867
+        ]
+      },
+      "properties": {
+        "numer": "3012",
+        "nazwa": "Garbary - Małe Garbary Pn",
+        "rozmiar": "",
+        "nieaktywny": "1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9384664000581,
+          52.4094487789301
+        ]
+      },
+      "properties": {
+        "numer": "3243",
+        "nazwa": "Szyperska - Garbary",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9359074666918,
+          52.4010489563538
+        ]
+      },
+      "properties": {
+        "numer": "3161",
+        "nazwa": "Garbary - Krakowska",
+        "rozmiar": "2,0 x 10,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9387124935773,
+          52.412925317091
+        ]
+      },
+      "properties": {
+        "numer": "3163",
+        "nazwa": "Garbary - Stara Rzeźnia",
+        "rozmiar": "2,0 x 3,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9213017801018,
+          52.4044508317376
+        ]
+      },
+      "properties": {
+        "numer": "3178",
+        "nazwa": "Kościuszki - Powstańców Wielkopolskich",
+        "rozmiar": "2,5 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9279905487404,
+          52.4034561748988
+        ]
+      },
+      "properties": {
+        "numer": "3200",
+        "nazwa": "Ogrodowa - Piekary",
+        "rozmiar": "1,5 x 2,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9248709179818,
+          52.4096582613838
+        ]
+      },
+      "properties": {
+        "numer": "3210",
+        "nazwa": "Plac Cyryla Ratajskiego",
+        "rozmiar": "2,0 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9319181336202,
+          52.41105196311
+        ]
+      },
+      "properties": {
+        "numer": "3212",
+        "nazwa": "Plac Wielkopolski",
+        "rozmiar": "2,5 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9240290636595,
+          52.4041507959329
+        ]
+      },
+      "properties": {
+        "numer": "3221",
+        "nazwa": "Ratajczaka - Ogrodowa",
+        "rozmiar": "3,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9301374980512,
+          52.4115036662151
+        ]
+      },
+      "properties": {
+        "numer": "3238",
+        "nazwa": "Solna - Marcinkowskiego",
+        "rozmiar": "2,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9062304820401,
+          52.3968653845322
+        ]
+      },
+      "properties": {
+        "numer": "3241",
+        "nazwa": "Graniczna - Kolejowa",
+        "rozmiar": "2,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9161437005733,
+          52.4036522642258
+        ]
+      },
+      "properties": {
+        "numer": "3252",
+        "nazwa": "Towarowa - Delta",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.938207410395,
+          52.4077730868113
+        ]
+      },
+      "properties": {
+        "numer": "3268",
+        "nazwa": "Woźna - Garbary",
+        "rozmiar": "3,5 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9275287370064,
+          52.406054063924
+        ]
+      },
+      "properties": {
+        "numer": "3249",
+        "nazwa": "Św. Marcin - Galeria MM",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9213752627587,
+          52.4071093097504
+        ]
+      },
+      "properties": {
+        "numer": "3248",
+        "nazwa": "Św. Marcin - Gwarna",
+        "rozmiar": "2,0 x 12,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9312212015922,
+          52.4178299032587
+        ]
+      },
+      "properties": {
+        "numer": "3001",
+        "nazwa": "Armii Poznań - Cytadela",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.939388455109,
+          52.4172911109244
+        ]
+      },
+      "properties": {
+        "numer": "3002",
+        "nazwa": "Armii Poznań - Garbary",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9190139524476,
+          52.4119250249437
+        ]
+      },
+      "properties": {
+        "numer": "3263",
+        "nazwa": "Wieniawskiego - Libelta",
+        "rozmiar": "3,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9182622790009,
+          52.4157401781184
+        ]
+      },
+      "properties": {
+        "numer": "3037",
+        "nazwa": "Pułaskiego - Nowowiejskiego",
+        "rozmiar": "1,5 x 3,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9163972834018,
+          52.4132853501396
+        ]
+      },
+      "properties": {
+        "numer": "3219",
+        "nazwa": "Libelta - Pułaskiego",
+        "rozmiar": "2,0 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9043826745131,
+          52.3895950500548
+        ]
+      },
+      "properties": {
+        "numer": "3086",
+        "nazwa": "Kolejowa - Potockiej",
+        "rozmiar": "2,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8938777897934,
+          52.3956445619784
+        ]
+      },
+      "properties": {
+        "numer": "3079",
+        "nazwa": "Jarochowskiego - Szczanieckiej",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8945204500469,
+          52.3965882325081
+        ]
+      },
+      "properties": {
+        "numer": "3076",
+        "nazwa": "Jarochowskiego - Niegolewskich",
+        "rozmiar": "2,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9047869077199,
+          52.3996772688587
+        ]
+      },
+      "properties": {
+        "numer": "3131",
+        "nazwa": "Śniadeckich - Głogowska",
+        "rozmiar": "3,5 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8957583062013,
+          52.4113030054748
+        ]
+      },
+      "properties": {
+        "numer": "3114",
+        "nazwa": "Polna - Szamarzewskiego",
+        "rozmiar": "2,5 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8998048718398,
+          52.4136405839429
+        ]
+      },
+      "properties": {
+        "numer": "3053",
+        "nazwa": "Dąbrowskiego - Staszica",
+        "rozmiar": "2,5 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9065586322651,
+          52.4120187712322
+        ]
+      },
+      "properties": {
+        "numer": "3054",
+        "nazwa": "Dąbrowskiego - Strzałkowskiego",
+        "rozmiar": "2,0 x 3,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9093153838646,
+          52.4113159624192
+        ]
+      },
+      "properties": {
+        "numer": "3084",
+        "nazwa": "Kochanowskiego - Dąbrowskiego",
+        "rozmiar": "4,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9106808932495,
+          52.412646401345
+        ]
+      },
+      "properties": {
+        "numer": "3085",
+        "nazwa": "Krasińskiego - Kochanowskiego",
+        "rozmiar": "3,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9121734718108,
+          52.4122801284639
+        ]
+      },
+      "properties": {
+        "numer": "3103",
+        "nazwa": "Mickiewicza - Krasińskiego",
+        "rozmiar": "2,0 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9062656951488,
+          52.413983480052
+        ]
+      },
+      "properties": {
+        "numer": "3117",
+        "nazwa": "Poznańska - Wąska",
+        "rozmiar": "1,5 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9045989278638,
+          52.4133673694417
+        ]
+      },
+      "properties": {
+        "numer": "3087",
+        "nazwa": "Kościelna - Poznańska",
+        "rozmiar": "2,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9268392740427,
+          52.3992492946738
+        ]
+      },
+      "properties": {
+        "numer": "3164",
+        "nazwa": "Górna Wilda - Dolna Wilda",
+        "rozmiar": "1,5 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9270780615109,
+          52.3979964908729
+        ]
+      },
+      "properties": {
+        "numer": "3201",
+        "nazwa": "Olimpijska - Dolna Wilda",
+        "rozmiar": "2,5 x 8,5 x 5,5 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9291371619718,
+          52.3912125956324
+        ]
+      },
+      "properties": {
+        "numer": "3272",
+        "nazwa": "Żelazka - Chwiałka",
+        "rozmiar": "2,0 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9336617321748,
+          52.3953494157876
+        ]
+      },
+      "properties": {
+        "numer": "3155",
+        "nazwa": "Droga Dębińska - AWF",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9226233321746,
+          52.3905749805313
+        ]
+      },
+      "properties": {
+        "numer": "3181",
+        "nazwa": "Krzyżowa - Powstańcza",
+        "rozmiar": "1,5 x 3,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.919557331215,
+          52.3904966523255
+        ]
+      },
+      "properties": {
+        "numer": "3146",
+        "nazwa": "28 Czerwca 1956 - Wybickiego",
+        "rozmiar": "1,5 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9187889010484,
+          52.3896318226557
+        ]
+      },
+      "properties": {
+        "numer": "3143",
+        "nazwa": "28 Czerwca 1956 - Kosińskiego",
+        "rozmiar": "2,0 x 16,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9176587134325,
+          52.3882026786457
+        ]
+      },
+      "properties": {
+        "numer": "3142",
+        "nazwa": "28 Czerwca 1956 - Chłapowskiego",
+        "rozmiar": "1,5 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9199166042067,
+          52.3870463835946
+        ]
+      },
+      "properties": {
+        "numer": "3184",
+        "nazwa": "Langiewicza - Dąbrówki",
+        "rozmiar": "4,5 x 6,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9215764664335,
+          52.3877219411945
+        ]
+      },
+      "properties": {
+        "numer": "3151",
+        "nazwa": "Chłapowskiego - Zmartwychwstańców",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9150614579337,
+          52.3883411819135
+        ]
+      },
+      "properties": {
+        "numer": "3187",
+        "nazwa": "Madalińskiego - Fabryczna",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9124691693867,
+          52.3894476720461
+        ]
+      },
+      "properties": {
+        "numer": "3175",
+        "nazwa": "Kosińskiego - Umińskiego",
+        "rozmiar": "2,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9162445901316,
+          52.3940151592587
+        ]
+      },
+      "properties": {
+        "numer": "3153",
+        "nazwa": "Czarnieckiego - Robocza",
+        "rozmiar": "2,5 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9123814829813,
+          52.3906292313574
+        ]
+      },
+      "properties": {
+        "numer": "3223",
+        "nazwa": "Robocza - Sikorskiego",
+        "rozmiar": "1,0 x 7,0 x 7,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.91685489208,
+          52.394485178119
+        ]
+      },
+      "properties": {
+        "numer": "3222",
+        "nazwa": "Robocza - Bergera",
+        "rozmiar": "5,0 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9171861827987,
+          52.3947776649551
+        ]
+      },
+      "properties": {
+        "numer": "3224",
+        "nazwa": "Robocza - Spychalskiego",
+        "rozmiar": "27,0 x 18,0 x 12,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9193352109145,
+          52.3949497953294
+        ]
+      },
+      "properties": {
+        "numer": "3218",
+        "nazwa": "Przemysłowa - Spychalskiego",
+        "rozmiar": "2,5 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9216920511863,
+          52.3953154759613
+        ]
+      },
+      "properties": {
+        "numer": "3265",
+        "nazwa": "Wierzbięcice - Spychalskiego",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9239728736753,
+          52.3955263346645
+        ]
+      },
+      "properties": {
+        "numer": "3166",
+        "nazwa": "Górna Wilda - Spychalskiego",
+        "rozmiar": "2,5 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9242273542476,
+          52.3963126815187
+        ]
+      },
+      "properties": {
+        "numer": "3234",
+        "nazwa": "Różana - Żupańskiego",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9244734905702,
+          52.3979491311656
+        ]
+      },
+      "properties": {
+        "numer": "3233",
+        "nazwa": "Różana - Spadzista",
+        "rozmiar": "2,0 x 13,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9245667122728,
+          52.3992999531075
+        ]
+      },
+      "properties": {
+        "numer": "3232",
+        "nazwa": "Różana - Niedziałkowskiego",
+        "rozmiar": "2,0 x 8,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9229503915981,
+          52.3991501590843
+        ]
+      },
+      "properties": {
+        "numer": "3195",
+        "nazwa": "Niedziałkowskiego - Topolowa",
+        "rozmiar": "3,0 x 8,0 x 5,0 x 11,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9184427596956,
+          52.3988063120364
+        ]
+      },
+      "properties": {
+        "numer": "3194",
+        "nazwa": "Niedziałkowskiego - Przemysłowa",
+        "rozmiar": "1,5 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9101149928495,
+          52.3865924321212
+        ]
+      },
+      "properties": {
+        "numer": "3159",
+        "nazwa": "Fabryczna - Hetmańska",
+        "rozmiar": "2,0 x 11,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9157118162909,
+          52.3865148604299
+        ]
+      },
+      "properties": {
+        "numer": "3144",
+        "nazwa": "28 Czerwca 1956 - Pamiątkowa",
+        "rozmiar": "2,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9176292409314,
+          52.3920009855548
+        ]
+      },
+      "properties": {
+        "numer": "3217",
+        "nazwa": "Prądzyńskiego - Sikorskiego",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9190018264791,
+          52.396668998158
+        ]
+      },
+      "properties": {
+        "numer": "3246",
+        "nazwa": "Św. Czesława - Przemysłowa",
+        "rozmiar": "2,5 x 14,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9343325628668,
+          52.4148835247427
+        ]
+      },
+      "properties": {
+        "numer": "3214",
+        "nazwa": "Północna - Księcia Józefa",
+        "rozmiar": "2,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9291544871383,
+          52.4157153312826
+        ]
+      },
+      "properties": {
+        "numer": "3182",
+        "nazwa": "Księcia Józefa - Zaułek Majchrzaka",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9272668132061,
+          52.410198055269
+        ]
+      },
+      "properties": {
+        "numer": "3196",
+        "nazwa": "Nowowiejskiego - 23 Lutego",
+        "rozmiar": "3,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.916870197758,
+          52.4058544616722
+        ]
+      },
+      "properties": {
+        "numer": "3253",
+        "nazwa": "Towarowa - Składowa",
+        "rozmiar": "2,0 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9415646072175,
+          52.4046597562036
+        ]
+      },
+      "properties": {
+        "numer": "3266",
+        "nazwa": "Wierzbowa - Grobla",
+        "rozmiar": "2,0 x 5,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9256213741404,
+          52.4016691236146
+        ]
+      },
+      "properties": {
+        "numer": "3176",
+        "nazwa": "Kościuszki - Stary Browar",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9426452367289,
+          52.40371740309
+        ]
+      },
+      "properties": {
+        "numer": "3167",
+        "nazwa": "Grobla - Za Groblą",
+        "rozmiar": "2,0 x 2,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9142692481668,
+          52.3910731283055
+        ]
+      },
+      "properties": {
+        "numer": "3259",
+        "nazwa": "Umińskiego - Sikorskiego",
+        "rozmiar": "2,0 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9058917266107,
+          52.4001375377646
+        ]
+      },
+      "properties": {
+        "numer": "3064",
+        "nazwa": "Głogowska - Biuro SPP",
+        "rozmiar": "11,0 x 2,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9033282124314,
+          52.402497058347
+        ]
+      },
+      "properties": {
+        "numer": "3133",
+        "nazwa": "Śniadeckich - Orzeszkowej",
+        "rozmiar": "2,0 x 6,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9037872966741,
+          52.404444054622
+        ]
+      },
+      "properties": {
+        "numer": "3134",
+        "nazwa": "Śniadeckich - Stolarska",
+        "rozmiar": "4,5 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9036556548607,
+          52.4032568950341
+        ]
+      },
+      "properties": {
+        "numer": "3132",
+        "nazwa": "Śniadeckich - Konopnickiej",
+        "rozmiar": "1,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8970474202439,
+          52.4013546889184
+        ]
+      },
+      "properties": {
+        "numer": "3070",
+        "nazwa": "Grottgera - Kossaka",
+        "rozmiar": "2,5 x 4,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9002548676918,
+          52.3999696010352
+        ]
+      },
+      "properties": {
+        "numer": "3102",
+        "nazwa": "Matejki - Siemiradzkiego",
+        "rozmiar": "2,0 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9007925497258,
+          52.3987972184984
+        ]
+      },
+      "properties": {
+        "numer": "3098",
+        "nazwa": "Matejki - Berwińskiego",
+        "rozmiar": "2,5 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9002075692007,
+          52.3985388095121
+        ]
+      },
+      "properties": {
+        "numer": "3138",
+        "nazwa": "Wyspiańskiego - Matejki",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9019084709539,
+          52.3971993231796
+        ]
+      },
+      "properties": {
+        "numer": "3067",
+        "nazwa": "Głogowska - Wyspiańskiego",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9022091583568,
+          52.3970937738409
+        ]
+      },
+      "properties": {
+        "numer": "3066",
+        "nazwa": "Głogowska - Strusia",
+        "rozmiar": "2,0 x 6,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9010630748086,
+          52.3961239294385
+        ]
+      },
+      "properties": {
+        "numer": "3060",
+        "nazwa": "Głogowska - Limanowskiego",
+        "rozmiar": "2,0 x 3,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9007155418385,
+          52.3961129204918
+        ]
+      },
+      "properties": {
+        "numer": "3061",
+        "nazwa": "Głogowska - Limanowskiego 2",
+        "rozmiar": "2,3 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8989052875819,
+          52.3967532400927
+        ]
+      },
+      "properties": {
+        "numer": "3101",
+        "nazwa": "Matejki - Limanowskiego",
+        "rozmiar": "2,0 x 8,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8981843469132,
+          52.3960221945917
+        ]
+      },
+      "properties": {
+        "numer": "3082",
+        "nazwa": "Kasprzaka - Niegolewskich",
+        "rozmiar": "2,0 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.900079775926,
+          52.3952319667854
+        ]
+      },
+      "properties": {
+        "numer": "3063",
+        "nazwa": "Głogowska - Niegolewskich",
+        "rozmiar": "2,5 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9030137371989,
+          52.3929194303955
+        ]
+      },
+      "properties": {
+        "numer": "3093",
+        "nazwa": "Łukaszewicza - Karwowskiego",
+        "rozmiar": "2,5 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9031415750241,
+          52.3936734403196
+        ]
+      },
+      "properties": {
+        "numer": "3094",
+        "nazwa": "Łukaszewicza - Mottego",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9022493224381,
+          52.3903391644096
+        ]
+      },
+      "properties": {
+        "numer": "3095",
+        "nazwa": "Łukaszewicza - Stablewskiego",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.898243813533,
+          52.3889514135073
+        ]
+      },
+      "properties": {
+        "numer": "3074",
+        "nazwa": "Hetmańska - Dmowskiego",
+        "rozmiar": "",
+        "nieaktywny": "1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8987005511575,
+          52.3916898316253
+        ]
+      },
+      "properties": {
+        "numer": "3092",
+        "nazwa": "Lodowa - Stablewskiego",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8967900048873,
+          52.392233820356
+        ]
+      },
+      "properties": {
+        "numer": "3065",
+        "nazwa": "Głogowska - Stablewskiego",
+        "rozmiar": "2,0 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8952446629555,
+          52.393066328617
+        ]
+      },
+      "properties": {
+        "numer": "3083",
+        "nazwa": "Kasprzaka - Stablewskiego",
+        "rozmiar": "2,0 x 8,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8946233614229,
+          52.3920774958054
+        ]
+      },
+      "properties": {
+        "numer": "3115",
+        "nazwa": "Potworowskiego - Kasprzaka",
+        "rozmiar": "2,0 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8928643775033,
+          52.3993839822646
+        ]
+      },
+      "properties": {
+        "numer": "3139",
+        "nazwa": "Wyspiańskiego - Wojskowa",
+        "rozmiar": "2,0 x 7,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8951940715362,
+          52.4053079968016
+        ]
+      },
+      "properties": {
+        "numer": "3097",
+        "nazwa": "Marcelińska - Ziętary",
+        "rozmiar": "1,5 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8933853875419,
+          52.4052835150483
+        ]
+      },
+      "properties": {
+        "numer": "3096",
+        "nazwa": "Marcelińska - Polna",
+        "rozmiar": "2,0 x 4,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.8925844203452,
+          52.4049289715789
+        ]
+      },
+      "properties": {
+        "numer": "3137",
+        "nazwa": "Wojskowa - Marcelińska",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9016301553116,
+          52.4080388978494
+        ]
+      },
+      "properties": {
+        "numer": "3088",
+        "nazwa": "Kraszewskiego - Bukowska",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9033843660547,
+          52.4113478344468
+        ]
+      },
+      "properties": {
+        "numer": "3090",
+        "nazwa": "Kraszewskiego - Słowackiego",
+        "rozmiar": "2,0 x 6,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9055925967621,
+          52.4105344699338
+        ]
+      },
+      "properties": {
+        "numer": "3118",
+        "nazwa": "Asnyka - Plac Asnyka",
+        "rozmiar": "1,5 x 6,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9102210306909,
+          52.4091968767484
+        ]
+      },
+      "properties": {
+        "numer": "3104",
+        "nazwa": "Mickiewicza - Sienkiewicza",
+        "rozmiar": "2,0 x 10,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9094139278142,
+          52.4064962117823
+        ]
+      },
+      "properties": {
+        "numer": "3047",
+        "nazwa": "Bukowska - MTP",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9166136005378,
+          52.4079547461979
+        ]
+      },
+      "properties": {
+        "numer": "3264",
+        "nazwa": "Wieniawskiego - Plac Mickiewicza",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9215778867579,
+          52.3970499241884
+        ]
+      },
+      "properties": {
+        "numer": "3247",
+        "nazwa": "Św. Czesława - Wierzbięcice",
+        "rozmiar": "2,5 x 6,5",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.922745576122,
+          52.3972450554608
+        ]
+      },
+      "properties": {
+        "numer": "3245",
+        "nazwa": "Św. Czesława - Poplińskich",
+        "rozmiar": "3,5 x 12",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9332506637321,
+          52.399489363506
+        ]
+      },
+      "properties": {
+        "numer": "3180",
+        "nazwa": "Królowej Jadwigi - Karmelicka",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9304629296776,
+          52.3999030296932
+        ]
+      },
+      "properties": {
+        "numer": "3186",
+        "nazwa": "Łąkowa - Królowej Jadwigi",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9329966210493,
+          52.4054977119377
+        ]
+      },
+      "properties": {
+        "numer": "3269",
+        "nazwa": "Wrocławska - Podgórna",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9265445501761,
+          52.4110667099655
+        ]
+      },
+      "properties": {
+        "numer": "3198",
+        "nazwa": "Nowowiejskiego - Młyńska",
+        "rozmiar": "2,0 x 7,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.920907777788,
+          52.4140194714818
+        ]
+      },
+      "properties": {
+        "numer": "3199",
+        "nazwa": "Nowowiejskiego - Niepodległości",
+        "rozmiar": "",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9186375068489,
+          52.4058280412156
+        ]
+      },
+      "properties": {
+        "numer": "3251",
+        "nazwa": "Taylora - Niepodległości",
+        "rozmiar": "4,0 x 9,0",
+        "nieaktywny": "0"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9508113,
+          52.4032718
+        ]
+      },
+      "properties": {
+        "numer": "3206",
+        "nazwa": "Piotrowo - Berdychowo",
+        "rozmiar": "",
+        "nieaktywny": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9496123,
+          52.4023329
+        ]
+      },
+      "properties": {
+        "numer": "3208",
+        "nazwa": "Piotrowo - Politechnika",
+        "rozmiar": "",
+        "nieaktywny": ""
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.9126340026333,
+          52.4105966096729
+        ]
+      },
+      "properties": {
+        "numer": "3107",
+        "nazwa": "Most Teatralny - Dąbrowskiego",
+        "rozmiar": "2,0 x 5,0",
+        "nieaktywny": "0"
+      }
+    }
+  ]
+}
