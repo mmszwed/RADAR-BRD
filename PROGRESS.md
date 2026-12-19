@@ -107,3 +107,11 @@ W Chrome sprawdzono podkład OSM, trasy rowerowe i torowiska w zakładce Mapa dl
 - Ranking propozycji w paszporcie (`ranking`) i `GET /effects/rank`: działanie wymaga pasującej przyczyny (SOR: pojazd + mechanizm; zgłoszenia z ostatnich 12 mies.), pasującego typu ulicy, braku torowiska tam, gdzie wyklucza, braku istniejącej infrastruktury; kolejność wg szacowanego spadku zdarzeń/rok.
 - API: `GET /effects/changes`, `/effects/changes/{id}` (seria miesięczna), `/effects/library`, `/effects/profile`, `/effects/rank`.
 - Walidacja metody (`backend/tests/test_effects.py`): wstrzyknięty efekt (0,6 / 1,0 / 1,3) odzyskany przy 2,5× wzroście miasta, przedział 95% pokrywa prawdę > 90%. Ograniczenie: brak korekty regresji do średniej (EB) — do dodania przy prawdziwym rejestrze inwestycji.
+
+### C12 · poprawki po recenzji: spójne propozycje, aktualność spraw, stabilny import · 20.12.2026
+
+- Propozycje nowej infrastruktury tylko z rankingu (`effects.rank`): paszport, pismo i panel mapy. Z `config/interventions.json` usunięto akcje CYCLEWAY/CROSSING/SIGNAL/CALMING_NEW („zasadne, bo brak obiektu”); zostały kontrole i audyty istniejącej infrastruktury. Pismo nie wymienia działań odrzuconych z braku przyczyny ani audytów obiektów, których nie ma.
+- Skrzynka liczy zgłoszenia z ostatnich 12 mies. (`window_months` w `config/workflow.json`); progi 5 (usterka, jak PRD F15) i 10 (wniosek); SOR otwiera wniosek tylko przy problemie nadal zgłaszanym. Stan demo: 26 usterek, 55 wniosków (wcześniej 65 + 61 z całych lat 2019–2026).
+- Ranking: przyczyną są też pasujące zgłoszenia (≥ 3 w 12 mies.); przypadki SOR przeliczane na rok; bez danych SOR z mapy — zbiory, do których użytkownik ma dostęp. Pusta baza nie daje błędu 500.
+- Ponowny import zgłoszeń przypina sprawy do nowych skupisk, a przebudowa skrzynki używa klucza najbliższej wcześniejszej sprawy (≤ 60 m): zatwierdzona sprawa zachowuje status, bez duplikatów. Sprawdzone: import → 81/81 spraw z powiązaniem, rebuild 0 nowych / 81 aktualizacji.
+- Paszport sprawdza dostęp do zbioru SOR zawsze, gdy sprawa go ma. Testy: backend 40 passed, E2E `city.spec.ts` 3/3.

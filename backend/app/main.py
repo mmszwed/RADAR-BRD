@@ -5,7 +5,18 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app import analytics, city_map, city_reports, documents, effects, geo, inbox, ingestion, residents, review
+from app import (
+    analytics,
+    city_map,
+    city_reports,
+    documents,
+    effects,
+    geo,
+    inbox,
+    ingestion,
+    residents,
+    review,
+)
 from app.core import MODE, actor, check_config, engine, query
 from app.limit import BodyLimit
 

@@ -18,7 +18,7 @@ from datetime import date
 from functools import lru_cache
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.city_reports import PROBLEMS, READERS
 from app.core import ROOT, access, city_engine, engine, fail, one, query
@@ -188,7 +188,9 @@ def evaluate_all(db):
     items = changes()
     site, comp, total = _series(db, items)
     covered = sorted(m for m, n in total.items() if n >= SETTINGS["min_monthly_reports"])
-    data_start, data_end = covered[0], max(total) - 1  # the last month is still running
+    # empty database: every change is "not assessable" instead of an error
+    data_start = covered[0] if covered else month(date.today())
+    data_end = max(total) - 1 if total else data_start - 1  # the last month is still running
     results = []
     for c in items:
         action = ACTIONS[c["typ"]]
@@ -263,7 +265,7 @@ def library(evaluated):
                 and r["eligible"]
                 and r["before"] >= SETTINGS["min_before_events"]
             ]
-            estimates = [(math.log(r["theta"]), r["sd_log"]) for r in local]
+            estimates = [(math.log(max(r["theta"], 1e-3)), r["sd_log"]) for r in local]
             events = sum(r["before"] for r in local)
             local_only = len(local) >= rules["min_changes"] and events >= rules["min_before_events"]
             pooled = pool(estimates, None if local_only else prior)
@@ -302,8 +304,33 @@ def _matches(pairs, vehicle, mechanism):
     return any(v in ("*", vehicle) and m == mechanism for v, m in pairs)
 
 
-def rank(db, lat, lon, problem, dataset_id=None, radius=None):
-    """Proposals for a place: cause must match, street type must fit, existing infrastructure rules out."""
+def readable_datasets(user):
+    """SOR datasets with confirmed places that this user may read."""
+    with city_engine.connect() as db:
+        ids = [
+            r["dataset_id"]
+            for r in query(
+                db,
+                "SELECT DISTINCT f.dataset_id FROM city.case_facts f JOIN city.locations l ON l.id=f.location_id "
+                "WHERE l.verified",
+            )
+        ]
+    out = []
+    with engine.connect() as main:
+        for d in ids:
+            try:
+                access(main, d, user)
+                out.append(d)
+            except HTTPException:
+                pass
+    return out
+
+
+def rank(db, lat, lon, problem, dataset_ids=(), radius=None):
+    """Proposals for a place: cause must match, street type must fit, existing infrastructure rules out.
+
+    dataset_ids must already be access-checked by the caller.
+    """
     radius = radius or SETTINGS["radius_m"]
     place = profile(lat, lon)
     point = "ST_Transform(ST_SetSRID(ST_MakePoint(:lon,:lat),4326),2180)"
@@ -315,14 +342,23 @@ def rank(db, lat, lon, problem, dataset_id=None, radius=None):
             lon=lon,
         ).first()
     )
-    sor = Counter()
-    if dataset_id:
-        from app.city_reports import _case_locations
-
+    sor, years = Counter(), 1.0
+    ids = [str(d) for d in dataset_ids or () if d]
+    if ids:
+        span = one(
+            db,
+            "SELECT min(contact_date) AS a, max(contact_date) AS b FROM city.case_facts "
+            "WHERE dataset_id = ANY(CAST(:ds AS uuid[]))",
+            ds=ids,
+        )
+        if span["a"]:
+            years = max(1.0, (span["b"] - span["a"]).days / 365.25)
         for r in query(
             db,
-            f"SELECT s.vehicle, s.mechanism FROM ({_case_locations(None, dataset_id)}) s "
-            f"WHERE ST_DWithin(s.geometry_m, {point}, :radius)",
+            f"""SELECT f.vehicle, f.mechanism FROM city.case_facts f JOIN city.locations l ON l.id=f.location_id
+                WHERE f.dataset_id = ANY(CAST(:ds AS uuid[])) AND l.verified
+                  AND ST_DWithin(ST_Transform(l.geometry,2180), {point}, :radius)""",
+            ds=ids,
             lat=lat,
             lon=lon,
             radius=radius,
@@ -351,7 +387,11 @@ def rank(db, lat, lon, problem, dataset_id=None, radius=None):
         report_hits = sum(reports[p] for p in causes["problems"])
         base = {"action": code, "title": action["title"], "cost": action["cost"]}
         why = None
-        if not sor_hits and problem not in causes["problems"]:
+        if (
+            not sor_hits
+            and report_hits < SETTINGS["min_cause_reports"]
+            and problem not in causes["problems"]
+        ):
             wanted = [f"{v if v != '*' else 'dowolny pojazd'}: {m}" for v, m in causes["sor"]] + [
                 PROBLEMS[p][1] for p in causes["problems"]
             ]
@@ -389,12 +429,13 @@ def rank(db, lat, lon, problem, dataset_id=None, radius=None):
             rejected.append(base | {"reason": why})
             continue
         effect = lib[(code, street)]
-        events = sor_hits + report_hits
+        events = round(sor_hits / years + report_hits, 1)
         result = effect["result"]
         proposals.append(
             base
             | {
-                "cause": f"{sor_hits} przypadków SOR i {report_hits} zgłoszeń z ostatnich 12 mies. pasuje do działania",
+                "cause": f"pasujące przypadki SOR: {sor_hits} (dane z {years:.1f} r.), "
+                f"pasujące zgłoszenia z ostatnich 12 mies.: {report_hits}",
                 "events_per_year": events,
                 "cmf": result["cmf"] if result else None,
                 "effect_pct": round((result["cmf"] - 1) * 100) if result else None,
@@ -412,7 +453,12 @@ def rank(db, lat, lon, problem, dataset_id=None, radius=None):
             }
         )
     cost = {"mały": 0, "średni": 1, "duży": 2}
-    proposals.sort(key=lambda p: (-(p["expected_reduction"] or -1), cost[p["cost"]]))
+    proposals.sort(
+        key=lambda p: (
+            -(p["expected_reduction"] if p["expected_reduction"] is not None else -math.inf),
+            cost[p["cost"]],
+        )
+    )
     return {
         "place": place,
         "tram": tram,
@@ -427,6 +473,48 @@ def rank(db, lat, lon, problem, dataset_id=None, radius=None):
         "note": "Szacunek: zdarzenia rocznie × (1 − współczynnik skuteczności). Współczynnik z biblioteki efektów: "
         "lokalne oceny zmian w Poznaniu łączone z badaniami zagranicznymi. Rejestr zmian jest syntetyczny (demo).",
     }
+
+
+def as_checks(result, unit="ZDM / Miejski Inżynier Ruchu (do potwierdzenia)"):
+    """The ranking in the shape of map-check items (passport horizons, letter and map panel).
+
+    Actions rejected only because no cause matches are marked cause_missing: they are noise, not a decision.
+    """
+    items = []
+    for p in result["ranking"]:
+        estimate_text = (
+            f" Szacunek: −{p['expected_reduction']:g} zdarzeń/rok "
+            f"(zakres {p['reduction_range'][0]:g}…{p['reduction_range'][1]:g}), podstawa: {p['basis']}."
+            if p["expected_reduction"] is not None
+            else " Brak wiarygodnego współczynnika skuteczności — wymaga oceny eksperta."
+        )
+        street = result["place"]["type_label"] if result["place"] else "nieustalony typ ulicy"
+        items.append(
+            {
+                "code": p["action"],
+                "title": p["title"],
+                "candidate_unit": unit,
+                "status": "justified",
+                "reason": f"Przyczyna: {p['cause']}; pasuje do typu ulicy ({street}).{estimate_text}",
+                "check": None,
+                "found": None,
+                "cause_missing": False,
+            }
+        )
+    for r in result["rejected"]:
+        items.append(
+            {
+                "code": r["action"],
+                "title": r["title"],
+                "candidate_unit": unit,
+                "status": "rejected",
+                "reason": r["reason"],
+                "check": None,
+                "found": None,
+                "cause_missing": r["reason"].startswith("Brak pasującej przyczyny"),
+            }
+        )
+    return items
 
 
 # ---------- endpoints ----------
@@ -502,5 +590,6 @@ def rank_place(
     if dataset_id:
         with engine.connect() as main:
             access(main, dataset_id, user)
+    ids = [dataset_id] if dataset_id else readable_datasets(user)
     with city_engine.connect() as db:
-        return rank(db, lat, lon, problem, dataset_id)
+        return rank(db, lat, lon, problem, ids)

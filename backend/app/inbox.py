@@ -6,6 +6,7 @@ approved in bulk; requests always need an individual decision.
 """
 
 import json
+import math
 from collections import Counter
 from datetime import datetime
 from io import BytesIO
@@ -27,7 +28,7 @@ from reportlab.platypus import ListFlowable, Paragraph, SimpleDocTemplate, Space
 from app.city_map import check_place
 from app.city_reports import LINK_METERS, PROBLEMS, READERS, SOURCE_URL, _case_locations
 from app.core import ROOT, access, city_engine, engine, fail, js, one, query, roles
-from app.effects import rank
+from app.effects import as_checks, rank
 
 router = APIRouter()
 CONFIG = json.loads((ROOT / "config/workflow.json").read_text(encoding="utf-8"))
@@ -103,6 +104,14 @@ def put_settings(body: Settings, user=Depends(DECIDERS)):
     return get_settings(user)
 
 
+WINDOW = CONFIG.get("window_months", 12)
+SAME_PLACE_M = 60
+
+
+def _meters(lat1, lon1, lat2, lon2):
+    return math.hypot((lon1 - lon2) * 111320 * math.cos(math.radians(lat1)), (lat1 - lat2) * 110540)
+
+
 def _recipient(kind, code, handlers):
     total = sum(handlers.values()) or 1
     top, count = handlers.most_common(1)[0] if handlers else ("ZDM", 0)
@@ -135,27 +144,43 @@ def rebuild(dataset_id: UUID | None = None, user=Depends(roles("analyst", "offic
                   round(ST_Y(c.centroid)::numeric,4) AS lat, round(ST_X(c.centroid)::numeric,4) AS lon,
                   (SELECT count(*) FROM ({cases}) s WHERE ST_DWithin(s.geometry_m, c.centroid_m, c.radius_m+:link)) AS sor,
                   (SELECT jsonb_object_agg(coalesce(h,'nieznany'), n) FROM (SELECT r.handler h, count(*) n
-                     FROM city.reports r WHERE r.cluster_id=c.id GROUP BY 1) x) AS handlers
+                     FROM city.reports r WHERE r.cluster_id=c.id GROUP BY 1) x) AS handlers,
+                  (SELECT count(*) FROM city.reports r WHERE r.cluster_id=c.id
+                     AND r.reported_at > now() - make_interval(months => :window)) AS recent
                 FROM city.report_clusters c""",
             link=LINK_METERS,
+            window=WINDOW,
         )
+        # a re-import rebuilds clusters and their centroids move a little: reuse the key of the nearest earlier case
+        # of the same problem, so a decided case keeps its status and history instead of getting a duplicate
+        earlier = [
+            (r["cluster_key"], r["problem_code"], *map(float, r["cluster_key"].rsplit(":", 2)[1:]))
+            for r in query(db, "SELECT cluster_key, problem_code FROM city.inbox_items")
+        ]
+        used = set()
         keep = []
         for c in clusters:
             kind = "defect" if PROBLEMS.get(c["problem_code"], ("",))[0] == "usterka" else "request"
             label = PROBLEMS.get(c["problem_code"], ("", c["problem_code"]))[1]
+            recent, since = c["recent"], f"w ostatnich {WINDOW} mies."
+            total = f"łącznie od {c['first_at']:%Y}: {c['report_count']}" if c["first_at"] else ""
             if kind == "defect":
                 limit = limits["defect"]["min_reports"]
-                ok = c["report_count"] >= limit
-                why = f"{c['report_count']} unikalnych zgłoszeń w skupisku (próg usterki: {limit})."
+                ok = recent >= limit
+                why = f"{recent} unikalnych zgłoszeń {since} ({total}; próg usterki: {limit})."
             else:
                 limit, sor_limit = limits["request"]["min_reports"], limits["request"]["min_sor_cases"]
-                by_reports = c["report_count"] >= limit
-                by_sor = bool(dataset_id) and sor_limit > 0 and c["sor"] >= sor_limit
+                by_reports = recent >= limit
+                # SOR alone opens a request only where the problem is still reported
+                by_sor = bool(dataset_id) and sor_limit > 0 and c["sor"] >= sor_limit and recent > 0
                 ok = by_reports or by_sor
                 why = (
                     " oraz ".join(
-                        [f"{c['report_count']} zgłoszeń (próg wniosku: {limit})"] * by_reports
-                        + [f"{c['sor']} przypadków SOR w pobliżu (próg: {sor_limit})"] * by_sor
+                        [f"{recent} zgłoszeń {since} ({total}; próg wniosku: {limit})"] * by_reports
+                        + [
+                            f"{c['sor']} przypadków SOR w pobliżu (próg: {sor_limit}) przy {recent} zgłoszeniach w ostatnich {WINDOW} miesiącach"
+                        ]
+                        * by_sor
                     )
                     + "."
                     if ok
@@ -166,6 +191,14 @@ def rebuild(dataset_id: UUID | None = None, user=Depends(roles("analyst", "offic
                 continue
             recipient, recipient_reason = _recipient(kind, c["problem_code"], Counter(c["handlers"] or {}))
             key = f"{c['problem_code']}:{c['lat']}:{c['lon']}"
+            near = sorted(
+                (_meters(float(c["lat"]), float(c["lon"]), la, lo), k)
+                for k, code, la, lo in earlier
+                if code == c["problem_code"] and k not in used
+            )
+            if near and near[0][0] <= SAME_PLACE_M:
+                key = near[0][1]
+            used.add(key)
             keep.append(key)
             row = one(
                 db,
@@ -246,7 +279,7 @@ def inbox(
         return {"items": items, "total": len(items)}
 
 
-def _horizons(db, item, lat, lon):
+def _horizons(db, item, lat, lon, ranking):
     plan = CONFIG["horizons"].get(item["problem_code"], CONFIG["horizons"]["default"])
     out = {
         h: [x | {"status": "proposed"} for x in plan[h]]
@@ -256,9 +289,12 @@ def _horizons(db, item, lat, lon):
     for problem in [item["problem_code"]] + (["SOR"] if item["sor_cases"] else []):
         for a in check_place(db, lat, lon, problem) if lat is not None else []:
             checked.setdefault(a["code"], a)
+    # audits rejected because the object is absent are not decisions; new infrastructure comes from the ranking
+    found = [a for a in checked.values() if a["status"] != "rejected"]
+    found += [a for a in as_checks(ranking) if not a["cause_missing"]] if ranking else []
     out["infrastructure"] += [
         {"title": a["title"], "unit": a["candidate_unit"], "status": a["status"], "reason": a["reason"]}
-        for a in checked.values()
+        for a in found
     ]
     return out
 
@@ -288,9 +324,10 @@ def passport_of(id, user):
         statuses = Counter(f"status {r['status']}" for r in reports)
         handlers = Counter(r["handler"] or "nieznany" for r in reports)
         examples, dataset = [], None
-        if item["dataset_id"] and item["cluster_id"]:
+        if item["dataset_id"]:
             with engine.connect() as main:
                 dataset = access(main, item["dataset_id"], user)["name"]
+        if item["dataset_id"] and item["cluster_id"]:
             examples = [
                 dict(r)
                 for r in query(
@@ -351,6 +388,18 @@ def passport_of(id, user):
                     "url": None,
                 }
             )
+        ranking = (
+            rank(
+                db,
+                geo["latitude"],
+                geo["longitude"],
+                item["problem_code"],
+                [item["dataset_id"]] if item["dataset_id"] else [],
+                float(geo["radius_m"] or 0) + LINK_METERS,
+            )
+            if geo["latitude"] is not None
+            else None
+        )
         history = [
             dict(r)
             for r in query(
@@ -368,17 +417,8 @@ def passport_of(id, user):
             "handlers": [{"name": k, "count": n} for k, n in handlers.most_common()],
             "sor": {"dataset": dataset, "cases": item["sor_cases"], "examples": examples},
             "counters": counters,
-            "horizons": _horizons(db, item, geo["latitude"], geo["longitude"]),
-            "ranking": rank(
-                db,
-                geo["latitude"],
-                geo["longitude"],
-                item["problem_code"],
-                item["dataset_id"],
-                (geo["radius_m"] or 0) + LINK_METERS,
-            )
-            if geo["latitude"] is not None
-            else None,
+            "horizons": _horizons(db, item, geo["latitude"], geo["longitude"], ranking),
+            "ranking": ranking,
             "sources": sources,
             "history": history,
             "document": None,

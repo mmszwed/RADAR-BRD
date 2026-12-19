@@ -67,70 +67,6 @@
   ],
   "map_actions": [
     {
-      "code": "CYCLEWAY_NEW",
-      "problem_codes": [
-        "SOR",
-        "ZASTAWIONY_CHODNIK"
-      ],
-      "title": "Wydzielenie drogi lub pasa rowerowego",
-      "candidate_unit": "ZDM (do potwierdzenia)",
-      "rationale": "Oddziela rowery i hulajnogi od ruchu samochodowego i pieszego.",
-      "check": {
-        "layer": "cycleway",
-        "radius_m": 25,
-        "reject_if": "exists",
-        "reason": "Droga rowerowa już istnieje w promieniu z katalogu — budowa nowej jest nieuzasadniona; rozważ audyt istniejącej."
-      }
-    },
-    {
-      "code": "CROSSING_NEW",
-      "problem_codes": [
-        "SOR",
-        "ZASTAWIONY_CHODNIK"
-      ],
-      "title": "Wyznaczenie przejścia dla pieszych",
-      "candidate_unit": "ZDM (do potwierdzenia)",
-      "rationale": "Porządkuje przekraczanie jezdni w miejscu zdarzeń.",
-      "check": {
-        "layer": "crossing",
-        "radius_m": 40,
-        "reject_if": "exists",
-        "reason": "Przejście dla pieszych już istnieje w promieniu z katalogu — nowe jest nieuzasadnione; sprawdź widoczność istniejącego."
-      }
-    },
-    {
-      "code": "SIGNAL_NEW",
-      "problem_codes": [
-        "SOR",
-        "ZNAK"
-      ],
-      "title": "Budowa sygnalizacji świetlnej",
-      "candidate_unit": "ZDM (do potwierdzenia)",
-      "rationale": "Rozdziela w czasie kolizyjne strumienie ruchu.",
-      "check": {
-        "layer": "signal",
-        "radius_m": 30,
-        "reject_if": "exists",
-        "reason": "Sygnalizacja już działa w promieniu z katalogu — budowa nowej jest nieuzasadniona; sprawdź program i działanie istniejącej."
-      }
-    },
-    {
-      "code": "CALMING_NEW",
-      "problem_codes": [
-        "SOR",
-        "ZASTAWIONY_CHODNIK"
-      ],
-      "title": "Uspokojenie ruchu (próg, wyspa, szykana)",
-      "candidate_unit": "ZDM (do potwierdzenia)",
-      "rationale": "Obniża prędkość pojazdów w miejscu zdarzeń.",
-      "check": {
-        "layer": "calming",
-        "radius_m": 50,
-        "reject_if": "exists",
-        "reason": "Element uspokojenia ruchu już istnieje w promieniu z katalogu — kolejny wymaga uzasadnienia pomiarem prędkości."
-      }
-    },
-    {
       "code": "TRAM_CROSSING_AUDIT",
       "problem_codes": [
         "SOR",
@@ -199,5 +135,6 @@
       "candidate_unit": "ZTM (do potwierdzenia)",
       "rationale": "Zgłoszenia dotyczą przystanku, torów lub tablic."
     }
-  ]
+  ],
+  "map_actions_note": "Nowa infrastruktura (droga rowerowa, przejście, sygnalizacja, uspokojenie ruchu itd.) jest proponowana przez ranking w config/effects.json: wymaga pasującej przyczyny i typu ulicy, a nie tylko braku obiektu na mapie. Tu zostają kontrole i audyty istniejącej infrastruktury."
 }

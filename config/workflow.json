@@ -1,12 +1,14 @@
 {
   "version": "demo-1",
   "note": "Progi i horyzonty demonstracyjne — do ustalenia z wydziałem. Usterka trafia do zarządcy, wniosek wymaga decyzji o zmianie organizacji lub infrastruktury.",
+  "window_months": 12,
+  "window_note": "Progi liczą zgłoszenia z ostatnich 12 miesięcy: sprawa powstaje tylko dla problemu, który jest nadal zgłaszany.",
   "thresholds": {
     "defect": {
-      "min_reports": 15
+      "min_reports": 5
     },
     "request": {
-      "min_reports": 30,
+      "min_reports": 10,
       "min_sor_cases": 1
     }
   },

@@ -290,6 +290,19 @@ def cluster(db):
     )
 
 
+def relink_inbox(db):
+    """Clusters get new ids on every import: point inbox cases at the cluster that is now at their place."""
+    query(
+        db,
+        """UPDATE city.inbox_items i SET cluster_id = (
+             SELECT c.id FROM city.report_clusters c WHERE c.problem_code=i.problem_code
+               AND ST_DWithin(c.centroid_m, p.g, 60) ORDER BY ST_Distance(c.centroid_m, p.g) LIMIT 1)
+           FROM (SELECT id, ST_Transform(ST_SetSRID(ST_MakePoint(split_part(cluster_key,':',3)::float8,
+                   split_part(cluster_key,':',2)::float8),4326),2180) AS g FROM city.inbox_items) p
+           WHERE p.id=i.id AND i.cluster_id IS NULL""",
+    )
+
+
 def load(raw, fetched_at=None):
     reports, read = prepare(raw)
     with city_engine.begin() as db:
@@ -312,6 +325,7 @@ def load(raw, fetched_at=None):
         query(db, "ANALYZE city.reports")  # stale statistics after a mass upsert pick a nested-loop plan
         deduplicate(db)
         cluster(db)
+        relink_inbox(db)
         return summary_of(db) | {"rows_read": read, "rows_imported": len(reports)}
 
 

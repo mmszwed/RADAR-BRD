@@ -8,7 +8,8 @@
     "max_months": 24,
     "min_monthly_reports": 30,
     "min_before_events": 5,
-    "default_prior_sd": 0.25
+    "default_prior_sd": 0.25,
+    "min_cause_reports": 3
   },
   "local_only": {
     "min_changes": 3,

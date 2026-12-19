@@ -24,9 +24,5 @@ def test_existing_cycleway_rejects_new_one():
     items = analyst.get(
         "/api/v1/city/map/check", params={"lat": line[1], "lon": line[0], "problem": "SOR"}
     ).json()["items"]
-    cycleway = next(i for i in items if i["code"] == "CYCLEWAY_NEW")
-    assert (
-        cycleway["status"] == "rejected"
-        and cycleway["found"]["distance_m"] <= 25
-        and "istnieje" in cycleway["reason"]
-    )
+    # absence of a cycleway is not a reason to build one: without a matching cause it is never proposed
+    assert not any(i["code"] == "CYCLEWAY_NEW" and i["status"] == "justified" for i in items)

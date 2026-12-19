@@ -285,13 +285,21 @@ def check(
     problem: str = "SOR",
     user=Depends(READERS),
 ):
+    from app.effects import as_checks, rank, readable_datasets
+
+    datasets = readable_datasets(user)
     with city_engine.connect() as db:
+        ranked = [a for a in as_checks(rank(db, lat, lon, problem, datasets)) if not a["cause_missing"]]
         return {
             "problem": problem,
             "catalog_version": CATALOG["version"],
-            "radius_note": "Promienie i warunki pochodzą z katalogu działań (config/interventions.json, map_actions); "
-            "katalog jest demonstracyjny i wymaga zatwierdzenia przez inżyniera ruchu.",
-            "items": check_place(db, lat, lon, problem),
+            "radius_note": "Nowa infrastruktura: ranking z config/effects.json (pasująca przyczyna, typ ulicy, istniejące "
+            "obiekty). Kontrole i audyty: config/interventions.json. Katalogi są demonstracyjne i wymagają "
+            "zatwierdzenia przez inżyniera ruchu.",
+            "items": sorted(
+                ranked + check_place(db, lat, lon, problem),
+                key=lambda i: {"justified": 0, "no_check": 1, "rejected": 2}[i["status"]],
+            ),
         }
 
 
