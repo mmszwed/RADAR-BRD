@@ -285,7 +285,7 @@ export default function V2Page() {
             <option value="demo-analyst" style={{ color: "#0f253c" }}>Analityk</option>
             <option value="demo-manager" style={{ color: "#0f253c" }}>Kierownik</option>
           </select>
-          <Link href="/mieszkancy" className="v2BtnTop" style={{ textDecoration: "none" }}>
+          <Link href="/v2/mieszkancy" className="v2BtnTop" style={{ textDecoration: "none" }}>
             Portal <ArrowUpRight size={13} />
           </Link>
           <Link href="/" className="v2BtnTop" style={{ textDecoration: "none" }}>

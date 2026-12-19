@@ -205,21 +205,45 @@ export default function MapPanel({
 
   useEffect(() => {
     if (!playing) return;
-    const id = setInterval(() => {
-      setCursorPct((p) => (p >= 100 ? 0 : Math.min(100, p + 8)));
-    }, 450);
-    return () => clearInterval(id);
+    let rafId = 0;
+    let lastTs = performance.now();
+    const durationMs = 11000; // smooth 11s full timeline sweep
+
+    const tick = (now: number) => {
+      const dt = Math.min(80, now - lastTs);
+      lastTs = now;
+      setCursorPct((prev) => {
+        const next = prev + (dt / durationMs) * 100;
+        return next >= 100 ? 0 : next;
+      });
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
   }, [playing]);
 
   const filteredClusters = useMemo<FeatureCollection>(() => {
-    const feats = rawClusters.features.filter((f) => {
+    const rampMs = Math.max(1000 * 60 * 60 * 24 * 90, (toMs - fromMs) * 0.08);
+    const feats = [];
+    for (const f of rawClusters.features) {
       const p = (f.properties ?? {}) as Record<string, unknown>;
       const fStart = dateToMs(String(p.first_at ?? `${p.first_year ?? 2020}-01-01`));
       const fEnd = dateToMs(String(p.last_at ?? MAX_DATE));
-      return fStart <= activeEndMs && fEnd >= fromMs;
-    });
+      if (fStart > activeEndMs || fEnd < fromMs) continue;
+      // Smooth continuous bloom from 0 -> 1 as activeEndMs sweeps past fStart
+      const progress = cursorPct >= 99.8 ? 1 : Math.min(1, Math.max(0.05, (activeEndMs - fStart) / rampMs));
+      const baseReports = Number(p.report_count ?? 12);
+      feats.push({
+        ...f,
+        properties: {
+          ...p,
+          anim_weight: baseReports * progress,
+        },
+      });
+    }
     return { type: "FeatureCollection", features: feats };
-  }, [rawClusters, fromMs, activeEndMs]);
+  }, [rawClusters, fromMs, toMs, activeEndMs, cursorPct]);
 
   const filteredCases = useMemo<FeatureCollection>(() => {
     const base = data[0] ?? empty;
@@ -352,7 +376,9 @@ export default function MapPanel({
           "heatmap-weight": [
             "interpolate",
             ["linear"],
-            ["coalesce", ["get", "report_count"], 10],
+            ["coalesce", ["get", "anim_weight"], ["get", "report_count"], 10],
+            0,
+            0,
             10,
             0.25,
             80,
@@ -851,7 +877,7 @@ export default function MapPanel({
               type="range"
               min={0}
               max={100}
-              step={2}
+              step={0.2}
               value={cursorPct}
               aria-label="Postęp w wybranym zakresie dat"
               onChange={(e) => {

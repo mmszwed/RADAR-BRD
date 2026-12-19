@@ -7,10 +7,12 @@ export default function CitizenPinMap({
   lat,
   lon,
   onPick,
+  fullHeight = false,
 }: {
   lat: number | null;
   lon: number | null;
   onPick: (lat: number, lon: number) => void;
+  fullHeight?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -128,10 +130,11 @@ export default function CitizenPinMap({
       aria-label="Kliknij na mapie OpenStreetMap Poznania lub przeciągnij pin, aby poprawić lokalizację"
       style={{
         width: "100%",
-        height: 260,
-        borderRadius: 10,
+        height: fullHeight ? "100%" : 260,
+        minHeight: fullHeight ? 420 : 260,
+        borderRadius: fullHeight ? 0 : 10,
         overflow: "hidden",
-        border: "1px solid var(--rule-strong)",
+        border: fullHeight ? "none" : "1px solid var(--rule-strong)",
       }}
     />
   );
