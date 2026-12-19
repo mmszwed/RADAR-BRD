@@ -1,0 +1,25 @@
+cat > .gitignore <<'EOF'
+.env
+.env.*
+!.env.example
+
+node_modules/
+.next/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+
+data/*
+!data/synthetic/
+data/synthetic/*
+!data/synthetic/.gitkeep
+!data/synthetic/sor_demo.csv
+
+uploads/
+exports/
+*.dcm
+*.dicom
+EOF
