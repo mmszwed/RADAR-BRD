@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Camera,
   CheckCircle2,
+  LocateFixed,
   MapPin,
   Search,
   Send,
@@ -148,6 +149,44 @@ export default function Portal() {
     }
   }
 
+  function handleCoordInput(axis: "lat" | "lon", raw: string) {
+    // Allow pasting full "52.4077, 16.9234" pair into either field
+    const pair = raw.match(/(-?\d+[.,]\d+)\s*[,;\s]\s*(-?\d+[.,]\d+)/);
+    if (pair) {
+      const a = Number(pair[1].replace(",", "."));
+      const b = Number(pair[2].replace(",", "."));
+      if (Number.isFinite(a) && Number.isFinite(b)) {
+        setLat(String(a));
+        setLon(String(b));
+        toast.info("Ustawiono lokalizację na mapie", `${a.toFixed(5)}, ${b.toFixed(5)}`);
+        return;
+      }
+    }
+    const clean = raw.replace(",", ".");
+    if (axis === "lat") setLat(clean);
+    else setLon(clean);
+  }
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      toast.warning("Brak GPS w przeglądarce", "Kliknij miejsce bezpośrednio na mapie.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const la = Number(pos.coords.latitude.toFixed(5));
+        const lo = Number(pos.coords.longitude.toFixed(5));
+        setLat(String(la));
+        setLon(String(lo));
+        toast.success("Pobrano lokalizację", `${la}, ${lo} — możesz przesunąć pin na mapie.`);
+      },
+      () => {
+        toast.warning("Nie udało się pobrać GPS", "Kliknij punkt na mapie lub przeciągnij pin.");
+      },
+      { enableHighAccuracy: true, timeout: 6000 },
+    );
+  }
+
   return (
     <div style={{ minHeight: "100vh", background: "var(--canvas)", padding: "24px 16px 64px" }}>
       <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gap: 18 }}>
@@ -227,17 +266,25 @@ export default function Portal() {
                 />
               </label>
 
-              {/* Click-to-pin mini-map */}
+              {/* Click-to-pin & draggable OpenStreetMap mini-map */}
               <div style={{ display: "grid", gap: 8 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
                   <span style={{ fontSize: "0.84rem", fontWeight: 600 }}>
                     <MapPin size={14} style={{ display: "inline", verticalAlign: "-2px" }} /> Kliknij
-                    lokalizację na mapie Poznania
+                    mapę lub przeciągnij pin
                   </span>
-                  <div style={{ display: "flex", gap: 6 }}>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="btn btnSm"
+                      onClick={useMyLocation}
+                    >
+                      <LocateFixed size={13} /> Moja lokalizacja
+                    </button>
                     {[
                       ["Most Teatralny", "52.4096", "16.9134"],
                       ["Św. Marcin 33", "52.4077", "16.9234"],
+                      ["Rondo Kaponiera", "52.4075", "16.91214"],
                     ].map(([name, la, lo]) => (
                       <button
                         key={name}
@@ -263,16 +310,14 @@ export default function Portal() {
                 />
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <label style={{ display: "grid", gap: 4, fontSize: "0.78rem", fontWeight: 600, color: "var(--ink-secondary)" }}>
-                    Szerokość geograficzna
+                    Szerokość geograficzna (możesz poprawić lub wkleić parę)
                     <input
                       className="mono"
                       required
-                      type="number"
-                      step="any"
-                      min="52.25"
-                      max="52.56"
+                      type="text"
+                      inputMode="decimal"
                       value={lat}
-                      onChange={(e) => setLat(e.target.value)}
+                      onChange={(e) => handleCoordInput("lat", e.target.value)}
                     />
                   </label>
                   <label style={{ display: "grid", gap: 4, fontSize: "0.78rem", fontWeight: 600, color: "var(--ink-secondary)" }}>
@@ -280,12 +325,10 @@ export default function Portal() {
                     <input
                       className="mono"
                       required
-                      type="number"
-                      step="any"
-                      min="16.65"
-                      max="17.15"
+                      type="text"
+                      inputMode="decimal"
                       value={lon}
-                      onChange={(e) => setLon(e.target.value)}
+                      onChange={(e) => handleCoordInput("lon", e.target.value)}
                     />
                   </label>
                 </div>
