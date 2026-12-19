@@ -34,6 +34,14 @@ Próbkę można również wczytać przez tę samą ścieżkę HTTP poleceniem:
 docker compose -f compose.yaml -f compose.app.yaml exec -T backend python -m app.seed_demo
 ```
 
+## Porównanie dwóch zbiorów po 10 000 przypadków
+
+W trybie mock wczytaj [wariant A](data/synthetic/sor_synthetic_A_10000.csv) i [wariant B](data/synthetic/sor_synthetic_B_10000.csv) pod różnymi nazwami. W panelu przełączaj zbiory z tym samym filtrem daty kontaktu. Wszystkie daty kontaktu w 2025 r. są sparowane. W A przeważają nierówności nawierzchni, w B przejazdy przez torowiska. [Zestawienie miesięczne i roczne](data/synthetic/sor_comparison_2025.csv) zawiera oczekiwane liczności po deduplikacji. Każdy wariant ma 100 celowo powtórzonych wierszy.
+
+Generator korzysta z pięciu syntetycznych tekstów obsługiwanych przez mock. Pozwala sprawdzić import i agregacje przy większym obciążeniu. Wszystkie lokalizacje i daty zdarzenia są nieustalone.
+
+Polecenie `python3 scripts/generate_comparison.py` odtwarza trzy pliki. Przy uruchomionym lokalnym API i zainstalowanych zależnościach backendu `backend/.venv/bin/python scripts/generate_comparison.py --load` dodatkowo importuje oba warianty, przelicza problemy i sprawdza wyniki roczne oraz miesięczne.
+
 ## Dostęp i PCSS
 
 Lokalne role demonstracyjne działają wyłącznie na zbiorach synthetic. Przełącznik ról służy do prezentacji. Konta imienne ustawia się przez RADAR_ACCOUNTS jako tablicę obiektów z polami actor, role, token i datasets. Dopuszczone role to analyst, officer i manager. Datasets zawiera nazwy dozwolonych źródeł. Token jest obsługiwany w panelu **Konto imienne** oraz jako Bearer w API. Dla środowiska imiennego ustaw DEMO_AUTH_ENABLED=false. Wysłanie rzeczywistego pliku wymaga dodatkowo ALLOW_REAL_IMPORT=true, trybu PCSS, uprawnionego analityka oraz potwierdzenia uprzedniej anonimizacji i dopuszczenia materiału. Aplikacja nie anonimizuje samodzielnie swobodnego tekstu.
