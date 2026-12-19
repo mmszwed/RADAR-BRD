@@ -1,5 +1,8 @@
 import { NextRequest } from "next/server";
+import { handleLocalMock } from "../../../lib/localMock";
+
 export const dynamic = "force-dynamic";
+
 async function forward(
   req: NextRequest,
   ctx: { params: Promise<{ path: string[] }> },
@@ -7,6 +10,11 @@ async function forward(
   const { path } = await ctx.params;
   if (path[0] !== "v1" || path.some((s) => !/^[\w-]+(\.(pdf|docx))?$/.test(s)))
     return new Response(null, { status: 404 });
+
+  if (process.env.RADAR_LOCAL_MOCK === "1") {
+    return handleLocalMock(req, path);
+  }
+
   const base = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
   const headers = new Headers();
   for (const key of ["authorization", "content-type", "idempotency-key"]) {

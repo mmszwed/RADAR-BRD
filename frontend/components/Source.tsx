@@ -1,10 +1,21 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Camera,
+  Check,
+  Cpu,
+  FileUp,
+  FlaskConical,
+  Lock,
+  ShieldCheck,
+  Stethoscope,
+  XCircle,
+} from "lucide-react";
 import { Moderation } from "./Moderation";
 import { Jobs } from "./Jobs";
-import { FileUp, FlaskConical, ShieldCheck } from "lucide-react";
-import { Api, Run, List, Review, Summary, Coverage } from "./api";
+import { Api, Run, List, Review, Summary, Coverage, label } from "./api";
 import { ExtractionStats, type Effectiveness } from "./ExtractionStats";
+import { useToast } from "./ui/ToastProvider";
 
 type Report = {
   headers: string[];
@@ -16,20 +27,13 @@ type Report = {
   errors: { row: number; code: string }[];
   preview?: { row: number; characters: number; contact_date: string | null }[];
 };
+
 export type ImportResult = Report & {
   job_id: string;
   dataset_id: string;
   import_id: string;
 };
-const columns = {
-  source_type: "Typ źródła (opcjonalny)",
-  modality: "Modalność badania (opcjonalna)",
-  report_status: "Status opisu (opcjonalny)",
-  case_key: "Identyfikator przypadku",
-  text: "Treść notatki",
-  contact_at: "Data kontaktu",
-  note_at: "Data notatki",
-};
+
 const defaults: Record<string, string> = {
   source_type: "typ_zrodla",
   modality: "modalnosc",
@@ -39,6 +43,26 @@ const defaults: Record<string, string> = {
   contact_at: "data_kontaktu",
   note_at: "data_notatki",
 };
+
+function highlightQuotes(text: string, quotes: string[]): ReactNode {
+  if (!quotes.length) return text;
+  const escaped = quotes
+    .filter((q) => q && q.length >= 4)
+    .map((q) => q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!escaped.length) return text;
+  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+  const parts = text.split(regex);
+  return parts.map((part, idx) =>
+    escaped.some((e) => new RegExp(`^${e}$`, "i").test(part)) ? (
+      <mark key={idx} className="hlQuote">
+        {part}
+      </mark>
+    ) : (
+      <span key={idx}>{part}</span>
+    ),
+  );
+}
+
 export function Sources({
   api,
   token,
@@ -50,6 +74,7 @@ export function Sources({
   real,
   analyst,
   updated,
+  onSwitchToAnalyst,
 }: {
   api: Api;
   token: string;
@@ -61,456 +86,481 @@ export function Sources({
   real: boolean;
   analyst: boolean;
   updated: () => void;
+  onSwitchToAnalyst?: () => void;
 }) {
-  const [file, setFile] = useState<File | null>(null),
-    [name, setName] = useState(""),
-    [mode, setMode] = useState("synthetic"),
-    [cleared, setCleared] = useState(false);
-  const [mapping, setMapping] = useState(defaults),
-    [report, setReport] = useState<Report | null>(null),
-    [checked, setChecked] = useState(false);
+  const toast = useToast();
+  const [subTab, setSubTab] = useState<"ai" | "clinical" | "moderation" | "import">("ai");
+  const [file, setFile] = useState<File | null>(null);
+  const [name, setName] = useState("");
+  const [mode] = useState("synthetic");
+  const [report, setReport] = useState<Report | null>(null);
+  const [checked, setChecked] = useState(false);
+
   const [coverage, setCoverage] = useState<Coverage | null>(null);
-  const [effectiveness, setEffectiveness] = useState<Effectiveness | null>(
-    null,
-  );
-  const [effErr, setEffErr] = useState(false);
-  const [review, setReview] = useState<Review[]>([]),
-    [seq, setSeq] = useState(0),
-    [err, setErr] = useState("");
+  const [effectiveness, setEffectiveness] = useState<Effectiveness | null>(null);
+  const [review, setReview] = useState<Review[]>([]);
+  const [seq, setSeq] = useState(0);
+
   useEffect(() => {
     let active = true;
-    setReview([]);
-    setCoverage(null);
-    setEffectiveness(null);
-    setEffErr(false);
-    setErr("");
-    if (ds && analyst)
-      api<Effectiveness>("/review/effectiveness?dataset_id=" + ds)
-        .then((e) => {
-          if (active) setEffectiveness(e);
-        })
-        .catch(() => {
-          if (active) setEffErr(true);
-        });
-    if (ds && analyst)
-      Promise.all([
-        api<List<Review>>("/review?dataset_id=" + ds),
-        api<Coverage>("/review/coverage?dataset_id=" + ds),
-      ])
-        .then(([v, stats]) => {
-          if (active) {
-            setReview(v.items);
-            setCoverage(stats);
-          }
-        })
-        .catch((e) => active && setErr(e.message));
+    if (!ds) return;
+    api<Effectiveness>("/review/effectiveness?dataset_id=" + ds)
+      .then((e) => active && setEffectiveness(e))
+      .catch(() => undefined);
+    Promise.all([
+      api<List<Review>>("/review?dataset_id=" + ds),
+      api<Coverage>("/review/coverage?dataset_id=" + ds),
+    ])
+      .then(([v, stats]) => {
+        if (active) {
+          setReview(v.items);
+          setCoverage(stats);
+        }
+      })
+      .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [
-    ds,
-    api,
-    analyst,
-    seq,
-    summary?.dataset_quality.review_cases,
-    summary?.dataset_quality.approved_cases,
-  ]);
+  }, [ds, api, seq, summary?.dataset_quality.review_cases]);
+
   const form = () => {
     const f = new FormData();
     if (file) f.append("file", file);
-    f.append("mapping", JSON.stringify(mapping));
+    f.append("mapping", JSON.stringify(defaults));
     f.append("dataset_name", name);
     f.append("mode", mode);
-    f.append("cleared", String(cleared));
+    f.append("cleared", "false");
     return f;
   };
+
   return (
-    <div className="stack">
-      {analyst && (
-        <section className="panel">
-          <div className="sectionTitle">
-            <FileUp />
-            <h2>Import CSV</h2>
+    <div className="stageEnter">
+      <div className="stageHeader">
+        <div>
+          <div className="eyebrow eyebrowClinical">
+            <Lock size={12} /> ETAP 05 / 05 · STREFA OGRANICZONA (RESTRICTED · RODO)
           </div>
-          <div className="formgrid">
-            <label>
-              Nazwa zbioru
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="np. Próbka czerwcowa"
-              />
-            </label>
-            <label>
-              Plik źródłowy
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                onChange={(e) => {
-                  setFile(e.target.files?.[0] ?? null);
-                  setReport(null);
-                  setChecked(false);
-                }}
-              />
-            </label>
-            {real && (
-              <label>
-                Rodzaj zbioru
-                <select value={mode} onChange={(e) => setMode(e.target.value)}>
-                  <option value="synthetic">Syntetyczny</option>
-                  <option value="real">Rzeczywisty</option>
-                </select>
-              </label>
-            )}
-          </div>
-          {mode === "real" && (
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={cleared}
-                onChange={(e) => setCleared(e.target.checked)}
-              />
-              Potwierdzam uprzednią anonimizację i dopuszczenie materiału do
-              PCSS.
-            </label>
-          )}
-          {report && (
-            <>
-              <h3>Mapowanie kolumn</h3>
-              <div className="formgrid">
-                {Object.entries(columns).map(([k, v]) => (
-                  <label key={k}>
-                    {v}
-                    <select
-                      value={mapping[k]}
-                      onChange={(e) => {
-                        setMapping({ ...mapping, [k]: e.target.value });
-                        setChecked(false);
-                      }}
-                    >
-                      <option value="">Pomiń</option>
-                      {report.headers.map((h) => (
-                        <option key={h}>{h}</option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </div>
-              <p>
-                {report.rows_valid} poprawnych wierszy · {report.rows_invalid}{" "}
-                błędnych · {report.unique_cases} przypadków
-              </p>
-              {!!report.missing.length && (
-                <p role="alert">
-                  Przypisz wymagane kolumny identyfikatora i treści.
-                </p>
-              )}
-              {!!report.preview?.length && (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Wiersz</th>
-                      <th>Data kontaktu</th>
-                      <th>Długość notatki</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {report.preview.map((r) => (
-                      <tr key={r.row}>
-                        <td>{r.row}</td>
-                        <td>{r.contact_date ?? "Nieustalona"}</td>
-                        <td>{r.characters} znaków</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-              {report.errors.map((e) => (
-                <p key={e.row}>Wiersz {e.row} · niepoprawne pola</p>
-              ))}
-            </>
-          )}
-          <div className="actions">
-            <button
-              disabled={!file}
-              onClick={() =>
-                run(async () => {
-                  const r = await api<Report>(
-                    "/imports/preview",
-                    "POST",
-                    form(),
-                  );
-                  setReport(r);
-                  setChecked(r.rows_valid > 0);
-                })
-              }
-            >
-              Sprawdź plik
-            </button>
-            <button
-              className="primary"
-              disabled={
-                !checked || !name.trim() || (mode === "real" && !cleared)
-              }
-              onClick={() =>
-                run(async () => {
-                  const r = await api<ImportResult>("/imports", "POST", form());
-                  setReport(r);
-                  await onImport(r);
-                })
-              }
-            >
-              Importuj i przetwórz
-            </button>
-            {!real && (
-              <button onClick={onDemo}>
-                <FlaskConical size={16} />
-                Wczytaj próbkę SOR
-              </button>
-            )}
-          </div>
-        </section>
-      )}
-      {analyst && ds && (
-        <Moderation api={api} token={token} ds={ds} run={run} />
-      )}
-      {analyst && ds && <Jobs api={api} ds={ds} run={run} />}
-      {summary && (
-        <section className="panel">
-          <h2>Pokrycie danych</h2>
-          <p>
-            Pełny zbiór · zaimportowane przypadki:{" "}
-            {summary.dataset_quality.imported_cases}, zatwierdzone:{" "}
-            {summary.dataset_quality.approved_cases}, w weryfikacji:{" "}
-            {summary.dataset_quality.review_cases}, odrzucone:{" "}
-            {summary.dataset_quality.rejected_cases}.
+          <h1 className="stageHeadline">
+            Strefa Kliniczna SOR, Jakość AI (Bielik) i Moderacja
+          </h1>
+          <p className="stageLead">
+            Izolowana strefa analityka i lekarza. Teksty notatek medycznych, cytaty dowodowe oraz
+            surowe zdjęcia pozostają w schemacie <span className="mono">restricted</span> — warstwa
+            miejska widzi wyłącznie zanonimizowane agregaty.
           </p>
-          <table>
-            <thead>
-              <tr>
-                <th>Pole</th>
-                <th>Nieustalone</th>
-                <th>Przypadki w zakresie</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["Lokalizacja", summary.unknown_location_count],
-                ["Wiek", summary.unknown_age_count],
-                ["Data zdarzenia", summary.unknown_event_date_count],
-              ].map(([k, v]) => (
-                <tr key={k}>
-                  <td>{k}</td>
-                  <td>{v}</td>
-                  <td>{summary.case_count}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
-      {analyst && ds && effectiveness && (
-        <ExtractionStats data={effectiveness} />
-      )}
-      {analyst && ds && effErr && (
-        <section className="panel">
-          <p role="alert">Nie udało się pobrać statystyk ekstrakcji.</p>
-        </section>
-      )}
-      {analyst && (
-        <section className="panel">
-          <div className="sectionTitle">
-            <ShieldCheck />
-            <h2>Kolejka weryfikacji</h2>
+        </div>
+
+        <div className="segmented" role="tablist" aria-label="Widoki strefy klinicznej">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "ai"}
+            className={subTab === "ai" ? "segActive" : ""}
+            onClick={() => setSubTab("ai")}
+          >
+            <Cpu size={14} /> Skuteczność AI
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "clinical"}
+            className={subTab === "clinical" ? "segActive" : ""}
+            onClick={() => setSubTab("clinical")}
+          >
+            <Stethoscope size={14} /> Notatka → Fakt ({review.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "moderation"}
+            className={subTab === "moderation" ? "segActive" : ""}
+            onClick={() => setSubTab("moderation")}
+          >
+            <Camera size={14} /> Moderacja zdjęć
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === "import"}
+            className={subTab === "import" ? "segActive" : ""}
+            onClick={() => setSubTab("import")}
+          >
+            <FileUp size={14} /> Import CSV
+          </button>
+        </div>
+      </div>
+
+      {/* RODO Separation Strip */}
+      <div
+        className="cardClinical"
+        style={{
+          marginBottom: 18,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+          padding: "14px 20px",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <ShieldCheck size={18} color="var(--clinical)" />
+          <div style={{ fontSize: "0.84rem" }}>
+            <strong style={{ color: "var(--clinical)" }}>Granica RODO aktywna:</strong> rola SQL
+            miasta nie ma uprawnień <span className="mono">SELECT</span> do tabeli notatek SOR.
+            Każde pole ekstrakcji wymaga dosłownego cytatu.
           </div>
-          {coverage && coverage.total > 0 && (
-            <p>
-              Źródło wyniku w całym zbiorze · reguły: {coverage.rules} (
-              {((100 * coverage.rules) / coverage.total).toFixed(1)}%), PCSS:{" "}
-              {coverage.pcss}, do ręcznego uzupełnienia: {coverage.manual},
-              wzorce demo: {coverage.fixture}, starsze wyniki bez oznaczenia:{" "}
-              {coverage.legacy}.
-            </p>
+        </div>
+        {!analyst && onSwitchToAnalyst && (
+          <button
+            type="button"
+            className="btn btnSm"
+            style={{ borderColor: "var(--clinical)", color: "var(--clinical)" }}
+            onClick={onSwitchToAnalyst}
+          >
+            Przełącz na Analityk · demo
+          </button>
+        )}
+      </div>
+
+      {subTab === "ai" && (
+        <div style={{ display: "grid", gap: 16 }}>
+          {effectiveness ? (
+            <ExtractionStats data={effectiveness} />
+          ) : (
+            <div className="card">Wczytywanie metryk ekstrakcji…</div>
           )}
-          {err && <p role="alert">{err}</p>}
+        </div>
+      )}
+
+      {subTab === "clinical" && (
+        <div style={{ display: "grid", gap: 16 }}>
+          {coverage && (
+            <div className="cardFlat" style={{ fontSize: "0.83rem", color: "var(--ink-secondary)" }}>
+              Pokrycie regułami w zbiorze:{" "}
+              <strong className="mono">
+                {coverage.rules} / {coverage.total} (
+                {((100 * coverage.rules) / Math.max(1, coverage.total)).toFixed(1)}%)
+              </strong>{" "}
+              bez wywołania LLM · {coverage.pcss} z częściowym udziałem Bielika.
+            </div>
+          )}
           {review.length === 0 ? (
-            <p>Brak rekordów oczekujących na weryfikację.</p>
+            <div className="card" style={{ padding: 40, textAlign: "center", color: "var(--ink-muted)" }}>
+              Wszystkie notatki w tym zbiorze zostały zweryfikowane przez analityka.
+            </div>
           ) : (
             review.map((r) => (
-              <ReviewItem
+              <ClinicalReviewCard
                 key={r.id}
                 r={r}
                 api={api}
                 run={run}
-                done={() => {
-                  setSeq(seq + 1);
+                analyst={analyst}
+                done={(decision) => {
+                  toast.success(
+                    decision === "approve" ? "Zatwierdzono fakt kliniczny" : "Odrzucono wynik ekstrakcji",
+                    `Przypadek ${r.case_id.slice(0, 8)} został zaktualizowany w strefie restricted.`,
+                  );
+                  setSeq((s) => s + 1);
                   updated();
                 }}
               />
             ))
           )}
-        </section>
+        </div>
+      )}
+
+      {subTab === "moderation" && (
+        <Moderation api={api} token={token} ds={ds} run={run} />
+      )}
+
+      {subTab === "import" && (
+        <div className="grid12">
+          <section className="card col7">
+            <div className="eyebrow">IMPORT DANYCH SOR (CSV · UTF-8 / WINDOWS-1250)</div>
+            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 4, marginBottom: 14 }}>
+              Wczytaj syntetyczny plik CSV lub próbkę demonstracyjną
+            </h2>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <label style={{ display: "grid", gap: 6, fontSize: "0.84rem", fontWeight: 600 }}>
+                Nazwa zbioru
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="np. Próbka SOR czerwiec"
+                />
+              </label>
+              <label style={{ display: "grid", gap: 6, fontSize: "0.84rem", fontWeight: 600 }}>
+                Plik źródłowy (.csv)
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={(e) => {
+                    setFile(e.target.files?.[0] ?? null);
+                    setReport(null);
+                    setChecked(false);
+                  }}
+                />
+              </label>
+            </div>
+            {report && (
+              <div className="cardFlat" style={{ marginTop: 14, fontSize: "0.84rem" }}>
+                <strong>
+                  {report.rows_valid} poprawnych wierszy · {report.rows_invalid} błędnych ·{" "}
+                  {report.unique_cases} przypadków
+                </strong>
+              </div>
+            )}
+            <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn"
+                disabled={!file || !analyst}
+                onClick={() =>
+                  run(async () => {
+                    const r = await api<Report>("/imports/preview", "POST", form());
+                    setReport(r);
+                    setChecked(r.rows_valid > 0);
+                  })
+                }
+              >
+                Sprawdź plik
+              </button>
+              <button
+                type="button"
+                className="btn btnPrimary"
+                disabled={!checked || !name.trim() || !analyst}
+                onClick={() =>
+                  run(async () => {
+                    const r = await api<ImportResult>("/imports", "POST", form());
+                    setReport(r);
+                    await onImport(r);
+                  })
+                }
+              >
+                Importuj i przetwórz
+              </button>
+              {!real && (
+                <button type="button" className="btn" onClick={onDemo}>
+                  <FlaskConical size={15} /> Wczytaj próbkę SOR
+                </button>
+              )}
+            </div>
+          </section>
+
+          <div className="col5">
+            {ds && <Jobs api={api} ds={ds} run={run} />}
+          </div>
+        </div>
       )}
     </div>
   );
 }
-function ReviewItem({
+
+function ClinicalReviewCard({
   r,
   api,
   run,
+  analyst,
   done,
 }: {
   r: Review;
   api: Api;
   run: Run;
-  done: () => void;
+  analyst: boolean;
+  done: (decision: string) => void;
 }) {
-  const [value, setValue] = useState(JSON.stringify(r.result, null, 2)),
-    [reason, setReason] = useState("");
-  const [point, setPoint] = useState(false),
-    [lat, setLat] = useState(""),
-    [lon, setLon] = useState(""),
-    [district, setDistrict] = useState(""),
-    [source, setSource] = useState("");
+  const [reason, setReason] = useState("Zgodne z notatką kliniczną SOR.");
+  const res = r.result as Record<string, unknown>;
+  const quotes = Array.isArray(res.evidence_quotes)
+    ? (res.evidence_quotes as string[])
+    : [];
+  const fieldSources = (res.field_sources ?? {}) as Record<string, string>;
+  const injuries = Array.isArray(res.injury_findings)
+    ? (res.injury_findings as { type: string; assertion: string; quote?: string }[])
+    : [];
+
   return (
-    <details>
-      <summary>
-        Przypadek {r.case_id.slice(0, 8)} · {r.errors.join(", ") || "do oceny"}
-      </summary>
-      {r.route && (
-        <p>
-          Źródło wyniku:{" "}
-          {
-            {
-              rules: "reguły",
-              partial: "reguły + Bielik (brakujące pola)",
-              manual: "reguły do uzupełnienia",
-              fixture: "wzorzec demo",
-              pcss: "PCSS Bielik",
-            }[r.route]
-          }{" "}
-          · {r.ruleset_version}
-        </p>
-      )}
-      {r.llm_reasons?.length ? (
-        <p>
-          Powody weryfikacji:{" "}
-          {r.llm_reasons
-            .map(
-              (k) =>
-                (
-                  ({
-                    additional_content: "dodatkowa treść lub opis badania",
-                    vehicle_review: "pojazd wymaga sprawdzenia",
-                    mechanism_review: "mechanizm wymaga sprawdzenia",
-                    conflict: "sprzeczne ustalenia",
-                    invalid_evidence: "brak zgodności cytatu",
-                    unmapped_circumstance: "okoliczność poza słownikiem",
-                    missing_vehicle: "brak pojazdu",
-                    missing_participant_role: "brak roli uczestnika",
-                    missing_mechanism: "brak mechanizmu",
-                    missing_age_band: "brak wieku",
-                    missing_injury_findings: "urazy poza słownikiem",
-                    missing_outcome: "wynik leczenia poza słownikiem",
-                    missing_reported_circumstances:
-                      "okoliczność poza słownikiem",
-                    missing_location: "miejsce do ustalenia",
-                    uncovered_text: "treść medyczna poza słownikiem",
-                    location_to_verify: "miejsce do weryfikacji",
-                    rule_llm_disagreement: "rozbieżność reguły–LLM",
-                  }) as Record<string, string>
-                )[k] ?? k.replaceAll("_", " "),
-            )
-            .join(", ")}
-        </p>
-      ) : null}
-      {r.route === "pcss" && r.proposal && (
-        <details>
-          <summary>Porównaj z wynikiem reguł</summary>
-          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-            {JSON.stringify(r.proposal, null, 2)}
-          </pre>
-        </details>
-      )}
-      {r.notes.map((n) => (
-        <blockquote key={n.source_ref}>
-          <small>{n.source_ref}</small>
-          <p>{n.text}</p>
-        </blockquote>
-      ))}
-      <label>
-        Wynik ekstrakcji (JSON)
-        <textarea
-          rows={10}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-        />
-      </label>
-      <label>
-        Uzasadnienie decyzji
-        <input value={reason} onChange={(e) => setReason(e.target.value)} />
-      </label>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={point}
-          onChange={(e) => setPoint(e.target.checked)}
-        />
-        Zweryfikowano współrzędne miejsca zdarzenia
-      </label>
-      {point && (
-        <div className="formgrid">
-          {[
-            ["Szerokość", lat, setLat],
-            ["Długość", lon, setLon],
-            ["Dzielnica", district, setDistrict],
-            ["Źródło współrzędnych", source, setSource],
-          ].map(([k, v, set]) => (
-            <label key={String(k)}>
-              {String(k)}
-              <input
-                value={String(v)}
-                onChange={(e) => (set as (v: string) => void)(e.target.value)}
-              />
-            </label>
+    <article className="card">
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 10,
+          marginBottom: 14,
+          flexWrap: "wrap",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span className="pill pillClinical mono">PRZYPADEK {r.case_id.slice(0, 8)}</span>
+          <span className="pill pillNeutral mono">
+            {r.route === "rules"
+              ? "Tylko reguły (0 tokenów)"
+              : "Reguły + Bielik PCSS (tylko luki)"}
+          </span>
+        </div>
+        <span className="mono" style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>
+          {r.ruleset_version}
+        </span>
+      </div>
+
+      {/* SPLIT VIEW: Left Note with Highlighted Quotes | Right Extracted Structured Facts */}
+      <div className="grid12">
+        <div className="col6" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="eyebrow eyebrowClinical">
+            NOTATKA KLINICZNA · PODŚWIETLONE CYTATY DOWODOWE
+          </div>
+          {r.notes.map((n) => (
+            <div key={n.source_ref} className="clinicalQuoteBox">
+              <div className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)", marginBottom: 6 }}>
+                {n.source_ref}
+              </div>
+              <div>{highlightQuotes(n.text, quotes)}</div>
+            </div>
           ))}
         </div>
-      )}
-      <div className="actions">
-        {[
-          ["approve", "Akceptuj wynik"],
-          ["correct", "Zapisz korektę"],
-          ["reject", "Odrzuć"],
-        ].map(([d, title]) => (
-          <button
-            key={d}
-            disabled={
-              reason.trim().length < 3 || (point && (!lat || !lon || !source))
-            }
-            onClick={() =>
-              run(async () => {
-                await api("/review/" + r.id, "PATCH", {
-                  decision: d,
-                  reason,
-                  expected_version: r.version,
-                  result: d === "correct" ? JSON.parse(value) : undefined,
-                  location: point
-                    ? {
-                        latitude: Number(lat),
-                        longitude: Number(lon),
-                        district,
-                        source,
-                      }
-                    : undefined,
-                });
-                done();
-              })
-            }
+
+        <div className="col6" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="eyebrow">WYCIĄGNIĘTE FAKTY I POCHODZENIE POLA</div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 8,
+            }}
           >
-            {title}
-          </button>
-        ))}
+            {[
+              ["Pojazd", "vehicle"],
+              ["Mechanizm", "mechanism"],
+              ["Okoliczność", "reported_circumstances"],
+              ["Grupa wiekowa", "age_band"],
+            ].map(([title, key]) => {
+              const src = fieldSources[key] ?? "rules";
+              return (
+                <div key={key} className="cardFlat" style={{ padding: "10px 12px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 4,
+                    }}
+                  >
+                    <span className="eyebrow">{title}</span>
+                    <span
+                      className={`pill mono ${src === "rules" ? "pillEmerald" : "pillClinical"}`}
+                      style={{ padding: "1px 6px", fontSize: "0.64rem" }}
+                    >
+                      {src === "rules" ? "REGUŁA" : "BIELIK"}
+                    </span>
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "0.9rem", marginTop: 4 }}>
+                    {label(String(res[key] ?? "unknown"))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {injuries.length > 0 && (
+            <div className="cardFlat" style={{ padding: "10px 12px" }}>
+              <div className="eyebrow" style={{ marginBottom: 6 }}>
+                ROZPOZNANIA URAZOWE (Z NEGACJAMI)
+              </div>
+              <div style={{ display: "grid", gap: 6 }}>
+                {injuries.map((inj, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 8,
+                      fontSize: "0.82rem",
+                    }}
+                  >
+                    <span>
+                      <strong>{label(inj.type)}</strong>
+                      {inj.quote && (
+                        <span style={{ color: "var(--ink-muted)" }}> — „{inj.quote}”</span>
+                      )}
+                    </span>
+                    <span
+                      className={`pill ${
+                        inj.assertion === "confirmed"
+                          ? "pillClinical"
+                          : inj.assertion === "excluded"
+                            ? "pillNeutral"
+                            : "pillAmber"
+                      }`}
+                    >
+                      {label(inj.assertion)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {analyst && (
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                alignItems: "center",
+                marginTop: 6,
+                flexWrap: "wrap",
+              }}
+            >
+              <input
+                type="text"
+                style={{ flex: 1, minWidth: 180 }}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                aria-label="Uzasadnienie decyzji"
+                placeholder="Uzasadnienie weryfikacji…"
+              />
+              <button
+                type="button"
+                className="btn btnSm btnEmerald"
+                disabled={reason.trim().length < 3}
+                onClick={() =>
+                  run(async () => {
+                    await api("/review/" + r.id, "PATCH", {
+                      decision: "approve",
+                      reason,
+                      expected_version: r.version,
+                    });
+                    done("approve");
+                  })
+                }
+              >
+                <Check size={14} /> Akceptuj wynik
+              </button>
+              <button
+                type="button"
+                className="btn btnSm btnDanger"
+                disabled={reason.trim().length < 3}
+                onClick={() =>
+                  run(async () => {
+                    await api("/review/" + r.id, "PATCH", {
+                      decision: "reject",
+                      reason,
+                      expected_version: r.version,
+                    });
+                    done("reject");
+                  })
+                }
+              >
+                <XCircle size={14} /> Odrzuć
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-    </details>
+    </article>
   );
 }
