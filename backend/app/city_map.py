@@ -155,23 +155,54 @@ def _bbox(bbox):
 
 
 @router.get("/city/map/layer/{layer}")
-def layer(layer: str, bbox: str | None = None, user=Depends(READERS)):
+def layer(
+    layer: str,
+    bbox: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
+    user=Depends(READERS),
+):
     if layer not in LAYERS:
         fail(404, "UNKNOWN_LAYER")
     box = _bbox(bbox)
     params = {"layer": layer} | (box or {})
     with city_engine.connect() as db:
         if layer == "clusters":
-            where = " WHERE ST_Intersects(centroid, ST_MakeEnvelope(:w,:s,:e,:n,4326))" if box else ""
-            rows = query(
-                db,
-                """SELECT ST_AsGeoJSON(centroid)::json AS geometry, jsonb_build_object('id', id,
-                     'problem_code', problem_code, 'report_count', report_count, 'radius_m', round(radius_m),
-                     'address', address, 'name', address, 'kind', problem_code) AS props
-                   FROM city.report_clusters"""
-                + where,
-                **params,
-            )
+            box_sql = " AND ST_Intersects(c.centroid, ST_MakeEnvelope(:w,:s,:e,:n,4326))" if box else ""
+            if date_from or date_to:
+                date_conds = []
+                if date_from:
+                    date_conds.append("r.reported_at >= CAST(:date_from AS date)")
+                    params["date_from"] = date_from
+                if date_to:
+                    date_conds.append("r.reported_at < CAST(:date_to AS date) + interval '1 day'")
+                    params["date_to"] = date_to
+                r_where = " AND ".join(date_conds)
+                rows = query(
+                    db,
+                    f"""SELECT ST_AsGeoJSON(c.centroid)::json AS geometry, jsonb_build_object(
+                          'id', c.id, 'problem_code', c.problem_code, 'report_count', count(r.id),
+                          'radius_m', round(c.radius_m), 'address', c.address, 'name', c.address,
+                          'kind', c.problem_code, 'first_at', min(r.reported_at), 'last_at', max(r.reported_at)
+                        ) AS props
+                        FROM city.report_clusters c
+                        JOIN city.reports r ON r.cluster_id = c.id
+                        WHERE {r_where}{box_sql}
+                        GROUP BY c.id""",
+                    **params,
+                )
+            else:
+                where = " WHERE ST_Intersects(centroid, ST_MakeEnvelope(:w,:s,:e,:n,4326))" if box else ""
+                rows = query(
+                    db,
+                    """SELECT ST_AsGeoJSON(centroid)::json AS geometry, jsonb_build_object('id', id,
+                         'problem_code', problem_code, 'report_count', report_count, 'radius_m', round(radius_m),
+                         'address', address, 'name', address, 'kind', problem_code,
+                         'first_at', first_at, 'last_at', last_at) AS props
+                       FROM city.report_clusters"""
+                    + where,
+                    **params,
+                )
         else:
             where = " AND ST_Intersects(geometry, ST_MakeEnvelope(:w,:s,:e,:n,4326))" if box else ""
             rows = query(

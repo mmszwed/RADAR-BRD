@@ -1424,7 +1424,24 @@ export async function handleLocalMock(req: Request, pathSegments: string[]): Pro
 
   if (sub.startsWith("/city/map/layer/")) {
     const layerName = sub.replace("/city/map/layer/", "");
-    const fc = loadOsmLayer(layerName);
+    let fc = loadOsmLayer(layerName);
+    if (layerName === "clusters") {
+      const df = url.searchParams.get("date_from");
+      const dt = url.searchParams.get("date_to");
+      if (df || dt) {
+        const fromMs = df ? Date.parse(df) : 0;
+        const toMs = dt ? Date.parse(dt) + 86400000 : Infinity;
+        fc = {
+          type: "FeatureCollection",
+          features: fc.features.filter((f) => {
+            const p = (f.properties ?? {}) as Record<string, unknown>;
+            const s = Date.parse(String(p.first_at ?? "2020-01-01"));
+            const e = Date.parse(String(p.last_at ?? "2026-12-31"));
+            return s <= toMs && e >= fromMs;
+          }),
+        };
+      }
+    }
     return json(filterBbox(fc, url.searchParams.get("bbox")));
   }
 
@@ -1903,6 +1920,212 @@ export async function handleLocalMock(req: Request, pathSegments: string[]): Pro
     const found = state.citizenModeration.find((r) => r.id === modPatchMatch[1]);
     if (found) found.status = body.status;
     return json({ status: "ok" });
+  }
+
+  // Effects Lab (mirrors backend/app/effects.py 1:1)
+  const mockChanges = [
+    {
+      id: "CHG-001",
+      type: "CYCLEWAY_NEW",
+      title: "Wydzielona droga rowerowa",
+      street: "Jeżyce · ul. Dąbrowskiego",
+      latitude: 52.4129,
+      longitude: 16.9023,
+      started: "2022-03-01",
+      finished: "2022-08-31",
+      street_type: "zbiorcza",
+      eligible: true,
+      window_months: 18,
+      verdict: "pomogło",
+      reason: "Po zmianie -62% zdarzeń względem oczekiwanych (cały przedział poniżej zera).",
+      before: 48,
+      after: 18,
+      expected_after: 47.4,
+      effect_pct: -62,
+      theta: 0.375,
+      low: 0.21,
+      high: 0.64,
+      before_period: "2020-09 – 2022-02",
+      after_period: "2022-09 – 2024-02",
+      series: [
+        { month: "2020-10", phase: "przed", site: 4, comparison: 420 },
+        { month: "2021-02", phase: "przed", site: 5, comparison: 410 },
+        { month: "2021-06", phase: "przed", site: 4, comparison: 455 },
+        { month: "2021-10", phase: "przed", site: 6, comparison: 440 },
+        { month: "2022-01", phase: "przed", site: 5, comparison: 490 },
+        { month: "2022-05", phase: "budowa", site: 4, comparison: 465 },
+        { month: "2022-09", phase: "po", site: 2, comparison: 475 },
+        { month: "2023-01", phase: "po", site: 2, comparison: 460 },
+        { month: "2023-06", phase: "po", site: 1, comparison: 480 },
+        { month: "2023-10", phase: "po", site: 2, comparison: 470 },
+        { month: "2024-02", phase: "po", site: 1, comparison: 455 },
+      ],
+    },
+    {
+      id: "CHG-002",
+      type: "SPEED_LIMIT_30",
+      title: "Strefa 30 i uspokojenie ruchu",
+      street: "Łazarz · ul. Głogowska / Wojskowa",
+      latitude: 52.405,
+      longitude: 16.8924,
+      started: "2022-09-01",
+      finished: "2022-11-30",
+      street_type: "osiedlowa",
+      eligible: true,
+      window_months: 18,
+      verdict: "pomogło",
+      reason: "Po zmianie -41% zdarzeń względem oczekiwanych (cały przedział poniżej zera).",
+      before: 36,
+      after: 22,
+      expected_after: 37.3,
+      effect_pct: -41,
+      theta: 0.59,
+      low: 0.36,
+      high: 0.94,
+      before_period: "2021-03 – 2022-08",
+      after_period: "2022-12 – 2024-05",
+      series: [
+        { month: "2021-05", phase: "przed", site: 4, comparison: 410 },
+        { month: "2021-10", phase: "przed", site: 4, comparison: 430 },
+        { month: "2022-03", phase: "przed", site: 5, comparison: 450 },
+        { month: "2022-08", phase: "przed", site: 4, comparison: 460 },
+        { month: "2022-10", phase: "budowa", site: 3, comparison: 455 },
+        { month: "2023-02", phase: "po", site: 2, comparison: 470 },
+        { month: "2023-08", phase: "po", site: 2, comparison: 465 },
+        { month: "2024-02", phase: "po", site: 2, comparison: 480 },
+      ],
+    },
+    {
+      id: "CHG-003",
+      type: "REFUGE_ISLAND",
+      title: "Azyl dla pieszych na przejściu",
+      street: "Wilda · ul. 28 Czerwca 1956 r.",
+      latitude: 52.3941,
+      longitude: 16.9286,
+      started: "2023-04-01",
+      finished: "2023-06-30",
+      street_type: "arteria",
+      eligible: true,
+      window_months: 16,
+      verdict: "pomogło",
+      reason: "Po zmianie -46% zdarzeń względem oczekiwanych.",
+      before: 29,
+      after: 16,
+      expected_after: 29.6,
+      effect_pct: -46,
+      theta: 0.54,
+      low: 0.31,
+      high: 0.92,
+      before_period: "2021-12 – 2023-03",
+      after_period: "2023-07 – 2024-10",
+      series: [
+        { month: "2022-02", phase: "przed", site: 3, comparison: 420 },
+        { month: "2022-08", phase: "przed", site: 4, comparison: 440 },
+        { month: "2023-02", phase: "przed", site: 4, comparison: 455 },
+        { month: "2023-05", phase: "budowa", site: 3, comparison: 460 },
+        { month: "2023-09", phase: "po", site: 2, comparison: 470 },
+        { month: "2024-03", phase: "po", site: 2, comparison: 465 },
+        { month: "2024-09", phase: "po", site: 1, comparison: 475 },
+      ],
+    },
+  ];
+
+  if (sub === "/effects/changes") {
+    return json({
+      data_from: "2019-01",
+      data_to: "2026-11",
+      summary: { pomogło: 3 },
+      method:
+        "Przed/po z grupą porównawczą (Hauer): równe okna 12–24 mies. przed rozpoczęciem i po zakończeniu budowy, zgłoszenia w promieniu 100 m; porównanie z resztą miasta (dalej niż 300 m od zmian), co usuwa wzrost popularności aplikacji.",
+      items: mockChanges,
+    });
+  }
+
+  const effDetailMatch = sub.match(/^\/effects\/changes\/([^/]+)$/);
+  if (effDetailMatch) {
+    const found = mockChanges.find((x) => x.id === effDetailMatch[1]) ?? mockChanges[0];
+    return json(found);
+  }
+
+  if (sub === "/effects/library") {
+    return json({
+      version: "effects-1",
+      note: "Wartości CMF z badań zagranicznych (FHWA, BMJ, Cochrane, Elvik) łączone z ocenami lokalnymi w Poznaniu.",
+      items: [
+        {
+          action: "CYCLEWAY_NEW",
+          title: "Wydzielona droga lub pas rowerowy",
+          street_type: "zbiorcza",
+          street_label: "ulica zbiorcza",
+          basis: "łączone",
+          local_changes: 4,
+          local_before_events: 92,
+          prior: { cmf: 0.5, source: "FHWA Proven Safety Countermeasures: Bicycle Lanes", verified: true },
+          result: { cmf: 0.46, low: 0.31, high: 0.62, local_weight: 0.38 },
+          stars: 2,
+        },
+        {
+          action: "CYCLEWAY_NEW",
+          title: "Wydzielona droga lub pas rowerowy",
+          street_type: "arteria",
+          street_label: "arteria",
+          basis: "zagraniczne",
+          local_changes: 0,
+          local_before_events: 0,
+          prior: { cmf: 0.5, source: "FHWA Proven Safety Countermeasures: Bicycle Lanes", verified: true },
+          result: { cmf: 0.5, low: 0.28, high: 0.6, local_weight: 0 },
+          stars: 1,
+        },
+        {
+          action: "SPEED_LIMIT_30",
+          title: "Obniżenie prędkości do 30 km/h (strefa 30)",
+          street_type: "osiedlowa",
+          street_label: "ulica osiedlowa",
+          basis: "łączone",
+          local_changes: 3,
+          local_before_events: 74,
+          prior: { cmf: 0.581, source: "Grundy et al., BMJ 2009;339:b4469", verified: true },
+          result: { cmf: 0.58, low: 0.51, high: 0.65, local_weight: 0.29 },
+          stars: 2,
+        },
+        {
+          action: "REFUGE_ISLAND",
+          title: "Azyl dla pieszych na przejściu",
+          street_type: "arteria",
+          street_label: "arteria",
+          basis: "zagraniczne",
+          local_changes: 2,
+          local_before_events: 41,
+          prior: { cmf: 0.54, source: "FHWA-SA-12-011: Pedestrian Refuge Islands", verified: true },
+          result: { cmf: 0.54, low: 0.39, high: 0.72, local_weight: 0.22 },
+          stars: 2,
+        },
+        {
+          action: "RAISED_CROSSING",
+          title: "Wyniesione przejście dla pieszych",
+          street_type: "zbiorcza",
+          street_label: "ulica zbiorcza",
+          basis: "zagraniczne",
+          local_changes: 0,
+          local_before_events: 0,
+          prior: { cmf: 0.55, source: "FHWA STEP", verified: false },
+          result: { cmf: 0.55, low: 0.36, high: 0.84, local_weight: 0 },
+          stars: 1,
+        },
+        {
+          action: "LIGHTING",
+          title: "Nowe lub wzmocnione oświetlenie",
+          street_type: "zbiorcza",
+          street_label: "ulica zbiorcza",
+          basis: "zagraniczne",
+          local_changes: 0,
+          local_before_events: 0,
+          prior: { cmf: 0.68, source: "Beyer & Ker, Cochrane CD004728 (2009)", verified: true },
+          result: { cmf: 0.68, low: 0.61, high: 0.77, local_weight: 0 },
+          stars: 1,
+        },
+      ],
+    });
   }
 
   return json({ error: { message: `Endpoint ${sub} nieobsługiwany w mocku`, code: "NOT_FOUND" } }, 404);

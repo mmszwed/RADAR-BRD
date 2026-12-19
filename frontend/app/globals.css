@@ -1136,7 +1136,7 @@ input[type="checkbox"] {
 
 .v2Tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-bottom: 1px solid var(--pzn-border);
   background: var(--pzn-bg);
   flex-shrink: 0;
@@ -1340,6 +1340,82 @@ input[type="checkbox"] {
 .v2StepDotDone {
   color: var(--pzn-blue);
   border-top-color: var(--pzn-blue);
+}
+
+/* True Dual-Thumb Range Slider (Od <-> Do in both directions) */
+.dualRangeWrap {
+  position: relative;
+  flex: 1;
+  min-width: 110px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+.dualRangeTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--pzn-border);
+  pointer-events: none;
+}
+
+.dualRangeFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--pzn-blue);
+}
+
+.dualRangeInput {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.dualRangeInput:focus-visible {
+  box-shadow: none;
+}
+
+.dualRangeInput::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--pzn-blue);
+  box-shadow: 0 1px 4px rgba(15, 37, 60, 0.25);
+  cursor: ew-resize;
+  transition: transform 150ms var(--ease), background-color 150ms var(--ease);
+}
+
+.dualRangeInput::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: var(--pzn-blue);
+}
+
+.dualRangeInput::-moz-range-thumb {
+  pointer-events: auto;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--pzn-blue);
+  box-shadow: 0 1px 4px rgba(15, 37, 60, 0.25);
+  cursor: ew-resize;
 }
 
 /* =========================================================

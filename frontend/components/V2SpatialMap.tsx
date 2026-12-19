@@ -17,8 +17,11 @@ import type { CheckResult } from "./MapCheck";
 
 const POZNAN = { center: [16.925, 52.407] as [number, number], zoom: 12.6 };
 const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
-const MIN_DATE = "2020-01-01";
-const MAX_DATE = "2026-12-31";
+
+const ABS_MIN = "2019-01-01";
+const ABS_MAX = "2026-12-31";
+const ABS_MIN_MS = Date.parse(ABS_MIN);
+const ABS_MAX_MS = Date.parse(ABS_MAX);
 
 const lineStyles: Record<string, { color: string; width: number; label: string }> = {
   districts: { color: "#8ba0b5", width: 1, label: "Granice osiedli" },
@@ -28,7 +31,18 @@ const lineStyles: Record<string, { color: string; width: number; label: string }
 
 function dateToMs(iso: string) {
   const t = Date.parse(iso);
-  return Number.isFinite(t) ? t : Date.parse(MIN_DATE);
+  return Number.isFinite(t) ? t : ABS_MIN_MS;
+}
+
+function pctToIso(pct: number): string {
+  const clamped = Math.max(0, Math.min(100, pct));
+  const ms = ABS_MIN_MS + ((ABS_MAX_MS - ABS_MIN_MS) * clamped) / 100;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+function isoToPct(iso: string): number {
+  const ms = dateToMs(iso);
+  return Math.max(0, Math.min(100, ((ms - ABS_MIN_MS) / (ABS_MAX_MS - ABS_MIN_MS)) * 100));
 }
 
 function makeCircle(lon: number, lat: number, radiusM = 100): FeatureCollection {
@@ -49,10 +63,12 @@ function makeCircle(lon: number, lat: number, radiusM = 100): FeatureCollection 
 
 export default function V2SpatialMap({
   api,
+  datasetId,
   focusTarget,
   onPointInspect,
 }: {
   api: Api;
+  datasetId: string;
   focusTarget: { lat: number; lon: number; label: string; problem?: string } | null;
   onPointInspect?: (label: string) => void;
 }) {
@@ -61,23 +77,22 @@ export default function V2SpatialMap({
   const onInspectRef = useRef(onPointInspect);
   const seqRef = useRef(0);
 
-  useEffect(() => {
-    onInspectRef.current = onPointInspect;
-  }, [onPointInspect]);
-
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [viewMode, setViewMode] = useState<"heatmap" | "points">("heatmap");
   const [layersOpen, setLayersOpen] = useState(false);
   const [enabledLines, setEnabledLines] = useState<string[]>(["districts"]);
   const [showSor, setShowSor] = useState(false);
 
-  const [rawClusters, setRawClusters] = useState<FeatureCollection>(empty);
+  // Full cached clusters (used for smooth RAF playback) + server-filtered clusters for custom dates
+  const [allClusters, setAllClusters] = useState<FeatureCollection>(empty);
+  const [windowClusters, setWindowClusters] = useState<FeatureCollection | null>(null);
   const [rawSor, setRawSor] = useState<FeatureCollection>(empty);
 
-  const [dateFrom, setDateFrom] = useState(MIN_DATE);
-  const [dateTo, setDateTo] = useState(MAX_DATE);
-  const [cursorPct, setCursorPct] = useState(100);
+  // Dual-thumb range slider (0..100 for BOTH start and end!)
+  const [startPct, setStartPct] = useState(0);
+  const [endPct, setEndPct] = useState(100);
   const [playing, setPlaying] = useState(false);
+  const [playHeadPct, setPlayHeadPct] = useState(100);
 
   const [gisPanel, setGisPanel] = useState<{
     title: string;
@@ -89,40 +104,80 @@ export default function V2SpatialMap({
     apiRef.current = api;
   }, [api]);
 
-  const fromMs = dateToMs(dateFrom);
-  const toMs = Math.max(fromMs, dateToMs(dateTo));
-  const activeEndMs = fromMs + ((toMs - fromMs) * cursorPct) / 100;
-  const activeEndIso = new Date(activeEndMs).toISOString().slice(0, 10);
+  useEffect(() => {
+    onInspectRef.current = onPointInspect;
+  }, [onPointInspect]);
 
+  const dateFrom = pctToIso(startPct);
+  const dateTo = pctToIso(endPct);
+  const isCustomRange = startPct > 0.2 || endPct < 99.8;
+
+  // Smooth 60fps requestAnimationFrame playback between startPct -> endPct
   useEffect(() => {
     if (!playing) return;
     let rafId = 0;
     let lastTs = performance.now();
-    const durationMs = 11000;
+    const span = Math.max(2, endPct - startPct);
+    const durationMs = 10000;
 
     const tick = (now: number) => {
       const dt = Math.min(80, now - lastTs);
       lastTs = now;
-      setCursorPct((prev) => {
-        const next = prev + (dt / durationMs) * 100;
-        return next >= 100 ? 0 : next;
+      setPlayHeadPct((prev) => {
+        const next = prev + (dt / durationMs) * span;
+        return next >= endPct ? startPct : next;
       });
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [playing]);
+  }, [playing, startPct, endPct]);
 
-  const filteredClusters = useMemo<FeatureCollection>(() => {
-    const rampMs = Math.max(1000 * 60 * 60 * 24 * 90, (toMs - fromMs) * 0.08);
+  // Query real backend /city/map/layer/clusters?date_from=...&date_to=... when user narrows date window
+  useEffect(() => {
+    if (!map) return;
+    if (!isCustomRange) {
+      setWindowClusters(null);
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(() => {
+      const q = `?date_from=${encodeURIComponent(dateFrom)}&date_to=${encodeURIComponent(dateTo)}`;
+      apiRef
+        .current<FeatureCollection>("/city/map/layer/clusters" + q)
+        .then((fc) => {
+          if (active) setWindowClusters(fc);
+        })
+        .catch(() => active && setWindowClusters(null));
+    }, 200);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [map, dateFrom, dateTo, isCustomRange]);
+
+  const activeEndPct = playing ? playHeadPct : endPct;
+  const activeStartMs = dateToMs(dateFrom);
+  const activeEndMs = dateToMs(pctToIso(activeEndPct));
+  const activeDateLabel = pctToIso(activeEndPct);
+
+  const visibleClusters = useMemo<FeatureCollection>(() => {
+    // When not playing and server returned exact date-filtered clusters, use them directly!
+    if (!playing && windowClusters) {
+      return windowClusters;
+    }
+    const source = allClusters;
+    const rampMs = Math.max(1000 * 60 * 60 * 24 * 75, (activeEndMs - activeStartMs) * 0.08);
     const feats = [];
-    for (const f of rawClusters.features) {
+    for (const f of source.features) {
       const p = (f.properties ?? {}) as Record<string, unknown>;
       const s = dateToMs(String(p.first_at ?? `${p.first_year ?? 2020}-01-01`));
-      const e = dateToMs(String(p.last_at ?? MAX_DATE));
-      if (s > activeEndMs || e < fromMs) continue;
-      const progress = cursorPct >= 99.8 ? 1 : Math.min(1, Math.max(0.05, (activeEndMs - s) / rampMs));
+      const e = dateToMs(String(p.last_at ?? ABS_MAX));
+      if (s > activeEndMs || e < activeStartMs) continue;
+      const progress = !playing
+        ? 1
+        : Math.min(1, Math.max(0.06, (activeEndMs - s) / rampMs));
       const baseReports = Number(p.report_count ?? 12);
       feats.push({
         ...f,
@@ -133,18 +188,24 @@ export default function V2SpatialMap({
       });
     }
     return { type: "FeatureCollection", features: feats };
-  }, [rawClusters, fromMs, toMs, activeEndMs, cursorPct]);
+  }, [allClusters, windowClusters, playing, activeStartMs, activeEndMs]);
 
-  const filteredSor = useMemo<FeatureCollection>(() => {
+  const visibleSor = useMemo<FeatureCollection>(() => {
     return {
       type: "FeatureCollection",
       features: rawSor.features.filter((f) => {
         const p = (f.properties ?? {}) as Record<string, unknown>;
-        const t = dateToMs(`${p.first_year ?? 2021}-06-01`);
-        return t >= fromMs && t <= activeEndMs;
+        const rawDate = p.contact_date
+          ? String(p.contact_date)
+          : p.first_year
+            ? `${p.first_year}-06-01`
+            : null;
+        if (!rawDate) return true;
+        const t = dateToMs(rawDate);
+        return t >= activeStartMs && t <= activeEndMs;
       }),
     };
-  }, [rawSor, fromMs, activeEndMs]);
+  }, [rawSor, activeStartMs, activeEndMs]);
 
   const inspectPoint = (
     m: maplibregl.Map | null,
@@ -185,7 +246,7 @@ export default function V2SpatialMap({
         style: {
           version: 8,
           sources: {},
-          layers: [{ id: "bg", type: "background", paint: { "background-color": "#f4f4f5" } }],
+          layers: [{ id: "bg", type: "background", paint: { "background-color": "#e9eff5" } }],
         },
       });
     } catch {
@@ -239,7 +300,7 @@ export default function V2SpatialMap({
           ],
           "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 2.2],
           "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 10, 18, 13, 30, 16, 44],
-          "heatmap-opacity": 0.85,
+          "heatmap-opacity": 0.86,
           "heatmap-color": [
             "interpolate",
             ["linear"],
@@ -263,7 +324,7 @@ export default function V2SpatialMap({
         source: "v2-clusters",
         layout: { visibility: "none" },
         paint: {
-          "circle-color": "#09090b",
+          "circle-color": "#005ca9",
           "circle-radius": [
             "interpolate",
             ["linear"],
@@ -273,7 +334,7 @@ export default function V2SpatialMap({
             210,
             14,
           ],
-          "circle-opacity": 0.8,
+          "circle-opacity": 0.82,
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 1.5,
         },
@@ -284,8 +345,9 @@ export default function V2SpatialMap({
         id: "v2-sor-pts",
         type: "circle",
         source: "v2-sor",
+        layout: { visibility: "none" },
         paint: {
-          "circle-color": "#d92d20",
+          "circle-color": "#d32f2f",
           "circle-radius": 7.5,
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 2.2,
@@ -297,13 +359,13 @@ export default function V2SpatialMap({
         id: "v2-ring-fill",
         type: "fill",
         source: "v2-ring",
-        paint: { "fill-color": "#09090b", "fill-opacity": 0.08 },
+        paint: { "fill-color": "#005ca9", "fill-opacity": 0.1 },
       });
       m.addLayer({
         id: "v2-ring-line",
         type: "line",
         source: "v2-ring",
-        paint: { "line-color": "#09090b", "line-width": 1.5, "line-dasharray": [3, 2] },
+        paint: { "line-color": "#005ca9", "line-width": 1.8, "line-dasharray": [3, 2] },
       });
 
       m.on("click", (e) => {
@@ -312,13 +374,15 @@ export default function V2SpatialMap({
         });
         const top = hits[0]?.properties;
         const label = String(
-          top?.address ?? top?.label ?? `Punkt ${e.lngLat.lat.toFixed(4)}, ${e.lngLat.lng.toFixed(4)}`,
+          top?.address ??
+            top?.label ??
+            `Punkt ${e.lngLat.lat.toFixed(4)}, ${e.lngLat.lng.toFixed(4)}`,
         );
         inspectPoint(
           m,
           e.lngLat.lng,
           e.lngLat.lat,
-          String(top?.problem_code ?? "surface_defect"),
+          String(top?.problem_code ?? "DZIURA"),
           label,
         );
         if (top?.address || top?.label) onInspectRef.current?.(label);
@@ -332,18 +396,38 @@ export default function V2SpatialMap({
     };
   }, []);
 
-  // Load real Poznań GeoJSON layers
+  // Load city GeoJSON layers + enrich cluster dates if backend omits them
   useEffect(() => {
     if (!map) return;
     let active = true;
-    apiRef
-      .current<FeatureCollection>("/city/map/layer/clusters")
-      .then((fc) => active && setRawClusters(fc))
-      .catch(() => undefined);
-    apiRef
-      .current<FeatureCollection>("/map/features?dataset_id=ds-pitch&layer=cases")
-      .then((fc) => active && setRawSor(fc))
-      .catch(() => undefined);
+    Promise.all([
+      apiRef.current<FeatureCollection>("/city/map/layer/clusters").catch(() => empty),
+      apiRef
+        .current<{ items: { id: string; first_at: string | null; last_at: string | null }[] }>(
+          "/city/clusters?limit=500",
+        )
+        .catch(() => ({ items: [] })),
+    ]).then(([fc, meta]) => {
+      if (!active) return;
+      const dateById = new Map(meta.items.map((x) => [String(x.id), x]));
+      const enriched: FeatureCollection = {
+        type: "FeatureCollection",
+        features: fc.features.map((f) => {
+          const p = (f.properties ?? {}) as Record<string, unknown>;
+          const m = dateById.get(String(p.id ?? ""));
+          return {
+            ...f,
+            properties: {
+              ...p,
+              first_at: p.first_at ?? m?.first_at ?? "2020-01-01",
+              last_at: p.last_at ?? m?.last_at ?? ABS_MAX,
+            },
+          };
+        }),
+      };
+      setAllClusters(enriched);
+    });
+
     for (const key of Object.keys(lineStyles)) {
       apiRef
         .current<FeatureCollection>("/city/map/layer/" + key)
@@ -357,11 +441,29 @@ export default function V2SpatialMap({
     };
   }, [map]);
 
+  // Load SOR points using REAL dataset UUID (never hardcoded ds-pitch!)
+  useEffect(() => {
+    if (!map || !datasetId) {
+      setRawSor(empty);
+      return;
+    }
+    let active = true;
+    apiRef
+      .current<FeatureCollection>(
+        `/map/features?dataset_id=${encodeURIComponent(datasetId)}&layer=cases`,
+      )
+      .then((fc) => active && setRawSor(fc))
+      .catch(() => active && setRawSor(empty));
+    return () => {
+      active = false;
+    };
+  }, [map, datasetId]);
+
   useEffect(() => {
     if (!map) return;
-    map.getSource<maplibregl.GeoJSONSource>("v2-clusters")?.setData(filteredClusters);
-    map.getSource<maplibregl.GeoJSONSource>("v2-sor")?.setData(filteredSor);
-  }, [map, filteredClusters, filteredSor]);
+    map.getSource<maplibregl.GeoJSONSource>("v2-clusters")?.setData(visibleClusters);
+    map.getSource<maplibregl.GeoJSONSource>("v2-sor")?.setData(visibleSor);
+  }, [map, visibleClusters, visibleSor]);
 
   useEffect(() => {
     if (!map) return;
@@ -391,19 +493,20 @@ export default function V2SpatialMap({
       map,
       focusTarget.lon,
       focusTarget.lat,
-      focusTarget.problem ?? "tram_tracks",
+      focusTarget.problem ?? "DZIURA",
       focusTarget.label,
       true,
     );
   }, [map, focusTarget]);
 
-  const isFiltered = dateFrom !== MIN_DATE || dateTo !== MAX_DATE || cursorPct < 100;
+  const fillLeft = startPct;
+  const fillWidth = Math.max(0, activeEndPct - startPct);
 
   return (
     <div className="v2MapPane">
       <div ref={containerRef} style={{ flex: 1, width: "100%", minHeight: 420 }} />
 
-      {/* Crisp sharp top-left toolbar */}
+      {/* Top-left toolbar */}
       <div
         style={{
           position: "absolute",
@@ -456,20 +559,28 @@ export default function V2SpatialMap({
             top: 50,
             left: 12,
             zIndex: 11,
-            width: 220,
+            width: 230,
             background: "#ffffff",
-            border: "1px solid #09090b",
-            borderRadius: 2,
+            border: "1px solid var(--pzn-blue)",
+            borderRadius: 4,
             padding: 10,
             display: "grid",
             gap: 6,
             fontSize: "0.8rem",
+            boxShadow: "0 8px 22px rgba(15, 37, 60, 0.14)",
           }}
         >
           <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <input type="checkbox" checked={showSor} onChange={() => setShowSor((v) => !v)} />
-            <span className="swatch" style={{ background: "#d92d20" }} />
-            <span>Zdarzenia SOR ({filteredSor.features.length})</span>
+            <input
+              type="checkbox"
+              checked={showSor}
+              onChange={() => {
+                setShowSor((v) => !v);
+                if (!showSor) setViewMode("points");
+              }}
+            />
+            <span className="swatch" style={{ background: "#d32f2f" }} />
+            <span>Zdarzenia SOR ({visibleSor.features.length})</span>
           </label>
           {Object.entries(lineStyles).map(([key, s]) => (
             <label key={key} style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -489,7 +600,7 @@ export default function V2SpatialMap({
         </div>
       )}
 
-      {/* Stark GIS verification inspector floating top-right of map */}
+      {/* GIS verification inspector */}
       {gisPanel && (
         <div className="v2GisFloating">
           <div
@@ -504,7 +615,7 @@ export default function V2SpatialMap({
             }}
           >
             <div>
-              <div className="mono" style={{ fontSize: "0.66rem", color: "rgba(255,255,255,0.8)" }}>
+              <div className="mono" style={{ fontSize: "0.66rem", color: "rgba(255,255,255,0.82)" }}>
                 SMART CITY GIS · PROMIEŃ 100 M
               </div>
               <div style={{ fontSize: "0.86rem", fontWeight: 600 }}>{gisPanel.title}</div>
@@ -523,7 +634,7 @@ export default function V2SpatialMap({
           </div>
           <div style={{ padding: "8px 12px" }}>
             {gisPanel.loading ? (
-              <div style={{ fontSize: "0.8rem", color: "#71717a", padding: "10px 0" }}>
+              <div style={{ fontSize: "0.8rem", color: "#5f7488", padding: "10px 0" }}>
                 Sprawdzanie warstw OSM…
               </div>
             ) : (
@@ -534,7 +645,7 @@ export default function V2SpatialMap({
                     key={item.code}
                     style={{
                       padding: "8px 0",
-                      borderBottom: "1px solid #ececee",
+                      borderBottom: "1px solid var(--pzn-border)",
                       fontSize: "0.78rem",
                     }}
                   >
@@ -543,8 +654,8 @@ export default function V2SpatialMap({
                         {isRej ? "ODRZUCONE" : item.status === "justified" ? "ZASADNE" : "KONTROLA"}
                       </span>
                       {item.found && (
-                        <span className="mono" style={{ fontWeight: 700, color: "#d92d20" }}>
-                          {item.found.distance_m} m
+                        <span className="mono" style={{ fontWeight: 700, color: "var(--pzn-red)" }}>
+                          {Math.round(item.found.distance_m)} m
                         </span>
                       )}
                     </div>
@@ -553,7 +664,7 @@ export default function V2SpatialMap({
                         fontWeight: 600,
                         marginTop: 4,
                         textDecoration: isRej ? "line-through" : "none",
-                        color: isRej ? "#71717a" : "#09090b",
+                        color: isRej ? "#5f7488" : "var(--pzn-navy)",
                       }}
                     >
                       {item.title}
@@ -566,71 +677,111 @@ export default function V2SpatialMap({
         </div>
       )}
 
-      {/* Flush bottom date range + playback bar */}
+      {/* DUAL-THUMB INTERACTIVE RANGE SLIDER (Od <-> Do in both directions) + SMOOTH PLAY */}
       <div className="v2MapFooter">
         <button
           type="button"
           className={`v2Btn ${playing ? "v2BtnSolid" : ""}`}
           style={{ width: 32, padding: 0 }}
           onClick={() => {
-            if (!playing && cursorPct >= 100) setCursorPct(0);
+            if (!playing) {
+              setPlayHeadPct(startPct);
+            }
             setPlaying((p) => !p);
           }}
-          aria-label={playing ? "Pauza" : "Odtwórz"}
+          aria-label={playing ? "Pauza" : "Odtwórz oś czasu"}
         >
           {playing ? <Pause size={13} /> : <Play size={13} />}
         </button>
+
         <input
           type="date"
-          aria-label="Od"
+          aria-label="Data od"
           value={dateFrom}
-          min={MIN_DATE}
+          min={ABS_MIN}
           max={dateTo}
           onChange={(e) => {
             setPlaying(false);
-            if (e.target.value) setDateFrom(e.target.value);
-          }}
-        />
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={0.2}
-          value={cursorPct}
-          onChange={(e) => {
-            setPlaying(false);
-            setCursorPct(Number(e.target.value));
-          }}
-        />
-        <input
-          type="date"
-          aria-label="Do"
-          value={dateTo}
-          min={dateFrom}
-          max={MAX_DATE}
-          onChange={(e) => {
-            setPlaying(false);
             if (e.target.value) {
-              setDateTo(e.target.value);
-              setCursorPct(100);
+              const next = Math.min(isoToPct(e.target.value), endPct - 0.5);
+              setStartPct(Math.max(0, next));
             }
           }}
         />
-        <span className="mono" style={{ fontSize: "0.74rem", color: "#52525b", whiteSpace: "nowrap" }}>
-          {cursorPct < 100 ? activeEndIso : `${filteredClusters.features.length} skupisk`}
+
+        {/* Dual-thumb slider track */}
+        <div className="dualRangeWrap" aria-label="Suwak zakresu dat Od–Do">
+          <div className="dualRangeTrack">
+            <div
+              className="dualRangeFill"
+              style={{ left: `${fillLeft}%`, width: `${fillWidth}%` }}
+            />
+          </div>
+          <input
+            type="range"
+            className="dualRangeInput"
+            aria-label="Początek zakresu (Od)"
+            min={0}
+            max={100}
+            step={0.2}
+            value={startPct}
+            style={{ zIndex: startPct > 90 ? 5 : 3 }}
+            onChange={(e) => {
+              setPlaying(false);
+              const v = Math.min(Number(e.target.value), endPct - 0.5);
+              setStartPct(Math.max(0, v));
+            }}
+          />
+          <input
+            type="range"
+            className="dualRangeInput"
+            aria-label="Koniec zakresu (Do)"
+            min={0}
+            max={100}
+            step={0.2}
+            value={playing ? playHeadPct : endPct}
+            style={{ zIndex: 4 }}
+            onChange={(e) => {
+              setPlaying(false);
+              const v = Math.max(Number(e.target.value), startPct + 0.5);
+              setEndPct(Math.min(100, v));
+            }}
+          />
+        </div>
+
+        <input
+          type="date"
+          aria-label="Data do"
+          value={playing ? activeDateLabel : dateTo}
+          min={dateFrom}
+          max={ABS_MAX}
+          onChange={(e) => {
+            setPlaying(false);
+            if (e.target.value) {
+              const next = Math.max(isoToPct(e.target.value), startPct + 0.5);
+              setEndPct(Math.min(100, next));
+            }
+          }}
+        />
+
+        <span className="mono" style={{ fontSize: "0.73rem", color: "#4f6478", whiteSpace: "nowrap" }}>
+          {visibleClusters.features.length} skupisk
         </span>
-        {isFiltered && (
+
+        {(isCustomRange || playing) && (
           <button
             type="button"
             className="v2Btn"
             style={{ width: 28, height: 28, padding: 0 }}
+            title="Pełny zakres dat"
+            aria-label="Resetuj daty"
             onClick={() => {
               setPlaying(false);
-              setDateFrom(MIN_DATE);
-              setDateTo(MAX_DATE);
-              setCursorPct(100);
+              setStartPct(0);
+              setEndPct(100);
+              setPlayHeadPct(100);
+              setWindowClusters(null);
             }}
-            aria-label="Resetuj daty"
           >
             <RotateCcw size={12} />
           </button>

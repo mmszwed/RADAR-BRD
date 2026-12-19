@@ -3,56 +3,55 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   Camera,
+  Car,
   CheckCircle2,
+  Contrast,
   LocateFixed,
   MapPin,
   Search,
   Send,
   ShieldCheck,
+  TrainTrack,
   Trash2,
+  Wrench,
 } from "lucide-react";
 import { useToast } from "../../components/ui/ToastProvider";
 
-const CitizenPinMap = dynamic(
-  () => import("../../components/CitizenPinMap"),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className="cardFlat"
-        style={{ height: 240, display: "grid", placeItems: "center", color: "var(--ink-muted)" }}
-      >
-        Wczytywanie mapy Poznania…
-      </div>
-    ),
-  },
-);
+const CitizenPinMap = dynamic(() => import("../../components/CitizenPinMap"), {
+  ssr: false,
+  loading: () => (
+    <div style={{ flex: 1, display: "grid", placeItems: "center", color: "#4f6478" }}>
+      Wczytywanie mapy OpenStreetMap…
+    </div>
+  ),
+});
 
-const categories: Record<string, string> = {
-  surface: "Nawierzchnia / dziura",
-  crossing: "Przejazd / torowisko",
-  obstacle: "Przeszkoda / zaparkowany pojazd",
-  other: "Inne zagrożenie BRD",
-};
+const CATEGORIES = [
+  { id: "surface", name: "Nawierzchnia", sub: "Dziura, uskok, chodnik", icon: Wrench },
+  { id: "crossing", name: "Przejazd / tory", sub: "Torowisko, przejście", icon: TrainTrack },
+  { id: "obstacle", name: "Pojazd / przeszkoda", sub: "Zastawiony chodnik", icon: Car },
+  { id: "other", name: "Inne zagrożenie", sub: "Oznakowanie, oświetlenie", icon: AlertTriangle },
+];
 
-const states: Record<string, string> = {
-  received: "Przyjęte do weryfikacji w panelu analityka",
+const STATES: Record<string, string> = {
+  received: "Przyjęte do weryfikacji w panelu miejskim",
   published: "Zweryfikowane i dodane do warstwy miejskiej",
   dismissed: "Zamknięte bez publikacji",
 };
 
-export default function Portal() {
+export default function CitizenPortalPage() {
   const toast = useToast();
+  const [highContrast, setHighContrast] = useState(false);
+  const [tab, setTab] = useState<"report" | "status">("report");
+
   const [info, setInfo] = useState<{
     case_count: number | null;
     threshold: number;
     available: boolean;
   } | null>(null);
-  const [receipt, setReceipt] = useState("");
-  const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState(false);
 
   const [category, setCategory] = useState("surface");
   const [description, setDescription] = useState("");
@@ -62,52 +61,16 @@ export default function Portal() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const [receipt, setReceipt] = useState("");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+
   useEffect(() => {
     fetch("/api/v1/public/summary")
-      .then((r) => {
-        if (!r.ok) throw Error("Portal jest wyłączony.");
-        return r.json();
-      })
-      .then(setInfo)
-      .catch((e) => toast.error("Portal niedostępny", e.message));
-  }, [toast]);
-
-  async function act(path: string, body: Record<string, unknown>) {
-    setBusy(true);
-    try {
-      const r = await fetch("/api/v1/citizen/" + path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!r.ok)
-        throw Error(
-          path === "status"
-            ? "Sprawdź kod odbioru zgłoszenia."
-            : "Sprawdź opis (min. 8 znaków) i współrzędne w obszarze Poznania.",
-        );
-      const data = await r.json();
-      if (data.receipt) {
-        setReceipt(data.receipt);
-        setDescription("");
-        clearPhoto();
-        toast.success(
-          `Zgłoszenie przyjęte · kod ${data.receipt}`,
-          "Trafiło do kolejki moderacji w Etapie 05 (bez danych EXIF/GPS zdjęcia).",
-        );
-      } else {
-        toast.info("Status zgłoszenia", states[data.status] ?? data.status);
-      }
-      setStatus(data.status);
-    } catch (e) {
-      toast.error(
-        "Nie udało się wysłać",
-        e instanceof Error ? e.message : "Błąd połączenia.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setInfo(d))
+      .catch(() => undefined);
+  }, []);
 
   function clearPhoto() {
     setPhoto(null);
@@ -119,7 +82,7 @@ export default function Portal() {
     clearPhoto();
     if (!file) return;
     if (file.size > 15 * 1024 * 1024) {
-      toast.warning("Plik jest zbyt duży", "Wybierz zdjęcie mniejsze niż 15 MB.");
+      toast.warning("Plik zbyt duży", "Maksymalny rozmiar zdjęcia to 15 MB.");
       return;
     }
     try {
@@ -134,23 +97,15 @@ export default function Portal() {
       bitmap.close();
       const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
       const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
-      if (b64.length > 3000000) {
-        toast.warning("Zdjęcie nadal zbyt duże", "Wybierz inne ujęcie.");
-        return;
-      }
       setPhoto(b64);
       setPhotoPreview(dataUrl);
-      toast.success(
-        "Zdjęcie oczyszczone lokalnie",
-        "Usunięto metadane aparatu (EXIF/GPS) przed wysłaniem na serwer.",
-      );
+      toast.success("Zdjęcie oczyszczone lokalnie", "Usunięto metadane EXIF i GPS.");
     } catch {
-      toast.error("Błąd odczytu pliku", "Wybierz prawidłowy plik graficzny.");
+      toast.error("Błąd odczytu zdjęcia", "Wybierz prawidłowy plik graficzny.");
     }
   }
 
   function handleCoordInput(axis: "lat" | "lon", raw: string) {
-    // Allow pasting full "52.4077, 16.9234" pair into either field
     const pair = raw.match(/(-?\d+[.,]\d+)\s*[,;\s]\s*(-?\d+[.,]\d+)/);
     if (pair) {
       const a = Number(pair[1].replace(",", "."));
@@ -158,7 +113,6 @@ export default function Portal() {
       if (Number.isFinite(a) && Number.isFinite(b)) {
         setLat(String(a));
         setLon(String(b));
-        toast.info("Ustawiono lokalizację na mapie", `${a.toFixed(5)}, ${b.toFixed(5)}`);
         return;
       }
     }
@@ -178,168 +132,267 @@ export default function Portal() {
         const lo = Number(pos.coords.longitude.toFixed(5));
         setLat(String(la));
         setLon(String(lo));
-        toast.success("Pobrano lokalizację", `${la}, ${lo} — możesz przesunąć pin na mapie.`);
+        toast.success("Ustawiono pozycję GPS", `${la}, ${lo}`);
       },
-      () => {
-        toast.warning("Nie udało się pobrać GPS", "Kliknij punkt na mapie lub przeciągnij pin.");
-      },
+      () => toast.warning("Nie udało się pobrać GPS", "Wskaż punkt na mapie."),
       { enableHighAccuracy: true, timeout: 6000 },
     );
   }
 
-  return (
-    <div style={{ minHeight: "100vh", background: "var(--canvas)", padding: "24px 16px 64px" }}>
-      <div style={{ maxWidth: 960, margin: "0 auto", display: "grid", gap: 18 }}>
-        {/* Top bar */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-          <Link href="/" className="btn btnSm" style={{ textDecoration: "none" }}>
-            <ArrowLeft size={14} /> Powrót do Panelu BRD
-          </Link>
-          <span className="pill pillEmerald">
-            <ShieldCheck size={13} /> Prywatność by-design · EXIF/GPS usuwane w telefonie
-          </span>
-        </div>
+  async function submitApi(path: string, body: Record<string, unknown>) {
+    setBusy(true);
+    try {
+      const r = await fetch("/api/v1/citizen/" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok)
+        throw Error(
+          path === "status"
+            ? "Nie znaleziono kodu odbioru."
+            : "Sprawdź opis (min. 8 znaków) i współrzędne w Poznaniu.",
+        );
+      const data = await r.json();
+      if (data.receipt) {
+        setReceipt(data.receipt);
+        setDescription("");
+        clearPhoto();
+        setTab("status");
+        toast.success(`Zgłoszenie przyjęte · ${data.receipt}`, "Trafiło do moderacji w Strefie SOR.");
+      } else {
+        toast.info("Status zgłoszenia", STATES[data.status] ?? data.status);
+      }
+      setStatus(data.status);
+    } catch (e) {
+      toast.error("Błąd", e instanceof Error ? e.message : "Błąd połączenia.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
-        {/* Header */}
-        <header className="stageHeader" style={{ marginBottom: 4 }}>
-          <div>
-            <h1 className="stageHeadline" style={{ marginTop: 0 }}>Portal mieszkańca</h1>
-            <p className="stageLead">
-              Zgłoś usterkę lub niebezpieczne miejsce na terenie Poznania.
-            </p>
+  return (
+    <div className={`v2Shell ${highContrast ? "v2Contrast" : ""}`}>
+      <header className="v2Topbar">
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <Link href="/" className="v2BtnTop" style={{ textDecoration: "none" }}>
+            <ArrowLeft size={13} /> Panel BRD
+          </Link>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+            <strong style={{ fontSize: "1.02rem", letterSpacing: "-0.02em" }}>
+              POZnan<span style={{ color: "#ffd54f" }}>*</span>
+            </strong>
+            <span style={{ fontSize: "0.78rem", opacity: 0.9 }}>
+              Smart City · Portal mieszkańca
+            </span>
           </div>
           {info && (
-            <div className="cardFlat" style={{ padding: "12px 16px", minWidth: 210 }}>
-              <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>Przypadki SOR w próbce</div>
-              <div className="mono" style={{ fontSize: "1.45rem", fontWeight: 700, marginTop: 2 }}>
-                {info.case_count === null ? "Ukryte" : `${info.case_count}`}
-              </div>
-              <div style={{ fontSize: "0.73rem", color: "var(--ink-muted)" }}>
-                {info.case_count === null
-                  ? `Próg publikacji: ${info.threshold}`
-                  : "Dane zagregowane (bez PII)"}
+            <div className="v2StatStrip">
+              <div className="v2StatCell">
+                <span>Agregat SOR</span>
+                <strong className="mono">
+                  {info.case_count === null ? "Ukryte" : `${info.case_count}`}
+                </strong>
               </div>
             </div>
           )}
-        </header>
+        </div>
 
-        <div className="grid12">
-          {/* LEFT: Reporting form */}
-          <section className="card col7">
-            <div className="eyebrow eyebrowCobalt" style={{ marginBottom: 12 }}>
-              NOWE ZGŁOSZENIE DROGOWE
-            </div>
-            <form
-              style={{ display: "grid", gap: 14 }}
-              onSubmit={(e) => {
-                e.preventDefault();
-                void act("reports", {
-                  category,
-                  description,
-                  latitude: Number(lat),
-                  longitude: Number(lon),
-                  ...(photo ? { photo } : {}),
-                });
+        <button
+          type="button"
+          className="v2BtnTop"
+          onClick={() => setHighContrast((c) => !c)}
+        >
+          <Contrast size={13} /> WCAG
+        </button>
+      </header>
+
+      <div className="v2Body">
+        <div className="v2MapPane">
+          <div style={{ flex: 1, position: "relative" }}>
+            <CitizenPinMap
+              fullHeight
+              lat={lat ? Number(lat) : null}
+              lon={lon ? Number(lon) : null}
+              onPick={(la, lo) => {
+                setLat(String(la));
+                setLon(String(lo));
+              }}
+            />
+
+            <div
+              style={{
+                position: "absolute",
+                top: 12,
+                left: 12,
+                zIndex: 10,
+                display: "flex",
+                gap: 6,
+                flexWrap: "wrap",
               }}
             >
-              <label style={{ display: "grid", gap: 6, fontSize: "0.84rem", fontWeight: 600 }}>
-                Kategoria zagrożenia
-                <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                  {Object.entries(categories).map(([v, n]) => (
-                    <option key={v} value={v}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <button type="button" className="v2Btn v2BtnSolid" onClick={useMyLocation}>
+                <LocateFixed size={13} /> Moja lokalizacja
+              </button>
+              {[
+                ["Most Teatralny", "52.4096", "16.9134"],
+                ["Św. Marcin 33", "52.4077", "16.9234"],
+                ["Rondo Kaponiera", "52.4075", "16.91214"],
+              ].map(([name, la, lo]) => (
+                <button
+                  key={name}
+                  type="button"
+                  className="v2Btn"
+                  onClick={() => {
+                    setLat(la);
+                    setLon(lo);
+                  }}
+                >
+                  <MapPin size={12} color="var(--pzn-red)" /> {name}
+                </button>
+              ))}
+            </div>
+          </div>
 
-              <label style={{ display: "grid", gap: 6, fontSize: "0.84rem", fontWeight: 600 }}>
-                Opis miejsca i problemu (pomiń dane osobowe)
-                <textarea
-                  rows={3}
-                  value={description}
-                  required
-                  minLength={8}
-                  maxLength={500}
-                  placeholder="np. Głęboka dziura na wjeździe na drogę rowerową przy Moście Teatralnym…"
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              </label>
+          <div className="v2MapFooter" style={{ justifyContent: "space-between" }}>
+            <span style={{ fontSize: "0.78rem", color: "#4f6478" }}>
+              Kliknij mapę lub przeciągnij czerwony pin, aby poprawić miejsce
+            </span>
+            <span className="mono" style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--pzn-blue)" }}>
+              {lat || "—"}, {lon || "—"}
+            </span>
+          </div>
+        </div>
 
-              {/* Click-to-pin & draggable OpenStreetMap mini-map */}
-              <div style={{ display: "grid", gap: 8 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
-                  <span style={{ fontSize: "0.84rem", fontWeight: 600 }}>
-                    <MapPin size={14} style={{ display: "inline", verticalAlign: "-2px" }} /> Kliknij
-                    mapę lub przeciągnij pin
-                  </span>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    <button
-                      type="button"
-                      className="btn btnSm"
-                      onClick={useMyLocation}
-                    >
-                      <LocateFixed size={13} /> Moja lokalizacja
-                    </button>
-                    {[
-                      ["Most Teatralny", "52.4096", "16.9134"],
-                      ["Św. Marcin 33", "52.4077", "16.9234"],
-                      ["Rondo Kaponiera", "52.4075", "16.91214"],
-                    ].map(([name, la, lo]) => (
-                      <button
-                        key={name}
-                        type="button"
-                        className="btn btnSm"
-                        onClick={() => {
-                          setLat(la);
-                          setLon(lo);
-                        }}
-                      >
-                        {name}
-                      </button>
-                    ))}
+        <aside className="v2Panel">
+          <nav className="v2Tabs" style={{ gridTemplateColumns: "1fr 1fr" }}>
+            <button
+              type="button"
+              className={`v2Tab ${tab === "report" ? "v2TabActive" : ""}`}
+              onClick={() => setTab("report")}
+            >
+              Nowe zgłoszenie
+            </button>
+            <button
+              type="button"
+              className={`v2Tab ${tab === "status" ? "v2TabActive" : ""}`}
+              onClick={() => setTab("status")}
+            >
+              Moje zgłoszenie {receipt ? `(${receipt})` : ""}
+            </button>
+          </nav>
+
+          <div className="v2Scroll" style={{ padding: 20 }}>
+            {tab === "report" ? (
+              <form
+                style={{ display: "grid", gap: 16 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void submitApi("reports", {
+                    category,
+                    description,
+                    latitude: Number(lat),
+                    longitude: Number(lon),
+                    ...(photo ? { photo } : {}),
+                  });
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: "0.78rem", fontWeight: 700, marginBottom: 8 }}>
+                    1. Wybierz kategorię
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                    {CATEGORIES.map((c) => {
+                      const active = category === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setCategory(c.id)}
+                          style={{
+                            textAlign: "left",
+                            padding: "11px 12px",
+                            borderRadius: 4,
+                            border: active
+                              ? "2px solid var(--pzn-blue)"
+                              : "1px solid var(--pzn-border)",
+                            background: active ? "var(--pzn-blue-soft)" : "#ffffff",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                            transition: "all 300ms var(--ease)",
+                          }}
+                        >
+                          <c.icon size={18} color={active ? "var(--pzn-blue)" : "#4f6478"} />
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: "0.83rem" }}>{c.name}</div>
+                            <div style={{ fontSize: "0.71rem", color: "#5f7488" }}>{c.sub}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
-                <CitizenPinMap
-                  lat={lat ? Number(lat) : null}
-                  lon={lon ? Number(lon) : null}
-                  onPick={(la, lo) => {
-                    setLat(String(la));
-                    setLon(String(lo));
-                  }}
-                />
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                  <label style={{ display: "grid", gap: 4, fontSize: "0.78rem", fontWeight: 600, color: "var(--ink-secondary)" }}>
-                    Szerokość geograficzna (możesz poprawić lub wkleić parę)
-                    <input
-                      className="mono"
-                      required
-                      type="text"
-                      inputMode="decimal"
-                      value={lat}
-                      onChange={(e) => handleCoordInput("lat", e.target.value)}
-                    />
-                  </label>
-                  <label style={{ display: "grid", gap: 4, fontSize: "0.78rem", fontWeight: 600, color: "var(--ink-secondary)" }}>
-                    Długość geograficzna
-                    <input
-                      className="mono"
-                      required
-                      type="text"
-                      inputMode="decimal"
-                      value={lon}
-                      onChange={(e) => handleCoordInput("lon", e.target.value)}
-                    />
-                  </label>
-                </div>
-              </div>
 
-              {/* Photo uploader with instant privacy verification */}
-              <div className="cardFlat" style={{ padding: 14 }}>
-                <label style={{ display: "grid", gap: 8, fontSize: "0.84rem", fontWeight: 600 }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                    <Camera size={15} /> Zdjęcie miejsca (opcjonalnie)
-                  </span>
+                <div>
+                  <div style={{ fontSize: "0.78rem", fontWeight: 700, marginBottom: 6 }}>
+                    2. Lokalizacja (zsynchronizowana z mapą)
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                    <label style={{ display: "grid", gap: 4, fontSize: "0.74rem", color: "#4f6478" }}>
+                      Szerokość geograficzna
+                      <input
+                        className="mono"
+                        required
+                        type="text"
+                        inputMode="decimal"
+                        value={lat}
+                        onChange={(e) => handleCoordInput("lat", e.target.value)}
+                      />
+                    </label>
+                    <label style={{ display: "grid", gap: 4, fontSize: "0.74rem", color: "#4f6478" }}>
+                      Długość geograficzna
+                      <input
+                        className="mono"
+                        required
+                        type="text"
+                        inputMode="decimal"
+                        value={lon}
+                        onChange={(e) => handleCoordInput("lon", e.target.value)}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <label style={{ display: "grid", gap: 6, fontSize: "0.78rem", fontWeight: 700 }}>
+                  3. Opis (pomiń dane osobowe)
+                  <textarea
+                    rows={3}
+                    required
+                    minLength={8}
+                    maxLength={500}
+                    placeholder="np. Głęboka dziura przy wjeździe na drogę rowerową…"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                </label>
+
+                <div
+                  style={{
+                    border: "1px solid var(--pzn-border)",
+                    borderRadius: 4,
+                    padding: 12,
+                    background: "var(--pzn-bg)",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <span style={{ fontSize: "0.78rem", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      <Camera size={14} /> 4. Zdjęcie (opcjonalnie)
+                    </span>
+                    <span style={{ fontSize: "0.72rem", color: "var(--pzn-green)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      <ShieldCheck size={13} /> EXIF/GPS usuwane lokalnie
+                    </span>
+                  </div>
                   <input
                     ref={fileRef}
                     type="file"
@@ -347,113 +400,91 @@ export default function Portal() {
                     capture="environment"
                     onChange={(e) => void onPhoto(e.target.files?.[0])}
                   />
-                </label>
-                <div style={{ fontSize: "0.75rem", color: "var(--ink-muted)", marginTop: 6 }}>
-                  Obraz jest przekodowywany lokalnie w przeglądarce — lokalizacja GPS i model
-                  aparatu są trwale usuwane przed wysyłką.
+                  {photoPreview && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
+                      <img
+                        src={photoPreview}
+                        alt="Podgląd zdjęcia"
+                        style={{ width: 110, height: 74, objectFit: "cover", borderRadius: 4, border: "1px solid var(--pzn-border)" }}
+                      />
+                      <div style={{ display: "grid", gap: 6 }}>
+                        <span style={{ fontSize: "0.75rem", color: "var(--pzn-green)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          <CheckCircle2 size={13} /> Gotowe do wysyłki (bez GPS)
+                        </span>
+                        <button type="button" className="v2Btn v2BtnDanger" onClick={clearPhoto}>
+                          <Trash2 size={12} /> Usuń zdjęcie
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {photoPreview && (
-                  <div style={{ marginTop: 12, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-                    <img
-                      src={photoPreview}
-                      alt="Podgląd zdjęcia"
-                      style={{
-                        width: 140,
-                        height: 96,
-                        objectFit: "cover",
-                        borderRadius: 8,
-                        border: "1px solid var(--rule-strong)",
-                      }}
-                    />
-                    <div style={{ display: "grid", gap: 6 }}>
-                      <span className="pill pillEmerald">
-                        <CheckCircle2 size={13} /> EXIF i GPS usunięte lokalnie
-                      </span>
-                      <button type="button" className="btn btnSm btnDanger" onClick={clearPhoto}>
-                        <Trash2 size={13} /> Usuń zdjęcie
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <button type="submit" className="btn btnPrimary" disabled={busy}>
-                <Send size={15} /> {busy ? "Wysyłanie…" : "Zapisz zgłoszenie"}
-              </button>
-            </form>
-          </section>
-
-          {/* RIGHT: Receipt tracker */}
-          <aside className="col5" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <section className="card">
-              <div className="eyebrow">ŚLEDZENIE ZGŁOSZENIA</div>
-              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 4, marginBottom: 10 }}>
-                Sprawdź status kodem odbioru
-              </h2>
-              <div style={{ display: "grid", gap: 10 }}>
-                <label style={{ display: "grid", gap: 5, fontSize: "0.82rem", fontWeight: 600 }}>
-                  Kod odbioru (np. POZ-8419)
+                <button
+                  type="submit"
+                  className="v2Btn v2BtnSolid"
+                  style={{ height: 40, fontSize: "0.86rem" }}
+                  disabled={busy}
+                >
+                  <Send size={14} /> {busy ? "Wysyłanie…" : "Zapisz zgłoszenie"}
+                </button>
+              </form>
+            ) : (
+              <div style={{ display: "grid", gap: 14 }}>
+                <div style={{ fontSize: "0.92rem", fontWeight: 700 }}>
+                  Sprawdź status zgłoszenia
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
                   <input
                     className="mono"
                     type="text"
+                    style={{ flex: 1 }}
+                    placeholder="Kod odbioru (np. POZ-8419)"
                     value={receipt}
-                    placeholder="Wpisz kod…"
                     onChange={(e) => {
                       setReceipt(e.target.value);
                       setStatus("");
                     }}
                   />
-                </label>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={busy || !receipt.trim()}
-                  onClick={() => void act("status", { receipt })}
-                >
-                  <Search size={15} /> Sprawdź status
-                </button>
-              </div>
-              {status && (
-                <div
-                  role="status"
-                  className="cardFlat"
-                  style={{
-                    marginTop: 14,
-                    borderColor: "#b7e5d2",
-                    background: "var(--emerald-soft)",
-                    color: "var(--emerald)",
-                    fontSize: "0.84rem",
-                    fontWeight: 600,
-                  }}
-                >
-                  {states[status] ?? status}. Zachowaj kod{" "}
-                  <span className="mono">{receipt}</span>.
+                  <button
+                    type="button"
+                    className="v2Btn v2BtnSolid"
+                    disabled={busy || !receipt.trim()}
+                    onClick={() => void submitApi("status", { receipt })}
+                  >
+                    <Search size={14} /> Sprawdź status
+                  </button>
                 </div>
-              )}
-            </section>
 
-            <section className="cardObsidian">
-              <div className="eyebrow" style={{ color: "#93c5fd" }}>
-                CO DZIEJE SIĘ PO WYSŁANIU?
+                {status && (
+                  <div
+                    role="status"
+                    style={{
+                      border: "1px solid var(--pzn-blue)",
+                      background: "var(--pzn-blue-soft)",
+                      borderRadius: 4,
+                      padding: 14,
+                    }}
+                  >
+                    <div className="mono" style={{ fontSize: "0.74rem", color: "var(--pzn-blue)" }}>
+                      KOD ODBIORU: {receipt}
+                    </div>
+                    <div style={{ fontWeight: 700, fontSize: "0.9rem", marginTop: 4 }}>
+                      {STATES[status] ?? status}
+                    </div>
+                    <div className="v2StepBar">
+                      <div className="v2StepDot v2StepDotDone">1. Wysłano</div>
+                      <div className="v2StepDot v2StepDotDone">2. Moderacja</div>
+                      <div className={`v2StepDot ${status === "published" ? "v2StepDotDone" : ""}`}>
+                        3. Na mapie
+                      </div>
+                      <div className="v2StepDot">4. Realizacja</div>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div style={{ display: "grid", gap: 10, marginTop: 12, fontSize: "0.82rem", color: "#d1d5db" }}>
-                <div>
-                  <strong style={{ color: "#ffffff" }}>1. Czyszczenie prywatności:</strong> zdjęcie
-                  traci metadane EXIF/GPS jeszcze w Twojej przeglądarce.
-                </div>
-                <div>
-                  <strong style={{ color: "#ffffff" }}>2. Moderacja analityka:</strong> w Etapie 05
-                  analityk widzi sąsiednie zgłoszenia w promieniu 50 m i decyduje o publikacji.
-                </div>
-                <div>
-                  <strong style={{ color: "#ffffff" }}>3. Warstwa miejska:</strong> na mapę trafia
-                  wyłącznie kategoria i punkt — zgłoszenie nie zaburza statystyk szpitalnych SOR.
-                </div>
-              </div>
-            </section>
-          </aside>
-        </div>
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   );
