@@ -4,6 +4,7 @@ import { Moderation } from "./Moderation";
 import { Jobs } from "./Jobs";
 import { FileUp, FlaskConical, ShieldCheck } from "lucide-react";
 import { Api, Run, List, Review, Summary, Coverage } from "./api";
+import { ExtractionStats, type Effectiveness } from "./ExtractionStats";
 
 type Report = {
   headers: string[];
@@ -67,6 +68,10 @@ export function Sources({
     [report, setReport] = useState<Report | null>(null),
     [checked, setChecked] = useState(false);
   const [coverage, setCoverage] = useState<Coverage | null>(null);
+  const [effectiveness, setEffectiveness] = useState<Effectiveness | null>(
+    null,
+  );
+  const [effErr, setEffErr] = useState(false);
   const [review, setReview] = useState<Review[]>([]),
     [seq, setSeq] = useState(0),
     [err, setErr] = useState("");
@@ -74,7 +79,17 @@ export function Sources({
     let active = true;
     setReview([]);
     setCoverage(null);
+    setEffectiveness(null);
+    setEffErr(false);
     setErr("");
+    if (ds && analyst)
+      api<Effectiveness>("/review/effectiveness?dataset_id=" + ds)
+        .then((e) => {
+          if (active) setEffectiveness(e);
+        })
+        .catch(() => {
+          if (active) setEffErr(true);
+        });
     if (ds && analyst)
       Promise.all([
         api<List<Review>>("/review?dataset_id=" + ds),
@@ -290,6 +305,14 @@ export function Sources({
           </table>
         </section>
       )}
+      {analyst && ds && effectiveness && (
+        <ExtractionStats data={effectiveness} />
+      )}
+      {analyst && ds && effErr && (
+        <section className="panel">
+          <p role="alert">Nie udało się pobrać statystyk ekstrakcji.</p>
+        </section>
+      )}
       {analyst && (
         <section className="panel">
           <div className="sectionTitle">
@@ -356,6 +379,7 @@ function ReviewItem({
           {
             {
               rules: "reguły",
+              partial: "reguły + Bielik (brakujące pola)",
               manual: "reguły do uzupełnienia",
               fixture: "wzorzec demo",
               pcss: "PCSS Bielik",
@@ -378,6 +402,18 @@ function ReviewItem({
                     conflict: "sprzeczne ustalenia",
                     invalid_evidence: "brak zgodności cytatu",
                     unmapped_circumstance: "okoliczność poza słownikiem",
+                    missing_vehicle: "brak pojazdu",
+                    missing_participant_role: "brak roli uczestnika",
+                    missing_mechanism: "brak mechanizmu",
+                    missing_age_band: "brak wieku",
+                    missing_injury_findings: "urazy poza słownikiem",
+                    missing_outcome: "wynik leczenia poza słownikiem",
+                    missing_reported_circumstances:
+                      "okoliczność poza słownikiem",
+                    missing_location: "miejsce do ustalenia",
+                    uncovered_text: "treść medyczna poza słownikiem",
+                    location_to_verify: "miejsce do weryfikacji",
+                    rule_llm_disagreement: "rozbieżność reguły–LLM",
                   }) as Record<string, string>
                 )[k] ?? k.replaceAll("_", " "),
             )

@@ -182,7 +182,9 @@ def retry_after(value):
             return 0
 
 
-def complete(client, ref, notes):
+def complete(client, ref, notes, schema=None, prompt=None, meter=None, extra=None):
+    """One PCSS call. A narrower schema/prompt serves partial extraction; meter accumulates usage."""
+    schema = schema or SCHEMA
     start = monotonic()
     try:
         r = client.post(
@@ -192,11 +194,11 @@ def complete(client, ref, notes):
                 "model": MODEL,
                 "response_format": {
                     "type": "json_schema",
-                    "json_schema": {"name": "medical", "strict": True, "schema": SCHEMA},
+                    "json_schema": {"name": "medical", "strict": True, "schema": schema},
                 },
                 "messages": [
-                    {"role": "system", "content": PROMPT + js(SCHEMA)},
-                    {"role": "user", "content": js({"case_ref": ref, "notes": notes})},
+                    {"role": "system", "content": prompt or PROMPT + js(SCHEMA)},
+                    {"role": "user", "content": js({"case_ref": ref, "notes": notes} | (extra or {}))},
                 ],
             },
         )
@@ -211,17 +213,21 @@ def complete(client, ref, notes):
     try:
         body = r.json()
         usage = body.get("usage") or {}
+        latency = int(1000 * (monotonic() - start))
         logging.getLogger("radar.metrics").info(
-            "pcss_ok latency_ms=%d tokens=%d",
-            1000 * (monotonic() - start),
-            int(usage.get("total_tokens") or 0),
+            "pcss_ok latency_ms=%d tokens=%d", latency, int(usage.get("total_tokens") or 0)
         )
+        if meter is not None:
+            meter["calls"] += 1
+            meter["latency_ms"] += latency
+            for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                meter[key] += int(usage.get(key) or 0)
         return json.loads(body["choices"][0]["message"]["content"])
     except (ValueError, TypeError, KeyError, IndexError, AttributeError):
         return None
 
 
-def run_extraction(client, mode, ref, notes):
+def run_extraction(client, mode, ref, notes, meter=None):
     if mode == "mock":
         result = mock(ref, notes)
         return result, validate(result, ref, notes)
@@ -238,7 +244,7 @@ def run_extraction(client, mode, ref, notes):
         used += size
     parts = []
     for batch in batches:
-        result = complete(client, ref, batch)
+        result = complete(client, ref, batch, meter=meter)
         errors = validate(result, ref, batch)
         if errors:
             return result if VALIDATOR.is_valid(result) else empty(ref), errors

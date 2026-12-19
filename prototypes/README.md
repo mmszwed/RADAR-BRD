@@ -11,10 +11,15 @@ prototypes/
 ├── reguly/
 │   ├── slownik.py          ← SŁOWNIK: wszystkie wzorce (regex na tekście bez ogonków)
 │   ├── silnik.py           ← ALGORYTM: tekst → pola + cytat dowodu + powody do LLM; ocena trafności
+│   ├── slownik_medyczny.py ← SŁOWNIK MEDYCZNY: urazy, okolice, strony, przeczenia, badania, wiek, wynik leczenia (samotest)
+│   ├── medyczne.py         ← reguły medyczne: notatka → urazy z pewnością i stroną, wiek, hospitalizacja, operacja, luki
 │   ├── nazwy_poznan.json   ← gazeter: 2 434 ulice i 732 przystanki (OSM)
 │   └── testy/
 │       ├── test_autorzy_sor.jsonl         ← 100 notatek SOR, 10 stylów autorów, z etykietami
-│       └── test_autorzy_zgloszenia.jsonl  ← 120 zgłoszeń mieszkańców, z etykietami
+│       ├── test_autorzy_zgloszenia.jsonl  ← 120 zgłoszeń mieszkańców, z etykietami
+│       ├── przypadki_dev_1.jsonl, przypadki_dev_2.jsonl            ← 60 całych przypadków do strojenia (kontrakt v1)
+│       ├── przypadki_kontrolne_1.jsonl, przypadki_kontrolne_2.jsonl ← 60 przypadków tylko do pomiaru (nie stroić!)
+│       └── waliduj_przypadki.py           ← walidator: enumy z kontraktu, dosłowne cytaty, spójność dowodów
 ├── dane_miejskie/
 │   ├── routing_zgloszen.csv        ← podkategoria Smart City → jednostka (z 125 tys. zgłoszeń)
 │   ├── hotspoty_zgloszen.csv       ← 435 miejsc (ok. 55 m) z ≥10 zgłoszeniami tego samego typu
@@ -89,7 +94,9 @@ Każdy wiersz to JSON z polami `id`, `styl`, `tekst`, `etykiety`.
 - `test_autorzy_sor.jsonl`: 10 stylów po 10 notatek (`pelny`, `telegraficzny`, `bez_ogonkow`, `wywiad_cytat`, `skroty_medyczne`, `literowki`, `negacje`, `kolejnosc_odwrotna`, `krotki`, `mieszany`). Tryby: rower 25, hulajnoga 25, pieszy 25, tramwaj lub autobus 10, motocykl 9, samochód 1, inne 5. Ciężkość: lekki 63, średni 26, ciężki 11.
 - `test_autorzy_zgloszenia.jsonl`: dodatkowo `kategoria_aplikacji`. 83 zgłoszenia transportowe i 37 nietransportowych, w tym celowo mylące kategorie (Z-049, Z-093) oraz opisy wypadków bez infrastruktury (Z-075, Z-090, Z-109).
 
-Teksty napisał model językowy na podstawie opisu stylów. Nie są to prawdziwe notatki ani zgłoszenia.
+- `przypadki_dev_*.jsonl` i `przypadki_kontrolne_*.jsonl`: całe przypadki (1–3 notatki: kliniczna, opis RTG/TK/USG, rozpoznanie) z poprawną odpowiedzią w kontrakcie `contracts/medical-extraction.schema.json`. Po 30 przypadków na plik, po 6 na styl. Style strojenia: pełny opis, skróty telegraficzne, bez ogonków, literówki, cytat z wywiadu, wiele przeczeń, osobny opis badania, łacina i angielski, długa historia, odwrócona kolejność. Style kontrolne (inne osoby): rezydent w pośpiechu, karta ratownika, dyktowanie głosowe, szablon z polami, wielonarządowy, pielęgniarka, ortopeda, SMS, niepewność, dziecko z opiekunem. Zawierają pieszych, pasażerów tramwaju i autobusu, motocyklistów, pułapki z adresem zamieszkania. Każdy plik przechodzi `python -I prototypes/reguly/testy/waliduj_przypadki.py PLIK`. Pomiar: `backend/.venv/Scripts/python scripts/evaluate_extraction.py PLIK -v`.
+
+Teksty napisał model językowy na podstawie opisu stylów. Nie są to prawdziwe notatki ani zgłoszenia. Zbiory przypadków pisały modele, które nie widziały słownika ani reguł.
 
 ## Dane miejskie: źródła i licencje
 

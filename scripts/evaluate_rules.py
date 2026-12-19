@@ -8,18 +8,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.rules import assess  # noqa: E402
+from app.rules import assess, plan  # noqa: E402
 
 
 def evaluate(name, cases):
-    reasons = Counter()
-    clear = 0
+    reasons, routes = Counter(), Counter()
     for ref, notes in cases.items():
-        _, why = assess(ref, notes)
-        clear += not why
+        proposal, why = assess(ref, notes)
+        routes[plan(ref, notes, proposal, why)] += 1
         reasons.update(why)
-    print(f"{name}: {clear}/{len(cases)} cases eligible for rules only, {len(cases) - clear} for PCSS")
-    print(dict(reasons))
+    n = len(cases)
+    print(
+        f"{name}: rules only {routes['rules']}/{n}, rules + PCSS for missing fields {routes['partial']}/{n},"
+        f" full PCSS {routes['pcss']}/{n} ({100 * (n - routes['pcss']) / n:.0f}% without full PCSS)"
+    )
+    print(dict(reasons.most_common()))
 
 
 def main():

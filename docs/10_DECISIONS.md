@@ -22,3 +22,11 @@
 - Wspólny silnik z prototypes/reguly jest wykorzystywany przez adapter w workerze. Migracja 0009 wiąże propozycję, wersję reguł, ścieżkę i powody z konkretną ekstrakcją. Cytaty pozostają w restricted. Poprzednie ekstrakcje są rozpoznawane przez brak wpisu. Powtórzenie istniejącego importu zachowuje jego wynik.
 - Decyzja o PCSS dotyczy całego przypadku, w tym opisów badań i sprzeczności między notatkami. Worker weryfikuje schemat i dowody tym samym walidatorem. Obecna wersja sprawdza konflikty reguła–model w pojeździe i mechanizmie. Zatwierdzenie rozbieżnego wyniku wymaga korekty analityka.
 - Prototyp mierzy klasyfikację transportową. Pełny kontrakt v1 ma dodatkowe wymagania kliniczne. Priorytetem są dalsze testy na różnorodnych opisach oraz opracowanie węższego kontraktu dla uzupełnianych pól.
+
+### Częściowa ekstrakcja (T19 + T24)
+
+- **Uczestnik ruchu.** `vehicle` to rower lub hulajnoga, której dotyczy zdarzenie; `participant_role` to rola pacjenta. Pieszy potrącony przez rower lub hulajnogę: pojazd sprawcy, `pedestrian`, `pedestrian_collision`. Pieszy potrącony przez samochód lub tramwaj: `other`, `pedestrian`, `collision_motor_vehicle`. Pieszy potknięty o porzuconą hulajnogę: pojazd nieustalony, `fall`, okoliczność `obstacle`. Pasażer tramwaju lub autobusu: `other`, `passenger`; upadek przy hamowaniu to `fall` z okolicznością `vehicle_interaction`. Motocyklista: `other`, `rider`. Samo słowo „torowisko” lub „tramwajowa” nie oznacza jazdy tramwajem.
+- **Miejsce.** Reguły proponują ulicę, skrzyżowanie lub osiedle z cytatem i zawsze z powodem `location_to_verify`. Adres zamieszkania, zameldowania, szpitala i przychodni nie jest miejscem zdarzenia.
+- **Zmiana rozpoznania między notatkami** (podejrzenie w notatce, wykluczenie w RTG) nie jest sprzecznością wymagającą pełnego PCSS: propozycja zostaje, powód `assertion_check` kieruje ją do weryfikacji.
+- **Kontrola modelu.** W wywołaniu częściowym `vehicle` i `mechanism` są zawsze ustalane niezależnie; zgodność z regułami jest mierzona, a rozbieżność blokuje automatyczną akceptację. `RULES_AUDIT_RATE` (domyślnie 0) wysyła losową, deterministyczną próbkę przypadków „tylko reguły” do pełnego PCSS, aby mierzyć jakość reguł na danych produkcyjnych.
+- **Zbiory.** Przypadki do strojenia i kontrolne pisały osobne modele bez dostępu do słownika. Zbiór kontrolny służy wyłącznie do pomiaru.

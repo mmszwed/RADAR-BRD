@@ -20,12 +20,12 @@ Status odnosi się do kryterium w danym wierszu. Przebiegi weryfikacji i ogranic
 | T15 | P2 | Pilotaż, IOD, katalog zatwierdzony przez ZDM, gold set 50–100 | T12, partnerzy | Zgodę, oceny specjalistów i wyniki per pole potwierdza partner | Roadmapa, wymaga partnerów |
 | T16 | P2 | GEOPOZ/OSM, ekspozycja, remonty, pogoda, CPR/112/999, ZTM, FHIR/PACS | T15 | Każdy adapter ma dopuszczone źródło, kontrakt, świeżość i test jakości | Roadmapa, wymaga partnerów |
 | T17 | P2 | Koszty, efekty, podpis/EZD, analizy przed/po i SUMO | T15–16 | Metodologia, autoryzacja wysyłki i potwierdzony odbiór | Roadmapa, wymaga partnerów |
-| T19 | P1 v3 | Moduł reguł (słownik, negacje, gazeter ulic) przed ekstrakcją LLM; LLM tylko dla `llm_reasons` | T05 | Testy na zbiorach różnych autorów; raport % bez LLM i trafności per pole; ten sam walidator cytatu | W toku · adapter, walidacja i kolejka działają. Otwarte mapowanie pól i rozbieżności, pomiar na niezależnych danych |
+| T19 | P1 v3 | Moduł reguł (słownik, negacje, gazeter ulic) przed ekstrakcją LLM; LLM tylko dla `llm_reasons` | T05 | Testy na zbiorach różnych autorów; raport % bez LLM i trafności per pole; ten sam walidator cytatu | W toku · częściowa ekstrakcja `poznan-2`: słownik medyczny, piesi i pasażerowie, miejsca do weryfikacji, Bielik tylko dla luk, porównanie reguła–model. Kontrolny zbiór 60 przypadków: 100% bez pełnego PCSS. Otwarte: próba na prawdziwym PCSS i danych szpitala |
 | T20 | P1 v3 | Adapter Smart City (format publiczny i z treścią), deduplikacja, odrzucenie danych zgłaszającego | T13 | Import pliku publicznego bez dubli; brak PII zgłaszającego w bazie | Backlog P1 |
 | T21 | P1 v3 | Filtr transportowy: kategoria → słowa → LLM; powód odrzucenia | T19–20 | Precyzja i czułość na zbiorze syntetycznym; odrzucone widoczne z powodem | Backlog P1 |
 | T22 | P1 v3 | Warstwy OSM/GTFS w city.infrastructure i warunki `jeśli brak / jeśli jest` w katalogu | T10 | Paszport pokazuje stan infrastruktury i odrzucony wariant „już istnieje” | Backlog P1 |
 | T23 | P1 v3 | Dwa strumienie: usterka (zbiorczo) i wniosek; progi; adresat z tabeli routingu | T08–09, T20 | Usterka bez pełnego wniosku; progi z konfiguracji; adresat proponowany, potwierdzany przez urzędnika | Backlog P1 |
-| T24 | P1 v3 | Pomiar tokenów i czasu PCSS na przypadek (usage), porównanie z regułami | T19 | Raport tokenów na przypadek, bez treści danych w logach | Backlog P1 |
+| T24 | P1 v3 | Pomiar tokenów i czasu PCSS na przypadek (usage), porównanie z regułami | T19 | Raport tokenów na przypadek, bez treści danych w logach | W toku · zapis usage, czasu, prób i zgodności (migracja 0010), endpoint i panel skuteczności. Otwarte: pomiar na PCSS |
 | T18 | P2 | Prognozy czasu/ryzyka, AED, monitoring, Vision AI infrastruktury | T15–16 | Dopuszczone dane, walidacja modelu i niepewność | Roadmapa, wymaga partnerów |
 
 ## Zależności i szczegóły odbioru

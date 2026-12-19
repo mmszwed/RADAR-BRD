@@ -166,15 +166,26 @@ def process(job, client):
                 s="review" if review else "approved",
                 old=old.id if old else None,
             )
+            meter = trace.get("metrics") or {}
             query(
                 db,
-                """INSERT INTO restricted.rule_extractions(extraction_id,ruleset_version,route,llm_reasons,proposal)
-                  VALUES(:id,:version,:route,:reasons,CAST(:proposal AS jsonb))""",
+                """INSERT INTO restricted.rule_extractions(extraction_id,ruleset_version,route,llm_reasons,proposal,
+                  llm_fields,llm_calls,prompt_tokens,completion_tokens,total_tokens,latency_ms,attempts,comparison)
+                  VALUES(:id,:version,:route,:reasons,CAST(:proposal AS jsonb),:fields,:calls,:pt,:ct,:tt,:ms,:attempts,
+                  CAST(:comparison AS jsonb))""",
                 id=ext["id"],
                 version=trace["version"],
                 route=trace["route"],
                 reasons=trace["llm_reasons"],
                 proposal=js(trace["proposal"]),
+                fields=trace.get("llm_fields", []),
+                calls=meter.get("calls", 0),
+                pt=meter.get("prompt_tokens", 0),
+                ct=meter.get("completion_tokens", 0),
+                tt=meter.get("total_tokens", 0),
+                ms=meter.get("latency_ms", 0),
+                attempts=job.attempts,  # the job attempt that produced this result, retries included
+                comparison=js(trace.get("comparison", {})),
             )
             if review:
                 query(db, "DELETE FROM city.case_facts WHERE source_case_ref=:id", id=cid)

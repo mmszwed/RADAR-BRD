@@ -67,7 +67,28 @@ Kod, słownik i zbiory testowe: [prototypes/](../prototypes/README.md) (`python3
 
 Zastrzeżenia: słownik strojono na tych samych zbiorach, więc wynik jest zawyżony. Najsłabszy styl to negacje bez nazwy pojazdu („nie był potrącony, upadł sam”): tryb 30%, ale te przypadki trafiają do LLM. Obowiązuje ocena na niezależnym gold secie (T15) przez istniejące `app.quality`.
 
-**Stan adaptera T19.** Prototyp mierzy pola transportowe dla pojedynczej notatki. Aplikacja używa szerszego kontraktu medycznego dla całego przypadku. Przepuszcza bez PCSS tylko obsługiwane konstrukcje z dowodami, a pozostałe kieruje do dalszej oceny. Po usunięciu domyślnej etykiety lekkiego urazu zgodność pola ciężkości wynosi 74% (wcześniej 97%). Brak wzorca daje brak danych. Ciężkość i kandydat na ulicę z prototypu nie trafiają automatycznie do faktów miejskich.
+**Stan adaptera T19.** Po usunięciu domyślnej etykiety lekkiego urazu zgodność pola ciężkości prototypu wynosi 74% (wcześniej 97%). Brak wzorca daje brak danych. Ciężkość i kandydat na ulicę z prototypu nie trafiają automatycznie do faktów miejskich.
+
+### Częściowa ekstrakcja (T19 + T24, reguły `poznan-2`)
+
+Pierwsza wersja adaptera działała „wszystko albo nic”: każde zdanie musiało pasować do sztywnego wzorca, inaczej cały przypadek szedł do PCSS. Przepuszczała 1 na 100 różnorodnych notatek. Teraz reguły wypełniają każde pole, które umieją udowodnić cytatem, a Bielik dostaje tylko pola, których zabrakło.
+
+1. **Reguły transportowe** (`silnik.py`): pojazd, rola uczestnika, mechanizm, okoliczności, kandydat na miejsce, data zdarzenia.
+2. **Reguły medyczne** (`medyczne.py` + `slownik_medyczny.py`, 370 wzorców): typ urazu × okolica × strona (lewy/prawy, L/P, sin./dex.), pewność (przeczenie przed i po rozpoznaniu, podejrzenie, „RTG bez zmian kostnych” = wykluczone złamanie), badanie (RTG/TK/MR/USG), wiek („l. 34”, „34-letni”, „dziecko”), hospitalizacja, operacja. Skróty, łacina, angielski i typowe literówki.
+3. **Luka** = pole bez wartości, gdy w tekście są rdzenie świadczące, że informacja istnieje (np. zdanie z rozpoznaniem, z którego reguły nic nie wyciągnęły). Kod `missing_<pole>`.
+4. **Trasa** (`rules.plan`): `rules` (brak luk), `partial` (Bielik tylko dla luk), `pcss` (reguły nie znalazły niczego, ≥5 luk, sprzeczność między notatkami, błędny dowód, za długi tekst lub próbka audytowa `RULES_AUDIT_RATE`), `manual` (luki w trybie bez PCSS), `fixture` (demo).
+5. **Wywołanie częściowe**: schemat zawężony do pól z luk + zawsze `vehicle` i `mechanism` jako pola kontrolne. Reguły dostają pierwszeństwo, model uzupełnia braki, urazy są łączone bez duplikatów. Porównanie reguła–model zapisuje się w `comparison`; rozbieżność daje błąd `RULE_LLM_DISAGREEMENT` i weryfikację.
+6. **Pomiar** (migracja 0010): dla każdej ekstrakcji pola wysłane do modelu, liczba wywołań, tokeny wejścia/wyjścia, czas, numer próby zadania (z ponowieniami), wynik porównania. Endpoint `GET /api/v1/review/effectiveness?dataset_id=` i panel „Skuteczność ekstrakcji” u analityka.
+
+Wyniki bez PCSS (`scripts/evaluate_extraction.py`), 19.12.2026:
+
+| Zbiór | Bez pełnego PCSS | Tylko reguły | Pojazd / rola / mechanizm | Wiek / hospitalizacja / operacja | Urazy (typ+okolica+pewność+strona) |
+|---|---|---|---|---|---|
+| Strojenie, 60 przypadków | 98% | 47% | 98% / 100% / 100% | 100% / 100% / 100% | precyzja 92%, czułość 88% |
+| **Kontrolny, 60 przypadków (bez strojenia)** | **100%** | **43%** | **95% / 96% / 93%** | **100% / 100% / 100%** | **precyzja 86%, czułość 83%** |
+| Dawne 100 notatek autorskich | 84% | 24% | — | — | — |
+
+Trafność liczona tylko tam, gdzie reguła wpisała wartość; brak wartości przy luce to praca dla Bielika. Na zbiorze kontrolnym reguły wpisały błędnie pojazd w 3 i mechanizm w 3 przypadkach; z tego 1 i 2 na trasie `rules` (bez kontroli modelu) — dlatego każdy wynik reguł nadal wymaga weryfikacji człowieka. Miejsce zdarzenia z reguł zawsze ma powód `location_to_verify` i nie trafia do faktów miejskich bez zatwierdzenia; adres zamieszkania i szpitala jest pomijany.
 
 **Szacunek kosztu:** pełna ekstrakcja LLM to ok. 830 tokenów na notatkę (instrukcja i schemat ok. 600, notatka ok. 80, odpowiedź ok. 150). Przy regułach do LLM trafia ok. 10% notatek, co daje ok. 9 razy mniej wywołań. Wysyłanie tylko brakujących pól daje ok. 15–20 razy mniej tokenów. Dalsze kroki do pomiaru: stały prompt systemowy (cache, jeśli PCSS go obsługuje), grupowanie kilku notatek w jednym wywołaniu. Liczby to szacunek do potwierdzenia pomiarem `usage` z PCSS.
 
