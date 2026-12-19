@@ -1,0 +1,6 @@
+id_przypadku,data_kontaktu,data_notatki,narodowosc,tresc_notatki
+SYN-001,2026-06-03 14:15,2026-06-03 14:30,,Pacjent lat 35. Upadek z roweru po najechaniu na nierówność nawierzchni. Miejsce zdarzenia nieustalone.
+SYN-001,2026-06-03 14:15,2026-06-03 15:10,,Opis RTG nadgarstka: potwierdzono złamanie kości promieniowej. Nie stwierdzono zwichnięcia.
+SYN-002,2026-06-04 09:00,2026-06-04 09:15,,Upadek z hulajnogi elektrycznej na torowisku. Podejrzenie skręcenia stawu skokowego.
+SYN-003,2026-06-05 11:00,2026-06-05 11:25,,Kolizja roweru z samochodem. Rozpoznano stłuczenie kolana.
+SYN-004,2026-06-05 12:00,2026-06-05 12:30,,Upadek z roweru. RTG nadgarstka nie wykazało złamania.

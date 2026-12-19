@@ -1,0 +1,587 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RADAR medical extraction v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "case_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vehicle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "bicycle",
+            "e_bicycle",
+            "scooter",
+            "e_scooter",
+            "other",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "source_ref",
+                "quote"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "participant_role": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "rider",
+            "passenger",
+            "pedestrian",
+            "other",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "source_ref",
+                "quote"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "age_band": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "0-17",
+            "18-29",
+            "30-39",
+            "40-49",
+            "50-64",
+            "65+",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "source_ref",
+                "quote"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "mechanism": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "fall",
+            "collision_motor_vehicle",
+            "collision_other",
+            "pedestrian_collision",
+            "other",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "source_ref",
+                "quote"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "reported_circumstances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "surface_defect",
+              "tram_tracks",
+              "obstacle",
+              "slip",
+              "loss_of_control",
+              "vehicle_interaction",
+              "other",
+              "unknown"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "source_ref",
+              "quote"
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "evidence"
+        ]
+      }
+    },
+    "event_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "source_ref",
+                "quote"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ]
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "intersection",
+            "street",
+            "district",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source_ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                }
+              },
+              "required": [
+                "source_ref",
+                "quote"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "precision",
+        "evidence"
+      ]
+    },
+    "injury_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "injury_type": {
+            "type": "string",
+            "enum": [
+              "fracture",
+              "dislocation",
+              "sprain",
+              "contusion",
+              "abrasion",
+              "wound",
+              "head_injury",
+              "other",
+              "unknown"
+            ]
+          },
+          "body_region": {
+            "type": "string",
+            "enum": [
+              "head",
+              "face",
+              "neck",
+              "chest",
+              "abdomen",
+              "back",
+              "upper_limb",
+              "wrist",
+              "hand",
+              "pelvis",
+              "lower_limb",
+              "knee",
+              "ankle",
+              "foot",
+              "multiple",
+              "other",
+              "unknown"
+            ]
+          },
+          "assertion": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "suspected",
+              "excluded",
+              "unknown"
+            ]
+          },
+          "laterality": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "bilateral",
+              "unknown"
+            ]
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "radiology_report",
+              "hospital_diagnosis",
+              "clinical_note",
+              "other"
+            ]
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "XR",
+              "MR",
+              "CT",
+              "US",
+              "OTHER",
+              "unknown"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "source_ref",
+              "quote"
+            ]
+          }
+        },
+        "required": [
+          "injury_type",
+          "body_region",
+          "assertion",
+          "laterality",
+          "source_type",
+          "modality",
+          "evidence"
+        ]
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hospitalization": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "source_ref": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "source_ref",
+                    "quote"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence"
+          ]
+        },
+        "surgery": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "source_ref": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quote": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "source_ref",
+                    "quote"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "evidence"
+          ]
+        }
+      },
+      "required": [
+        "hospitalization",
+        "surgery"
+      ]
+    },
+    "needs_review": {
+      "type": "boolean"
+    },
+    "review_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_ref",
+    "vehicle",
+    "participant_role",
+    "age_band",
+    "mechanism",
+    "reported_circumstances",
+    "event_date",
+    "location",
+    "injury_findings",
+    "outcome",
+    "needs_review",
+    "review_reasons"
+  ]
+}

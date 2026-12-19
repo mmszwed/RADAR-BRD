@@ -1,0 +1,68 @@
+{
+  "version": "demo-1",
+  "verified": false,
+  "note": "Demonstracyjny katalog do zatwierdzenia przez inżyniera. Brak twierdzeń o skuteczności, kosztach i terminach. Dopasowanie nie oznacza rozpoznania przyczyny. Preferuj kontrolę przy braku danych.",
+  "actions": [
+    {
+      "code": "SURFACE_AUDIT",
+      "problem_codes": [
+        "surface_defect"
+      ],
+      "title": "Kontrola stanu nawierzchni",
+      "candidate_unit": "ZDM (do potwierdzenia)",
+      "requires_verified_location": true,
+      "rationale": "Sprawdza zgłoszoną okoliczność przed zleceniem naprawy.",
+      "alternatives": [
+        {
+          "title": "Oznakowanie ostrzegawcze",
+          "limitation": "Nie usuwa potencjalnego ubytku; zasadność zależy od kontroli."
+        },
+        {
+          "title": "Naprawa nawierzchni",
+          "limitation": "Wymaga potwierdzenia uszkodzenia, zakresu i kompetencji."
+        }
+      ]
+    },
+    {
+      "code": "TRAM_CROSSING_AUDIT",
+      "problem_codes": [
+        "tram_tracks"
+      ],
+      "title": "Audyt przejazdu rowerowego przez torowisko",
+      "candidate_unit": "ZDM / zarządca torowiska (do potwierdzenia)",
+      "requires_verified_location": true,
+      "rationale": "Pozwala sprawdzić geometrię, stan i oznakowanie miejsca.",
+      "alternatives": [
+        {
+          "title": "Kampania informacyjna",
+          "limitation": "Nie zmienia infrastruktury."
+        },
+        {
+          "title": "Przebudowa przejazdu",
+          "limitation": "Wymaga analizy technicznej i kosztowej."
+        }
+      ]
+    },
+    {
+      "code": "GENERAL_REVIEW",
+      "problem_codes": [
+        "surface_defect",
+        "tram_tracks",
+        "obstacle",
+        "vehicle_interaction",
+        "other",
+        "unknown"
+      ],
+      "title": "Analiza i weryfikacja miejsc wymagających kontroli",
+      "candidate_unit": "Właściwa jednostka BRD (do potwierdzenia)",
+      "requires_verified_location": false,
+      "rationale": "Pozwala rozpocząć sprawę na podstawie zagregowanych danych bez zgadywania miejsca.",
+      "alternatives": [
+        {
+          "title": "Naprawa konkretnego odcinka",
+          "limitation": "Nie można jej przypisać bez potwierdzonej lokalizacji."
+        }
+      ]
+    }
+  ]
+}

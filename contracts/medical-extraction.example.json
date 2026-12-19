@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "case_ref": "SYN-001",
+  "vehicle": {
+    "value": "bicycle",
+    "evidence": {
+      "source_ref": "SYN-001-N1",
+      "quote": "Upadek z roweru"
+    }
+  },
+  "participant_role": {
+    "value": "rider",
+    "evidence": {
+      "source_ref": "SYN-001-N1",
+      "quote": "Upadek z roweru"
+    }
+  },
+  "age_band": {
+    "value": "30-39",
+    "evidence": {
+      "source_ref": "SYN-001-N1",
+      "quote": "Pacjent lat 35"
+    }
+  },
+  "mechanism": {
+    "value": "fall",
+    "evidence": {
+      "source_ref": "SYN-001-N1",
+      "quote": "Upadek z roweru"
+    }
+  },
+  "reported_circumstances": [
+    {
+      "value": "surface_defect",
+      "evidence": {
+        "source_ref": "SYN-001-N1",
+        "quote": "po najechaniu na nierówność nawierzchni"
+      }
+    }
+  ],
+  "event_date": {
+    "value": null,
+    "evidence": null
+  },
+  "location": {
+    "label": null,
+    "precision": "unknown",
+    "evidence": null
+  },
+  "injury_findings": [
+    {
+      "injury_type": "fracture",
+      "body_region": "wrist",
+      "assertion": "confirmed",
+      "laterality": "unknown",
+      "source_type": "radiology_report",
+      "modality": "XR",
+      "evidence": {
+        "source_ref": "SYN-001-N2",
+        "quote": "potwierdzono złamanie kości promieniowej"
+      }
+    },
+    {
+      "injury_type": "dislocation",
+      "body_region": "wrist",
+      "assertion": "excluded",
+      "laterality": "unknown",
+      "source_type": "radiology_report",
+      "modality": "XR",
+      "evidence": {
+        "source_ref": "SYN-001-N2",
+        "quote": "Nie stwierdzono zwichnięcia."
+      }
+    }
+  ],
+  "outcome": {
+    "hospitalization": {
+      "value": "unknown",
+      "evidence": null
+    },
+    "surgery": {
+      "value": "unknown",
+      "evidence": null
+    }
+  },
+  "needs_review": false,
+  "review_reasons": []
+}
