@@ -96,3 +96,14 @@ W Chrome sprawdzono podkład OSM, trasy rowerowe i torowiska w zakładce Mapa dl
 - Wydajność (`scripts/perf_test.py`, 10 równoległych użytkowników, 500 żądań): 0 błędów, mediana 0,2–0,9 s, p95 ≤ 1,4 s.
 - E2E `frontend/tests/city.spec.ts`: przegląd → zgłoszenia → mapa; skrzynka (paszport, PDF, zatwierdzenie zbiorcze); zdjęcie mieszkańca → moderacja. 3/3 na lokalnym stosie. `scripts/test-stack.sh` wczytuje dane miejskie przed E2E.
 - Scenariusz dla jury: `docs/SCENARIUSZ_PREZENTACJI.md`.
+
+### C11 · laboratorium zmian: ocena przed/po, biblioteka efektów, ranking propozycji · 20.12.2026
+
+- Bez nowych tabel i migracji: wszystko liczone na żądanie (`backend/app/effects.py`, cache per wersja danych, ~1 s).
+- Rejestr zmian infrastruktury **syntetyczny** (`data/synthetic/zmiany_infrastruktury.csv`, `scripts/generate_infra_changes.py`): 160 zmian na prawdziwych ulicach OSM, typ dopasowany do ulicy, daty budowy 2019–2025. Zdarzenia są prawdziwe (zgłoszenia transportowe Smart City).
+- Ocena przed/po z grupą porównawczą (Hauer): równe okna 12–24 mies. przed rozpoczęciem i po zakończeniu budowy (budowa wyłączona), tylko gdy są dane po obu stronach; porównanie z resztą miasta (> 300 m od zmian) usuwa wzrost popularności aplikacji (858 zgłoszeń transportowych w 2020 → ~13 tys./rok od 2024). Wynik: efekt %, 95% przedział, werdykt.
+- Profil ulicy z OSM (`backend/app/streets.py`): arteria / zbiorcza / osiedlowa z klasy, pasów i prędkości; torowisko z warstwy mapy.
+- Biblioteka efektów (`config/effects.json`): wartości startowe z FHWA, BMJ 2009, Elvik, Cochrane (z URL, `verified`), łączone z lokalnymi ocenami ważeniem odwrotną wariancją; ≥ 3 zmiany i ≥ 100 zdarzeń lokalnie → wartość zagraniczna pominięta.
+- Ranking propozycji w paszporcie (`ranking`) i `GET /effects/rank`: działanie wymaga pasującej przyczyny (SOR: pojazd + mechanizm; zgłoszenia z ostatnich 12 mies.), pasującego typu ulicy, braku torowiska tam, gdzie wyklucza, braku istniejącej infrastruktury; kolejność wg szacowanego spadku zdarzeń/rok.
+- API: `GET /effects/changes`, `/effects/changes/{id}` (seria miesięczna), `/effects/library`, `/effects/profile`, `/effects/rank`.
+- Walidacja metody (`backend/tests/test_effects.py`): wstrzyknięty efekt (0,6 / 1,0 / 1,3) odzyskany przy 2,5× wzroście miasta, przedział 95% pokrywa prawdę > 90%. Ograniczenie: brak korekty regresji do średniej (EB) — do dodania przy prawdziwym rejestrze inwestycji.

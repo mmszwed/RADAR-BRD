@@ -27,6 +27,7 @@ from reportlab.platypus import ListFlowable, Paragraph, SimpleDocTemplate, Space
 from app.city_map import check_place
 from app.city_reports import LINK_METERS, PROBLEMS, READERS, SOURCE_URL, _case_locations
 from app.core import ROOT, access, city_engine, engine, fail, js, one, query, roles
+from app.effects import rank
 
 router = APIRouter()
 CONFIG = json.loads((ROOT / "config/workflow.json").read_text(encoding="utf-8"))
@@ -368,6 +369,16 @@ def passport_of(id, user):
             "sor": {"dataset": dataset, "cases": item["sor_cases"], "examples": examples},
             "counters": counters,
             "horizons": _horizons(db, item, geo["latitude"], geo["longitude"]),
+            "ranking": rank(
+                db,
+                geo["latitude"],
+                geo["longitude"],
+                item["problem_code"],
+                item["dataset_id"],
+                (geo["radius_m"] or 0) + LINK_METERS,
+            )
+            if geo["latitude"] is not None
+            else None,
             "sources": sources,
             "history": history,
             "document": None,
