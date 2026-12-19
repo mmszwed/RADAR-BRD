@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   FileText,
   RefreshCw,
+  RotateCcw,
   SlidersHorizontal,
   XCircle,
 } from "lucide-react";
@@ -138,7 +139,10 @@ export function InboxPanel({
   api,
   ds,
   role,
+  selectedId,
+  initialHint,
   onCountsChange,
+  onSelectPassport,
   onOpenLetter,
   onSwitchToOfficer,
 }: {
@@ -146,7 +150,10 @@ export function InboxPanel({
   token: string;
   ds: string | null;
   role: string;
+  selectedId?: string | null;
+  initialHint?: string | null;
   onCountsChange?: (c: { defect: number; request: number }) => void;
+  onSelectPassport?: (passport: InboxPassport) => void;
   onOpenLetter: (passport: InboxPassport) => void;
   onSwitchToOfficer?: () => void;
 }) {
@@ -172,14 +179,21 @@ export function InboxPanel({
 
   const reload = () => setSerial((s) => s + 1);
   const onCountsRef = useRef(onCountsChange);
+  const onSelectRef = useRef(onSelectPassport);
+  const hintAppliedRef = useRef<string | null>(null);
   useEffect(() => {
     onCountsRef.current = onCountsChange;
   }, [onCountsChange]);
+  useEffect(() => {
+    onSelectRef.current = onSelectPassport;
+  }, [onSelectPassport]);
 
   const fetchPassport = useCallback(
     async (id: string) => {
       try {
-        setPassport(await api<InboxPassport>("/inbox/" + id));
+        const p = await api<InboxPassport>("/inbox/" + id);
+        setPassport(p);
+        onSelectRef.current?.(p);
       } catch (e) {
         toast.error("Błąd wczytywania sprawy", e instanceof Error ? e.message : "");
       }
@@ -196,8 +210,26 @@ export function InboxPanel({
         if (!active) return;
         setItems(r.items);
         if (r.items.length > 0) {
+          // Match hint from Map stage if provided and not yet applied
+          const hint = initialHint && hintAppliedRef.current !== initialHint ? initialHint.toLowerCase() : null;
+          const hintedItem = hint
+            ? r.items.find(
+                (x) =>
+                  (x.address && hint.includes(x.address.toLowerCase().split(" ")[0])) ||
+                  x.title.toLowerCase().includes(hint.split(" ")[0]),
+              )
+            : null;
+          if (hintedItem) {
+            hintAppliedRef.current = initialHint ?? null;
+            void fetchPassport(hintedItem.id);
+            return;
+          }
           setPassport((curr) => {
-            if (curr && r.items.some((x) => x.id === curr.id)) return curr;
+            const preferredId = curr?.id ?? selectedId ?? null;
+            if (preferredId && r.items.some((x) => x.id === preferredId)) {
+              if (!curr) void fetchPassport(preferredId);
+              return curr;
+            }
             void fetchPassport(r.items[0].id);
             return curr;
           });
@@ -209,7 +241,7 @@ export function InboxPanel({
     return () => {
       active = false;
     };
-  }, [api, kind, status, serial, fetchPassport, toast]);
+  }, [api, kind, status, serial, fetchPassport, toast, initialHint, selectedId]);
 
   useEffect(() => {
     let active = true;
@@ -312,12 +344,41 @@ export function InboxPanel({
         reason: decisionReason.trim(),
       });
       setPassport(updated);
+      onSelectRef.current?.(updated);
+      setItems((prev) =>
+        prev.map((x) => (x.id === updated.id ? { ...x, status: updated.status } : x)),
+      );
       setDecisionModal(null);
       setDecisionReason("");
-      toast.success(decisionModal === "approved" ? "Sprawa zatwierdzona" : "Sprawa odrzucona");
+      toast.success(
+        decisionModal === "approved" ? "Sprawa zatwierdzona" : "Sprawa odrzucona",
+        `${updated.address ?? updated.title} — zapisano decyzję.`,
+      );
       reload();
     } catch (e) {
       toast.error("Błąd decyzji", e instanceof Error ? e.message : "");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reopenCase() {
+    if (!passport) return;
+    setBusy(true);
+    try {
+      const updated = await api<InboxPassport>("/inbox/" + passport.id + "/decision", "POST", {
+        status: "new",
+        reason: "Przywrócono sprawę do ponownej oceny.",
+      });
+      setPassport(updated);
+      onSelectRef.current?.(updated);
+      setItems((prev) =>
+        prev.map((x) => (x.id === updated.id ? { ...x, status: updated.status } : x)),
+      );
+      toast.info("Przywrócono do rozpatrzenia", updated.address ?? updated.title);
+      reload();
+    } catch (e) {
+      toast.error("Nie udało się przywrócić", e instanceof Error ? e.message : "");
     } finally {
       setBusy(false);
     }
@@ -438,10 +499,20 @@ export function InboxPanel({
 
           {items.map((it) => {
             const active = passport?.id === it.id;
+            const borderAccent =
+              it.status === "approved"
+                ? "3px solid var(--emerald)"
+                : it.status === "rejected"
+                  ? "3px solid var(--vermilion)"
+                  : undefined;
             return (
               <div
                 key={it.id}
                 className={`queueCard ${active ? "queueCardActive" : ""}`}
+                style={{
+                  borderLeft: borderAccent,
+                  opacity: it.status === "rejected" && !active ? 0.68 : 1,
+                }}
                 onClick={() => void fetchPassport(it.id)}
                 role="button"
                 tabIndex={0}
@@ -464,7 +535,15 @@ export function InboxPanel({
                       />
                     )}
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>{it.address}</div>
+                      <div
+                        style={{
+                          fontWeight: 700,
+                          fontSize: "0.88rem",
+                          textDecoration: it.status === "rejected" ? "line-through" : "none",
+                        }}
+                      >
+                        {it.address}
+                      </div>
                       <div style={{ fontSize: "0.78rem", color: "var(--ink-secondary)" }}>
                         {it.problem_label}
                       </div>
@@ -530,6 +609,59 @@ export function InboxPanel({
                 {statusLabels[passport.status]}
               </span>
             </div>
+
+            {/* Recorded Decision Banner (visible immediately after Approve / Reject) */}
+            {passport.status !== "new" && (
+              <div
+                style={{
+                  marginTop: 14,
+                  padding: "11px 14px",
+                  borderRadius: 8,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 12,
+                  flexWrap: "wrap",
+                  background:
+                    passport.status === "approved"
+                      ? "var(--emerald-soft)"
+                      : "var(--vermilion-soft)",
+                  border: `1px solid ${
+                    passport.status === "approved" ? "#a9dfca" : "#efb8b4"
+                  }`,
+                }}
+              >
+                <div style={{ fontSize: "0.83rem" }}>
+                  <strong
+                    style={{
+                      color:
+                        passport.status === "approved"
+                          ? "var(--emerald)"
+                          : "var(--vermilion)",
+                    }}
+                  >
+                    {passport.status === "approved"
+                      ? "Decyzja: Zatwierdzono"
+                      : "Decyzja: Odrzucono"}
+                  </strong>
+                  {passport.history.length > 0 && (
+                    <span style={{ color: "var(--ink-secondary)", marginLeft: 8 }}>
+                      — {passport.history[passport.history.length - 1].reason}
+                    </span>
+                  )}
+                </div>
+                {writable && (
+                  <button
+                    type="button"
+                    className="btn btnSm"
+                    disabled={busy}
+                    onClick={() => void reopenCase()}
+                  >
+                    <RotateCcw size={13} /> Przywróć do oceny
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* 3 crisp inline stats */}
             <div

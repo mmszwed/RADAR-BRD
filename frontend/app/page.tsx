@@ -67,6 +67,7 @@ export default function Dashboard() {
     label: string;
     problem?: string;
   } | null>(null);
+  const [inboxHint, setInboxHint] = useState<string | null>(null);
   const [activePassport, setActivePassport] = useState<InboxPassport | null>(null);
 
   const [busy, setBusy] = useState(false);
@@ -300,7 +301,10 @@ export default function Dashboard() {
             api={api}
             q={q}
             initialFocus={mapFocus}
-            onGoToInbox={() => goToStage("inbox")}
+            onGoToInbox={(hint) => {
+              if (hint) setInboxHint(hint);
+              goToStage("inbox");
+            }}
           />
         )}
 
@@ -310,7 +314,10 @@ export default function Dashboard() {
             token={token}
             ds={ds || null}
             role={session?.role ?? "officer"}
+            selectedId={activePassport?.id ?? null}
+            initialHint={inboxHint}
             onCountsChange={setInboxCounts}
+            onSelectPassport={(p) => setActivePassport(p)}
             onOpenLetter={(p) => {
               setActivePassport(p);
               goToStage("letter");

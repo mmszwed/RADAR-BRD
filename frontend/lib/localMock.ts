@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
+import { generateValidDocx, generateValidPdf } from "./docGen";
 
 // Local realistic mock engine backed by real Poznań OSM GeoJSON + CSV assets
 // Used ONLY when RADAR_LOCAL_MOCK=1 (no Docker / local UI development).
@@ -144,10 +145,19 @@ function loadHotspotsClusters(): FeatureCollection {
     },
   ];
   for (const h of heroClusters) {
+    const firstYear = Number(h.first_at.slice(0, 4)) || 2020;
+    const peakHour =
+      h.problem_code === "vehicle_on_sidewalk"
+        ? 8
+        : h.problem_code === "tram_tracks"
+          ? 16
+          : h.problem_code === "signal_fault"
+            ? 17
+            : 13;
     features.push({
       type: "Feature",
       geometry: { type: "Point", coordinates: [h.lon, h.lat] },
-      properties: h,
+      properties: { ...h, first_year: firstYear, peak_hour: peakHour },
     });
   }
 
@@ -169,6 +179,9 @@ function loadHotspotsClusters(): FeatureCollection {
           : sub.includes("parkow") || sub.includes("pojazd")
             ? "vehicle_on_sidewalk"
             : "obstacle";
+      const firstAt = parts[9] || "2022-01-10";
+      const firstYear = Number(firstAt.slice(0, 4)) || (2020 + (idx % 6));
+      const peakHour = 7 + ((idx * 3) % 14);
       features.push({
         type: "Feature",
         geometry: { type: "Point", coordinates: [lon, lat] },
@@ -181,8 +194,10 @@ function loadHotspotsClusters(): FeatureCollection {
           report_count: Number(parts[4]) || 12,
           support_sum: Number(parts[5]) || 4,
           handler: parts[8] || "ZDM",
-          first_at: parts[9] || "2022-01-10",
+          first_at: firstAt,
           last_at: parts[10] || "2026-10-01",
+          first_year: firstYear,
+          peak_hour: peakHour,
           radius_m: 20,
           sor_cases: idx < 12 ? (idx % 3) + 1 : 0,
         },
@@ -296,6 +311,8 @@ const SOR_POINTS: FeatureCollection = {
         source: "SOR · pitch (syntetyczne)",
         vehicle: "e_scooter",
         mechanism: "fall",
+        first_year: 2021,
+        peak_hour: 8,
       },
     },
     {
@@ -307,6 +324,8 @@ const SOR_POINTS: FeatureCollection = {
         source: "SOR · pitch (syntetyczne)",
         vehicle: "bicycle",
         mechanism: "fall",
+        first_year: 2022,
+        peak_hour: 16,
       },
     },
     {
@@ -318,6 +337,8 @@ const SOR_POINTS: FeatureCollection = {
         source: "SOR · pitch (syntetyczne)",
         vehicle: "bicycle",
         mechanism: "fall",
+        first_year: 2023,
+        peak_hour: 14,
       },
     },
     {
@@ -329,6 +350,8 @@ const SOR_POINTS: FeatureCollection = {
         source: "SOR · pitch (syntetyczne)",
         vehicle: "e_scooter",
         mechanism: "collision_motor_vehicle",
+        first_year: 2023,
+        peak_hour: 17,
       },
     },
     {
@@ -340,6 +363,8 @@ const SOR_POINTS: FeatureCollection = {
         source: "SOR · pitch (syntetyczne)",
         vehicle: "bicycle",
         mechanism: "collision_other",
+        first_year: 2024,
+        peak_hour: 12,
       },
     },
     {
@@ -351,6 +376,8 @@ const SOR_POINTS: FeatureCollection = {
         source: "SOR · pitch (syntetyczne)",
         vehicle: "e_scooter",
         mechanism: "fall",
+        first_year: 2025,
+        peak_hour: 19,
       },
     },
   ],
@@ -389,7 +416,8 @@ interface MockInboxItem {
   history: { at: string; actor: string; action: string; reason: string }[];
 }
 
-const state = {
+function createInitialState() {
+  return {
   thresholds: {
     defect: { min_reports: 10 },
     request: { min_reports: 25, min_sor_cases: 1 },
@@ -912,7 +940,13 @@ const state = {
       proposal: null,
     },
   ],
+  };
+}
+
+const g = globalThis as unknown as {
+  __radarMockState?: ReturnType<typeof createInitialState>;
 };
+const state = (g.__radarMockState ??= createInitialState());
 
 function buildDocument(item: MockInboxItem) {
   const rejected = [
@@ -1554,12 +1588,17 @@ export async function handleLocalMock(req: Request, pathSegments: string[]): Pro
 
     if (!tail) return json(buildPassport(item));
     if (tail === "decision" && method === "POST") {
-      const body = (await req.json()) as { status: "approved" | "rejected"; reason: string };
+      const body = (await req.json()) as { status: "new" | "approved" | "rejected"; reason: string };
       item.status = body.status;
       item.history.push({
         at: new Date().toISOString(),
         actor,
-        action: body.status === "approved" ? "Zatwierdzono sprawę" : "Odrzucono sprawę",
+        action:
+          body.status === "approved"
+            ? "Zatwierdzono sprawę"
+            : body.status === "rejected"
+              ? "Odrzucono sprawę"
+              : "Przywrócono sprawę do rozpatrzenia",
         reason: body.reason,
       });
       return json(buildPassport(item));
@@ -1567,24 +1606,17 @@ export async function handleLocalMock(req: Request, pathSegments: string[]): Pro
     if (tail === "document") return json(buildDocument(item));
     if (tail === "document.pdf" || tail === "document.docx") {
       const doc = buildDocument(item);
-      const content = [
-        `RADAR BRD POZNAŃ · ${doc.number} (${doc.date})`,
-        `Adresat: ${doc.recipient}`,
-        `Temat: ${doc.subject}`,
-        "",
-        ...doc.body,
-        "",
-        "DOWODY:",
-        ...doc.evidence.map((e) => `- ${e.label}: ${e.value}`),
-        "",
-        "HORYZONTY:",
-        ...doc.horizons.flatMap((h) => [h.horizon, ...h.items.map((i) => "  * " + i)]),
-      ].join("\n");
-      return new Response(content, {
+      const isPdf = tail.endsWith(".pdf");
+      const bytes = isPdf ? generateValidPdf(doc) : generateValidDocx(doc);
+      return new Response(new Uint8Array(bytes), {
         status: 200,
         headers: {
-          "Content-Type": tail.endsWith(".pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          "Content-Disposition": `attachment; filename="${doc.number.replaceAll("/", "-")}.${tail.endsWith(".pdf") ? "pdf" : "docx"}"`,
+          "Content-Type": isPdf
+            ? "application/pdf"
+            : "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "Content-Disposition": `attachment; filename="${doc.number.replaceAll("/", "-")}.${isPdf ? "pdf" : "docx"}"`,
+          "Content-Length": String(bytes.length),
+          "Cache-Control": "no-store",
         },
       });
     }
@@ -1686,10 +1718,26 @@ export async function handleLocalMock(req: Request, pathSegments: string[]): Pro
       return json(makeDetail());
     }
     if (tail?.endsWith("/download")) {
-      return new Response(`RADAR BRD DOCX · ${c.subject}\nAdresat: ${c.recipient}\n\n${c.justification}`, {
+      const detail = makeDetail();
+      const bytes = generateValidDocx({
+        number: detail.document.content.number,
+        date: detail.document.content.date,
+        recipient: c.recipient,
+        subject: c.subject,
+        body: [c.requested_action, c.justification],
+        evidence: Object.entries(detail.document.content.evidence).map(([label, value]) => ({
+          label,
+          value: String(value),
+        })),
+        horizons: [],
+        sources: [detail.document.content.source],
+        limitations: detail.document.content.limitations,
+      });
+      return new Response(new Uint8Array(bytes), {
         headers: {
           "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
           "Content-Disposition": `attachment; filename="BRD-${c.id}-v${c.doc_version}.docx"`,
+          "Content-Length": String(bytes.length),
         },
       });
     }

@@ -85,8 +85,10 @@ export function CaseFile({
     const a = document.createElement("a");
     a.href = href;
     a.download = "BRD-" + data.id + "-v" + doc.version + ".docx";
+    document.body.appendChild(a);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(href), 3000);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 5000);
     toast.success("Pobrano plik DOCX", `BRD-${data.id}-v${doc.version}.docx`);
     await refresh();
   }

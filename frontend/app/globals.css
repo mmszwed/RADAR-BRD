@@ -966,6 +966,37 @@ input[type="checkbox"] {
   color: var(--cobalt);
 }
 
+.mapTimelineDock {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 11;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 28px rgba(17, 21, 28, 0.14);
+  max-width: calc(100% - 28px);
+}
+
+.mapTimelineDock input[type="range"] {
+  accent-color: var(--obsidian);
+  width: clamp(120px, 18vw, 220px);
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.mapTimelineDock input[type="range"]:focus-visible {
+  box-shadow: none;
+}
+
 /* =========================================================
    MASTER-DETAIL DECISION INBOX (STAGE 03)
    ========================================================= */

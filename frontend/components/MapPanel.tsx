@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Geometry, GeoJsonProperties } from "geojson";
@@ -8,6 +8,9 @@ import {
   Layers,
   LocateFixed,
   MapPin,
+  Pause,
+  Play,
+  RotateCcw,
   X,
 } from "lucide-react";
 import type { Api } from "./api";
@@ -153,11 +156,12 @@ export default function MapPanel({
   q: string;
   unknown?: number;
   initialFocus?: { lat: number; lon: number; label: string; problem?: string } | null;
-  onGoToInbox?: () => void;
+  onGoToInbox?: (addressHint?: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const apiRef = useRef(api);
   const checkSeq = useRef(0);
+
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [layersOpen, setLayersOpen] = useState(false);
   const [selected, setSelected] = useState(layers.map((l) => l.id));
@@ -166,11 +170,62 @@ export default function MapPanel({
   const [zoomOut, setZoomOut] = useState(false);
   const [check, setCheck] = useState<CheckState | null>(null);
   const [data, setData] = useState<FeatureCollection[]>([]);
+  const [rawClusters, setRawClusters] = useState<FeatureCollection>(empty);
   const [noGL, setNoGL] = useState(false);
+
+  // Minimal Timeline Player state (years 2020-2026 OR hours 06-22)
+  const [timeMode, setTimeMode] = useState<"year" | "hour">("year");
+  const [timeVal, setTimeVal] = useState(2026);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     apiRef.current = api;
   }, [api]);
+
+  // Playback timer
+  useEffect(() => {
+    if (!playing) return;
+    const min = timeMode === "year" ? 2020 : 6;
+    const max = timeMode === "year" ? 2026 : 22;
+    const id = setInterval(() => {
+      setTimeVal((v) => (v >= max ? min : v + 1));
+    }, 650);
+    return () => clearInterval(id);
+  }, [playing, timeMode]);
+
+  const switchTimeMode = (next: "year" | "hour") => {
+    setPlaying(false);
+    setTimeMode(next);
+    setTimeVal(next === "year" ? 2026 : 22);
+  };
+
+  // Filtered clusters & SOR points driven by the timeline slider
+  const filteredClusters = useMemo<FeatureCollection>(() => {
+    const feats = rawClusters.features.filter((f) => {
+      const p = (f.properties ?? {}) as Record<string, unknown>;
+      if (timeMode === "year") {
+        const y = Number(p.first_year ?? String(p.first_at ?? "2020").slice(0, 4)) || 2020;
+        return y <= timeVal;
+      }
+      const h = Number(p.peak_hour ?? 12);
+      return h <= timeVal;
+    });
+    return { type: "FeatureCollection", features: feats };
+  }, [rawClusters, timeMode, timeVal]);
+
+  const filteredCases = useMemo<FeatureCollection>(() => {
+    const base = data[0] ?? empty;
+    const feats = base.features.filter((f) => {
+      const p = (f.properties ?? {}) as Record<string, unknown>;
+      if (timeMode === "year") {
+        const y = Number(p.first_year ?? 2021);
+        return y <= timeVal;
+      }
+      const h = Number(p.peak_hour ?? 12);
+      return h <= timeVal;
+    });
+    return { type: "FeatureCollection", features: feats };
+  }, [data, timeMode, timeVal]);
 
   const runInspect = (
     m: maplibregl.Map | null,
@@ -218,9 +273,8 @@ export default function MapPanel({
         minZoom: 10,
         maxZoom: 19,
         attributionControl: {
-          compact: false,
-          customAttribution:
-            '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>',
+          compact: true,
+          customAttribution: "© OpenStreetMap contributors",
         },
         style: {
           version: 8,
@@ -243,7 +297,6 @@ export default function MapPanel({
     };
 
     m.on("load", () => {
-      // 100% Open Source OpenStreetMap tiles (zero API keys)
       m.addSource("osm", {
         type: "raster",
         tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
@@ -436,7 +489,14 @@ export default function MapPanel({
         : "";
       apiRef
         .current<FeatureCollection>("/city/map/layer/" + name + query)
-        .then((fc) => active && src.setData(name === "clusters" ? withClusterColors(fc) : fc))
+        .then((fc) => {
+          if (!active) return;
+          if (name === "clusters") {
+            setRawClusters(withClusterColors(fc));
+          } else {
+            src.setData(fc);
+          }
+        })
         .catch(() => active && src.setData(empty));
     };
     const onMove = () => {
@@ -452,6 +512,12 @@ export default function MapPanel({
     };
   }, [map, cityOn]);
 
+  // Push timeline-filtered clusters into MapLibre
+  useEffect(() => {
+    if (!map) return;
+    map.getSource<maplibregl.GeoJSONSource>(cityId("clusters"))?.setData(filteredClusters);
+  }, [map, filteredClusters]);
+
   useEffect(() => {
     let active = true;
     Promise.all(
@@ -464,15 +530,19 @@ export default function MapPanel({
     };
   }, [api, q]);
 
+  // Push timeline-filtered SOR points + other feature layers into MapLibre
   useEffect(() => {
     if (!map) return;
-    layers.forEach(({ id }, i) =>
-      map.getSource<maplibregl.GeoJSONSource>(id)?.setData(data[i] ?? empty),
+    map.getSource<maplibregl.GeoJSONSource>("cases")?.setData(filteredCases);
+    layers.slice(1).forEach(({ id }, i) =>
+      map.getSource<maplibregl.GeoJSONSource>(id)?.setData(data[i + 1] ?? empty),
     );
-    if (!initialFocus && data.length) {
-      const b = boundsFor(data);
-      if (!b.isEmpty()) map.fitBounds(b, { padding: 70, maxZoom: 14, duration: 0 });
-    }
+  }, [map, data, filteredCases]);
+
+  useEffect(() => {
+    if (!map || initialFocus || !data.length) return;
+    const b = boundsFor(data);
+    if (!b.isEmpty()) map.fitBounds(b, { padding: 70, maxZoom: 14, duration: 0 });
   }, [map, data, initialFocus]);
 
   useEffect(() => {
@@ -500,9 +570,12 @@ export default function MapPanel({
     pointStyles[layer]?.color ??
     (layer === "clusters" ? "#c8342a" : "#174787");
 
+  const minT = timeMode === "year" ? 2020 : 6;
+  const maxT = timeMode === "year" ? 2026 : 22;
+  const isFiltered = timeVal < maxT;
+
   return (
     <div className="stageEnter">
-      {/* Clean operational header + quick spots */}
       <div className="stageHeader" style={{ marginBottom: 16, paddingBottom: 14 }}>
         <h1 className="stageHeadline" style={{ marginTop: 0 }}>
           Mapa infrastruktury
@@ -524,7 +597,6 @@ export default function MapPanel({
         </div>
       </div>
 
-      {/* Full, unobstructed OSM map */}
       <div className="mapWorkspace">
         {noGL ? (
           <iframe
@@ -536,7 +608,7 @@ export default function MapPanel({
           <div className="mapCanvas" ref={ref} aria-label="Mapa Poznania OpenStreetMap" />
         )}
 
-        {/* Minimal top-left controls (collapsed by default so map breathes!) */}
+        {/* Top-left compact controls */}
         <div
           style={{
             position: "absolute",
@@ -568,7 +640,7 @@ export default function MapPanel({
         {layersOpen && (
           <div
             className="mapOverlayLeft"
-            style={{ top: 56, bottom: "auto", maxHeight: "calc(100% - 76px)" }}
+            style={{ top: 56, bottom: "auto", maxHeight: "calc(100% - 120px)" }}
           >
             <div
               style={{
@@ -590,7 +662,7 @@ export default function MapPanel({
               </button>
             </div>
             <div style={{ padding: 10, overflowY: "auto" }}>
-              {layers.slice(0, 1).map((l, i) => (
+              {layers.slice(0, 1).map((l) => (
                 <label key={l.id} className="mapLayerRow">
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                     <input
@@ -602,7 +674,7 @@ export default function MapPanel({
                     <span>{l.label}</span>
                   </span>
                   <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>
-                    {data[i]?.features.length ?? 0}
+                    {filteredCases.features.length}
                   </span>
                 </label>
               ))}
@@ -631,11 +703,100 @@ export default function MapPanel({
                     </span>
                   </span>
                   <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>
-                    {m.count.toLocaleString("pl-PL")}
+                    {m.layer === "clusters"
+                      ? filteredClusters.features.length
+                      : m.count.toLocaleString("pl-PL")}
                   </span>
                 </label>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* MINIMAL FLOATING TIMELINE PLAYER (suwak + animacja) */}
+        {!noGL && (
+          <div className="mapTimelineDock" role="region" aria-label="Oś czasu zgłoszeń">
+            <button
+              type="button"
+              className="iconBtn"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: "50%",
+                background: playing ? "var(--obsidian)" : "var(--surface)",
+                color: playing ? "#ffffff" : "var(--ink)",
+                borderColor: playing ? "var(--obsidian)" : "var(--rule-strong)",
+              }}
+              aria-label={playing ? "Zatrzymaj animację" : "Odtwórz oś czasu"}
+              onClick={() => {
+                if (!playing && timeVal >= maxT) setTimeVal(minT);
+                setPlaying((p) => !p);
+              }}
+            >
+              {playing ? <Pause size={13} /> : <Play size={13} />}
+            </button>
+
+            <div className="segmented" style={{ padding: 2, borderRadius: 999 }}>
+              <button
+                type="button"
+                style={{ padding: "3px 9px", fontSize: "0.73rem", borderRadius: 999 }}
+                className={timeMode === "year" ? "segActive" : ""}
+                onClick={() => switchTimeMode("year")}
+              >
+                Lata
+              </button>
+              <button
+                type="button"
+                style={{ padding: "3px 9px", fontSize: "0.73rem", borderRadius: 999 }}
+                className={timeMode === "hour" ? "segActive" : ""}
+                onClick={() => switchTimeMode("hour")}
+              >
+                Godziny
+              </button>
+            </div>
+
+            <input
+              type="range"
+              min={minT}
+              max={maxT}
+              step={1}
+              value={timeVal}
+              aria-label="Zakres osi czasu"
+              onChange={(e) => {
+                setPlaying(false);
+                setTimeVal(Number(e.target.value));
+              }}
+            />
+
+            <span
+              className="mono"
+              style={{ fontSize: "0.78rem", fontWeight: 600, minWidth: 68, textAlign: "right" }}
+            >
+              {timeMode === "year" ? `do ${timeVal}` : `do ${String(timeVal).padStart(2, "0")}:00`}
+            </span>
+
+            <span
+              className="mono"
+              style={{ fontSize: "0.72rem", color: "var(--ink-muted)", whiteSpace: "nowrap" }}
+            >
+              {filteredClusters.features.length} pkt
+            </span>
+
+            {isFiltered && (
+              <button
+                type="button"
+                className="iconBtn"
+                style={{ width: 26, height: 26, borderRadius: "50%" }}
+                title="Pokaż wszystkie"
+                aria-label="Resetuj oś czasu"
+                onClick={() => {
+                  setPlaying(false);
+                  setTimeVal(maxT);
+                }}
+              >
+                <RotateCcw size={12} />
+              </button>
+            )}
           </div>
         )}
 
@@ -646,14 +807,18 @@ export default function MapPanel({
               setCheck(null);
               map?.getSource<maplibregl.GeoJSONSource>("inspect-ring")?.setData(empty);
             }}
-            onGoToInbox={onGoToInbox}
+            onGoToInbox={onGoToInbox ? () => onGoToInbox(check.title) : undefined}
           />
         )}
       </div>
 
       {onGoToInbox && (
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 18 }}>
-          <button type="button" className="btn btnPrimary" onClick={onGoToInbox}>
+          <button
+            type="button"
+            className="btn btnPrimary"
+            onClick={() => onGoToInbox(check?.title)}
+          >
             Dalej: 03 Skrzynka <ArrowRight size={15} />
           </button>
         </div>

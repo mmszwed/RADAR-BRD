@@ -82,8 +82,10 @@ export function StageLetter({
       const a = document.createElement("a");
       a.href = href;
       a.download = filename;
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(href), 3000);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 5000);
       toast.success(`Pobrano ${ext.toUpperCase()}`, filename);
     } catch (e) {
       toast.error("Błąd pobierania", e instanceof Error ? e.message : "");
@@ -214,6 +216,24 @@ export function StageLetter({
 
             <aside style={{ display: "grid", gap: 12, position: "sticky", top: 120 }}>
               <section className="card" style={{ display: "grid", gap: 10 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, paddingBottom: 8, borderBottom: "1px solid var(--rule)" }}>
+                  <span style={{ fontSize: "0.78rem", color: "var(--ink-muted)" }}>Status sprawy</span>
+                  <span
+                    className={`pill ${
+                      passport.status === "approved"
+                        ? "pillEmerald"
+                        : passport.status === "rejected"
+                          ? "pillVermilion"
+                          : "pillCobalt"
+                    }`}
+                  >
+                    {passport.status === "approved"
+                      ? "Zatwierdzona"
+                      : passport.status === "rejected"
+                        ? "Odrzucona"
+                        : "Nowa"}
+                  </span>
+                </div>
                 <button
                   type="button"
                   className="btn btnPrimary"
