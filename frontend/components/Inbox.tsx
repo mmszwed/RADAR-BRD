@@ -511,7 +511,7 @@ export function InboxPanel({
               }}
             >
               <div>
-                <h2 className="serif" style={{ fontSize: "1.8rem", lineHeight: 1.12 }}>
+                <h2 className="serif" style={{ fontSize: "1.35rem", lineHeight: 1.2 }}>
                   {passport.title}
                 </h2>
                 <div style={{ fontSize: "0.84rem", color: "var(--ink-secondary)", marginTop: 4 }}>

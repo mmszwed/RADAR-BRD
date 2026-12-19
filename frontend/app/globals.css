@@ -76,11 +76,11 @@ summary {
   cursor: pointer;
 }
 
-/* Editorial Typography */
+/* Minimalist Display Typography */
 .serif {
-  font-family: var(--font-serif), Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 .mono {
@@ -641,12 +641,13 @@ input[type="checkbox"] {
 }
 
 .stageHeadline {
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: clamp(2rem, 3.2vw, 2.85rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
   color: var(--ink);
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .stageLead {
@@ -1117,9 +1118,11 @@ input[type="checkbox"] {
 }
 
 .a4Sheet h2 {
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 1.95rem;
-  line-height: 1.15;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
   margin: 14px 0 16px;
 }
 
