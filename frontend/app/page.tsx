@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowUpRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import {
   client,
   loadPages,
@@ -45,7 +45,6 @@ export default function Dashboard() {
   const toast = useToast();
 
   const [stage, setStage] = useState<StageId>("signals");
-  const [visited, setVisited] = useState<StageId[]>(["signals"]);
   const [token, setToken] = useState("demo-officer");
   const [session, setSession] = useState<Session | null>(null);
 
@@ -81,7 +80,6 @@ export default function Dashboard() {
 
   function goToStage(next: StageId) {
     setStage(next);
-    setVisited((v) => (v.includes(next) ? v : [...v, next]));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -201,8 +199,6 @@ export default function Dashboard() {
       await imported(await api<ImportResult>("/demo/import", "POST"));
     });
 
-  const stageIndex = STAGES.findIndex((s) => s.id === stage);
-
   return (
     <div className="appShell">
       <header className="masthead">
@@ -246,23 +242,20 @@ export default function Dashboard() {
 
         <nav className="pipelineRailWrap" aria-label="Etapy pracy">
           <div className="pipelineRail">
-            {STAGES.map((s, idx) => {
+            {STAGES.map((s) => {
               const isActive = s.id === stage;
-              const isDone = idx < stageIndex && visited.includes(s.id);
               const isClinical = "clinical" in s && s.clinical;
               return (
                 <button
                   key={s.id}
                   type="button"
                   className={`stageBtn ${isActive ? "stageActive" : ""} ${
-                    isDone ? "stageDone" : ""
-                  } ${isClinical ? "stageClinical" : ""}`}
+                    isClinical ? "stageClinical" : ""
+                  }`}
                   aria-current={isActive ? "step" : undefined}
                   onClick={() => goToStage(s.id)}
                 >
-                  <span className="stageNum">
-                    {isDone ? <Check size={13} /> : s.num}
-                  </span>
+                  <span className="stageNum">{s.num}</span>
                   <span className="stageTitle">
                     {s.title}
                     {s.id === "inbox" && (

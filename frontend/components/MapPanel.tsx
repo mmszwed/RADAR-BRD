@@ -5,6 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Geometry, GeoJsonProperties } from "geojson";
 import {
   ArrowRight,
+  Flame,
   Layers,
   LocateFixed,
   MapPin,
@@ -26,7 +27,7 @@ const layers = [
 ];
 const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
 
-const defaultCity = ["districts", "cycleway", "tram", "clusters", "counters"];
+const defaultCity = ["districts", "clusters"];
 const denseLayers = ["crossing", "signal", "calming", "tram_crossing"];
 const denseMinZoom = 13;
 
@@ -59,6 +60,19 @@ const QUICK_SPOTS = [
   { name: "Rondo Kaponiera", lat: 52.4075, lon: 16.91214, problem: "signal_fault" },
   { name: "Szamarzewskiego 42", lat: 52.41138, lon: 16.89609, problem: "surface_defect" },
 ];
+
+const MIN_DATE = "2020-01-01";
+const MAX_DATE = "2026-12-31";
+
+function dateToMs(iso: string): number {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : Date.parse(MIN_DATE);
+}
+
+function msToIso(ms: number): string {
+  const d = new Date(ms);
+  return d.toISOString().slice(0, 10);
+}
 
 function makeCircleGeoJson(lon: number, lat: number, radiusM = 100): FeatureCollection {
   const pts = 48;
@@ -164,8 +178,9 @@ export default function MapPanel({
 
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [layersOpen, setLayersOpen] = useState(false);
-  const [selected, setSelected] = useState(layers.map((l) => l.id));
-  const [cityOn, setCityOn] = useState<string[]>([...defaultCity, "crossing", "signal"]);
+  const [viewMode, setViewMode] = useState<"heatmap" | "points">("heatmap");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [cityOn, setCityOn] = useState<string[]>(defaultCity);
   const [cityMeta, setCityMeta] = useState<CityLayer[]>([]);
   const [zoomOut, setZoomOut] = useState(false);
   const [check, setCheck] = useState<CheckState | null>(null);
@@ -173,59 +188,48 @@ export default function MapPanel({
   const [rawClusters, setRawClusters] = useState<FeatureCollection>(empty);
   const [noGL, setNoGL] = useState(false);
 
-  // Minimal Timeline Player state (years 2020-2026 OR hours 06-22)
-  const [timeMode, setTimeMode] = useState<"year" | "hour">("year");
-  const [timeVal, setTimeVal] = useState(2026);
+  // Date range Od -> Do + Timelapse playback
+  const [dateFrom, setDateFrom] = useState(MIN_DATE);
+  const [dateTo, setDateTo] = useState(MAX_DATE);
+  const [cursorPct, setCursorPct] = useState(100);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     apiRef.current = api;
   }, [api]);
 
-  // Playback timer
+  const fromMs = dateToMs(dateFrom);
+  const toMs = Math.max(fromMs, dateToMs(dateTo));
+  const activeEndMs = fromMs + ((toMs - fromMs) * cursorPct) / 100;
+  const activeEndIso = msToIso(activeEndMs);
+
   useEffect(() => {
     if (!playing) return;
-    const min = timeMode === "year" ? 2020 : 6;
-    const max = timeMode === "year" ? 2026 : 22;
     const id = setInterval(() => {
-      setTimeVal((v) => (v >= max ? min : v + 1));
-    }, 650);
+      setCursorPct((p) => (p >= 100 ? 0 : Math.min(100, p + 8)));
+    }, 450);
     return () => clearInterval(id);
-  }, [playing, timeMode]);
+  }, [playing]);
 
-  const switchTimeMode = (next: "year" | "hour") => {
-    setPlaying(false);
-    setTimeMode(next);
-    setTimeVal(next === "year" ? 2026 : 22);
-  };
-
-  // Filtered clusters & SOR points driven by the timeline slider
   const filteredClusters = useMemo<FeatureCollection>(() => {
     const feats = rawClusters.features.filter((f) => {
       const p = (f.properties ?? {}) as Record<string, unknown>;
-      if (timeMode === "year") {
-        const y = Number(p.first_year ?? String(p.first_at ?? "2020").slice(0, 4)) || 2020;
-        return y <= timeVal;
-      }
-      const h = Number(p.peak_hour ?? 12);
-      return h <= timeVal;
+      const fStart = dateToMs(String(p.first_at ?? `${p.first_year ?? 2020}-01-01`));
+      const fEnd = dateToMs(String(p.last_at ?? MAX_DATE));
+      return fStart <= activeEndMs && fEnd >= fromMs;
     });
     return { type: "FeatureCollection", features: feats };
-  }, [rawClusters, timeMode, timeVal]);
+  }, [rawClusters, fromMs, activeEndMs]);
 
   const filteredCases = useMemo<FeatureCollection>(() => {
     const base = data[0] ?? empty;
     const feats = base.features.filter((f) => {
       const p = (f.properties ?? {}) as Record<string, unknown>;
-      if (timeMode === "year") {
-        const y = Number(p.first_year ?? 2021);
-        return y <= timeVal;
-      }
-      const h = Number(p.peak_hour ?? 12);
-      return h <= timeVal;
+      const t = dateToMs(`${p.first_year ?? 2021}-06-01`);
+      return t >= fromMs && t <= activeEndMs;
     });
     return { type: "FeatureCollection", features: feats };
-  }, [data, timeMode, timeVal]);
+  }, [data, fromMs, activeEndMs]);
 
   const runInspect = (
     m: maplibregl.Map | null,
@@ -307,7 +311,7 @@ export default function MapPanel({
         id: "streets",
         type: "raster",
         source: "osm",
-        paint: { "raster-saturation": -0.35, "raster-opacity": 0.92 },
+        paint: { "raster-saturation": -0.45, "raster-opacity": 0.9 },
       });
 
       for (const [name, s] of Object.entries(lineStyles)) {
@@ -317,7 +321,7 @@ export default function MapPanel({
           type: "line",
           source: cityId(name),
           layout: { "line-join": "round", "line-cap": "round", visibility: "none" },
-          paint: { "line-color": s.color, "line-width": s.width, "line-opacity": 0.85 },
+          paint: { "line-color": s.color, "line-width": s.width, "line-opacity": 0.78 },
         });
       }
 
@@ -337,7 +341,46 @@ export default function MapPanel({
         });
       }
 
+      // Clusters source: drives BOTH WebGL Heatmap AND clickable Circles
       m.addSource(cityId("clusters"), { type: "geojson", data: empty });
+
+      m.addLayer({
+        id: "city-clusters-heat",
+        type: "heatmap",
+        source: cityId("clusters"),
+        paint: {
+          "heatmap-weight": [
+            "interpolate",
+            ["linear"],
+            ["coalesce", ["get", "report_count"], 10],
+            10,
+            0.25,
+            80,
+            0.75,
+            210,
+            1.4,
+          ],
+          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 2.2],
+          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 10, 18, 13, 30, 16, 42],
+          "heatmap-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0.85, 16, 0.45],
+          "heatmap-color": [
+            "interpolate",
+            ["linear"],
+            ["heatmap-density"],
+            0,
+            "rgba(255, 255, 255, 0)",
+            0.18,
+            "rgba(254, 217, 118, 0.55)",
+            0.42,
+            "rgba(253, 141, 60, 0.78)",
+            0.7,
+            "rgba(227, 26, 28, 0.88)",
+            1,
+            "rgba(128, 0, 38, 0.96)",
+          ],
+        },
+      });
+
       m.addLayer({
         id: cityId("clusters"),
         type: "circle",
@@ -350,11 +393,11 @@ export default function MapPanel({
             ["linear"],
             ["zoom"],
             11,
-            ["interpolate", ["linear"], ["get", "report_count"], 10, 4, 200, 11],
+            ["interpolate", ["linear"], ["get", "report_count"], 10, 4, 200, 10],
             16,
-            ["interpolate", ["linear"], ["get", "report_count"], 10, 10, 200, 26],
+            ["interpolate", ["linear"], ["get", "report_count"], 10, 9, 200, 22],
           ],
-          "circle-opacity": 0.82,
+          "circle-opacity": 0.85,
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 1.6,
         },
@@ -366,14 +409,14 @@ export default function MapPanel({
         type: "fill",
         source: "inspect-ring",
         filter: ["==", "$type", "Polygon"],
-        paint: { "fill-color": "#174787", "fill-opacity": 0.14 },
+        paint: { "fill-color": "#11151c", "fill-opacity": 0.1 },
       });
       m.addLayer({
         id: "inspect-ring-line",
         type: "line",
         source: "inspect-ring",
         filter: ["==", "$type", "Polygon"],
-        paint: { "line-color": "#174787", "line-width": 2, "line-dasharray": [3, 2] },
+        paint: { "line-color": "#11151c", "line-width": 1.8, "line-dasharray": [3, 2] },
       });
 
       for (const name of cityNames) {
@@ -406,7 +449,7 @@ export default function MapPanel({
           type: "line",
           source: id,
           filter: ["==", "$type", "LineString"],
-          paint: { "line-color": color, "line-width": 4.5 },
+          paint: { "line-color": color, "line-width": 4 },
         });
         m.addLayer({
           id: id + "-point",
@@ -415,9 +458,9 @@ export default function MapPanel({
           filter: ["==", "$type", "Point"],
           paint: {
             "circle-color": color,
-            "circle-radius": 8.5,
+            "circle-radius": 8,
             "circle-stroke-color": "#ffffff",
-            "circle-stroke-width": 2.8,
+            "circle-stroke-width": 2.5,
           },
         });
         m.on("mouseenter", id + "-point", () => {
@@ -428,8 +471,7 @@ export default function MapPanel({
         });
         m.on("click", id + "-point", (e) => {
           const props = e.features?.[0]?.properties;
-          if (props)
-            popup(e.lngLat, [label, props.label].filter(Boolean).join(" · "));
+          if (props) popup(e.lngLat, [label, props.label].filter(Boolean).join(" · "));
           if (id === "cases") {
             runInspect(
               m,
@@ -441,6 +483,23 @@ export default function MapPanel({
           }
         });
       }
+
+      // Clicking anywhere in heatmap mode checks nearest OSM infrastructure too!
+      m.on("click", (e) => {
+        const hits = m.queryRenderedFeatures(e.point, {
+          layers: ["cases-point", cityId("clusters"), cityId("counters")].filter((id) =>
+            Boolean(m.getLayer(id)),
+          ),
+        });
+        if (hits.length > 0) return;
+        runInspect(
+          m,
+          e.lngLat.lng,
+          e.lngLat.lat,
+          "surface_defect",
+          `Punkt (${e.lngLat.lat.toFixed(4)}, ${e.lngLat.lng.toFixed(4)})`,
+        );
+      });
 
       setMap(m);
     });
@@ -491,11 +550,8 @@ export default function MapPanel({
         .current<FeatureCollection>("/city/map/layer/" + name + query)
         .then((fc) => {
           if (!active) return;
-          if (name === "clusters") {
-            setRawClusters(withClusterColors(fc));
-          } else {
-            src.setData(fc);
-          }
+          if (name === "clusters") setRawClusters(withClusterColors(fc));
+          else src.setData(fc);
         })
         .catch(() => active && src.setData(empty));
     };
@@ -512,7 +568,6 @@ export default function MapPanel({
     };
   }, [map, cityOn]);
 
-  // Push timeline-filtered clusters into MapLibre
   useEffect(() => {
     if (!map) return;
     map.getSource<maplibregl.GeoJSONSource>(cityId("clusters"))?.setData(filteredClusters);
@@ -530,7 +585,6 @@ export default function MapPanel({
     };
   }, [api, q]);
 
-  // Push timeline-filtered SOR points + other feature layers into MapLibre
   useEffect(() => {
     if (!map) return;
     map.getSource<maplibregl.GeoJSONSource>("cases")?.setData(filteredCases);
@@ -542,23 +596,42 @@ export default function MapPanel({
   useEffect(() => {
     if (!map || initialFocus || !data.length) return;
     const b = boundsFor(data);
-    if (!b.isEmpty()) map.fitBounds(b, { padding: 70, maxZoom: 14, duration: 0 });
+    if (!b.isEmpty()) map.fitBounds(b, { padding: 70, maxZoom: 13.5, duration: 0 });
   }, [map, data, initialFocus]);
 
+  // Toggle visibility: Heatmap vs Points cleanly!
   useEffect(() => {
     if (!map) return;
+    const inHeat = viewMode === "heatmap";
     for (const { id } of layers) {
-      const vis = selected.includes(id) ? "visible" : "none";
+      const vis = !inHeat && selected.includes(id) ? "visible" : "none";
       for (const key of [id + "-line", id + "-point"]) {
         if (map.getLayer(key)) map.setLayoutProperty(key, "visibility", vis);
       }
     }
+    const clustersEnabled = cityOn.includes("clusters");
+    if (map.getLayer("city-clusters-heat")) {
+      map.setLayoutProperty(
+        "city-clusters-heat",
+        "visibility",
+        clustersEnabled && inHeat ? "visible" : "none",
+      );
+    }
+    if (map.getLayer(cityId("clusters"))) {
+      map.setLayoutProperty(
+        cityId("clusters"),
+        "visibility",
+        clustersEnabled && !inHeat ? "visible" : "none",
+      );
+    }
     for (const name of cityNames) {
-      const vis = cityOn.includes(name) ? "visible" : "none";
+      if (name === "clusters") continue;
+      const isPointLayer = name in pointStyles;
+      const vis = cityOn.includes(name) && !(inHeat && isPointLayer) ? "visible" : "none";
       if (map.getLayer(cityId(name)))
         map.setLayoutProperty(cityId(name), "visibility", vis);
     }
-  }, [map, selected, cityOn]);
+  }, [map, selected, cityOn, viewMode]);
 
   const toggleCity = (name: string) =>
     setCityOn((c) => (c.includes(name) ? c.filter((x) => x !== name) : [...c, name]));
@@ -570,9 +643,7 @@ export default function MapPanel({
     pointStyles[layer]?.color ??
     (layer === "clusters" ? "#c8342a" : "#174787");
 
-  const minT = timeMode === "year" ? 2020 : 6;
-  const maxT = timeMode === "year" ? 2026 : 22;
-  const isFiltered = timeVal < maxT;
+  const isFiltered = dateFrom !== MIN_DATE || dateTo !== MAX_DATE || cursorPct < 100;
 
   return (
     <div className="stageEnter">
@@ -608,7 +679,7 @@ export default function MapPanel({
           <div className="mapCanvas" ref={ref} aria-label="Mapa Poznania OpenStreetMap" />
         )}
 
-        {/* Top-left compact controls */}
+        {/* Top-left compact controls: Heatmap | Punkty + Warstwy */}
         <div
           style={{
             position: "absolute",
@@ -617,8 +688,35 @@ export default function MapPanel({
             zIndex: 10,
             display: "flex",
             gap: 8,
+            flexWrap: "wrap",
+            alignItems: "center",
           }}
         >
+          <div
+            className="segmented"
+            style={{
+              background: "rgba(255,255,255,0.95)",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+            }}
+          >
+            <button
+              type="button"
+              className={viewMode === "heatmap" ? "segActive" : ""}
+              onClick={() => setViewMode("heatmap")}
+            >
+              <Flame size={13} /> Mapa ciepła
+            </button>
+            <button
+              type="button"
+              className={viewMode === "points" ? "segActive" : ""}
+              onClick={() => {
+                setViewMode("points");
+                if (!selected.includes("cases")) setSelected(["cases"]);
+              }}
+            >
+              Punkty
+            </button>
+          </div>
           <button
             type="button"
             className="btn btnSm"
@@ -640,7 +738,7 @@ export default function MapPanel({
         {layersOpen && (
           <div
             className="mapOverlayLeft"
-            style={{ top: 56, bottom: "auto", maxHeight: "calc(100% - 120px)" }}
+            style={{ top: 58, bottom: "auto", maxHeight: "calc(100% - 130px)" }}
           >
             <div
               style={{
@@ -713,9 +811,9 @@ export default function MapPanel({
           </div>
         )}
 
-        {/* MINIMAL FLOATING TIMELINE PLAYER (suwak + animacja) */}
+        {/* TIMELINE DOCK WITH DATE RANGE (Od X do Y) + PLAY ANIMATION */}
         {!noGL && (
-          <div className="mapTimelineDock" role="region" aria-label="Oś czasu zgłoszeń">
+          <div className="mapTimelineDock" role="region" aria-label="Zakres dat i oś czasu">
             <button
               type="button"
               className="iconBtn"
@@ -729,57 +827,60 @@ export default function MapPanel({
               }}
               aria-label={playing ? "Zatrzymaj animację" : "Odtwórz oś czasu"}
               onClick={() => {
-                if (!playing && timeVal >= maxT) setTimeVal(minT);
+                if (!playing && cursorPct >= 100) setCursorPct(0);
                 setPlaying((p) => !p);
               }}
             >
               {playing ? <Pause size={13} /> : <Play size={13} />}
             </button>
 
-            <div className="segmented" style={{ padding: 2, borderRadius: 999 }}>
-              <button
-                type="button"
-                style={{ padding: "3px 9px", fontSize: "0.73rem", borderRadius: 999 }}
-                className={timeMode === "year" ? "segActive" : ""}
-                onClick={() => switchTimeMode("year")}
-              >
-                Lata
-              </button>
-              <button
-                type="button"
-                style={{ padding: "3px 9px", fontSize: "0.73rem", borderRadius: 999 }}
-                className={timeMode === "hour" ? "segActive" : ""}
-                onClick={() => switchTimeMode("hour")}
-              >
-                Godziny
-              </button>
-            </div>
+            <input
+              type="date"
+              aria-label="Data od"
+              value={dateFrom}
+              min={MIN_DATE}
+              max={dateTo}
+              style={{ padding: "4px 7px", fontSize: "0.74rem", borderRadius: 6 }}
+              onChange={(e) => {
+                setPlaying(false);
+                if (e.target.value) setDateFrom(e.target.value);
+              }}
+            />
 
             <input
               type="range"
-              min={minT}
-              max={maxT}
-              step={1}
-              value={timeVal}
-              aria-label="Zakres osi czasu"
+              min={0}
+              max={100}
+              step={2}
+              value={cursorPct}
+              aria-label="Postęp w wybranym zakresie dat"
               onChange={(e) => {
                 setPlaying(false);
-                setTimeVal(Number(e.target.value));
+                setCursorPct(Number(e.target.value));
+              }}
+            />
+
+            <input
+              type="date"
+              aria-label="Data do"
+              value={dateTo}
+              min={dateFrom}
+              max={MAX_DATE}
+              style={{ padding: "4px 7px", fontSize: "0.74rem", borderRadius: 6 }}
+              onChange={(e) => {
+                setPlaying(false);
+                if (e.target.value) {
+                  setDateTo(e.target.value);
+                  setCursorPct(100);
+                }
               }}
             />
 
             <span
               className="mono"
-              style={{ fontSize: "0.78rem", fontWeight: 600, minWidth: 68, textAlign: "right" }}
+              style={{ fontSize: "0.73rem", color: "var(--ink-secondary)", whiteSpace: "nowrap" }}
             >
-              {timeMode === "year" ? `do ${timeVal}` : `do ${String(timeVal).padStart(2, "0")}:00`}
-            </span>
-
-            <span
-              className="mono"
-              style={{ fontSize: "0.72rem", color: "var(--ink-muted)", whiteSpace: "nowrap" }}
-            >
-              {filteredClusters.features.length} pkt
+              {cursorPct < 100 ? activeEndIso : `${filteredClusters.features.length} skupisk`}
             </span>
 
             {isFiltered && (
@@ -787,11 +888,13 @@ export default function MapPanel({
                 type="button"
                 className="iconBtn"
                 style={{ width: 26, height: 26, borderRadius: "50%" }}
-                title="Pokaż wszystkie"
-                aria-label="Resetuj oś czasu"
+                title="Pełny zakres dat"
+                aria-label="Resetuj daty"
                 onClick={() => {
                   setPlaying(false);
-                  setTimeVal(maxT);
+                  setDateFrom(MIN_DATE);
+                  setDateTo(MAX_DATE);
+                  setCursorPct(100);
                 }}
               >
                 <RotateCcw size={12} />

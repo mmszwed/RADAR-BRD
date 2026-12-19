@@ -998,6 +998,351 @@ input[type="checkbox"] {
 }
 
 /* =========================================================
+   /v2 — SMART CITY POZNAŃ OPERATIONAL DESIGN SYSTEM
+   ========================================================= */
+
+.v2Shell {
+  --pzn-blue: #005ca9;
+  --pzn-blue-dark: #00447e;
+  --pzn-blue-soft: #eaf3fb;
+  --pzn-navy: #0f253c;
+  --pzn-bg: #f3f6f9;
+  --pzn-border: #d7e1ea;
+  --pzn-red: #d32f2f;
+  --pzn-green: #1b7f4b;
+  --pzn-amber: #d97706;
+
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--pzn-bg);
+  color: var(--pzn-navy);
+  overflow: hidden;
+}
+
+.v2Shell.v2Contrast {
+  --pzn-blue: #000000;
+  --pzn-blue-dark: #000000;
+  --pzn-blue-soft: #fff700;
+  --pzn-navy: #000000;
+  --pzn-bg: #ffffff;
+  --pzn-border: #000000;
+}
+
+.v2Topbar {
+  height: 52px;
+  flex-shrink: 0;
+  background: var(--pzn-blue);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  gap: 16px;
+}
+
+.v2StatStrip {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.v2StatCell {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 0 14px;
+  height: 100%;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.v2StatCell strong {
+  color: #ffffff;
+}
+
+.v2StatCell:last-child {
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 1120px) {
+  .v2StatStrip {
+    display: none;
+  }
+}
+
+.v2Body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(430px, 1fr);
+}
+
+@media (max-width: 980px) {
+  .v2Shell {
+    height: auto;
+    overflow: visible;
+  }
+  .v2Body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.v2MapPane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+  background: #e9eff5;
+}
+
+.v2MapFooter {
+  height: 48px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-top: 1px solid var(--pzn-border);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2MapFooter input[type="range"] {
+  accent-color: var(--pzn-blue);
+  flex: 1;
+  min-width: 80px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.v2MapFooter input[type="date"] {
+  border: 1px solid var(--pzn-border);
+  border-radius: 4px;
+  padding: 4px 7px;
+  font-size: 0.75rem;
+  font-family: var(--font-mono), monospace;
+  color: var(--pzn-navy);
+}
+
+.v2Panel {
+  border-left: 1px solid var(--pzn-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #ffffff;
+}
+
+.v2Tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--pzn-border);
+  background: var(--pzn-bg);
+  flex-shrink: 0;
+}
+
+.v2Tab {
+  height: 44px;
+  border: 0;
+  border-right: 1px solid var(--pzn-border);
+  background: transparent;
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: #4f6478;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  transition: color 300ms var(--ease), background-color 300ms var(--ease);
+}
+
+.v2Tab:last-child {
+  border-right: 0;
+}
+
+.v2Tab:hover {
+  color: var(--pzn-blue);
+  background: #eaf1f8;
+}
+
+.v2TabActive {
+  color: var(--pzn-blue);
+  background: #ffffff;
+}
+
+.v2TabActive::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--pzn-blue);
+}
+
+.v2Scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.v2Row {
+  width: 100%;
+  text-align: left;
+  padding: 13px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--pzn-border);
+  border-left: 4px solid transparent;
+  background: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  transition: background-color 300ms var(--ease), border-color 300ms var(--ease);
+}
+
+.v2Row:hover {
+  background: var(--pzn-bg);
+}
+
+.v2RowActive {
+  background: var(--pzn-blue-soft);
+  border-left-color: var(--pzn-blue);
+}
+
+.v2Btn {
+  height: 33px;
+  padding: 0 12px;
+  border: 1px solid var(--pzn-border);
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--pzn-navy);
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 300ms var(--ease);
+}
+
+.v2Btn:hover:not(:disabled) {
+  border-color: var(--pzn-blue);
+  color: var(--pzn-blue);
+  background: var(--pzn-blue-soft);
+}
+
+.v2Btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v2BtnSolid {
+  background: var(--pzn-blue);
+  border-color: var(--pzn-blue);
+  color: #ffffff;
+}
+
+.v2BtnSolid:hover:not(:disabled) {
+  background: var(--pzn-blue-dark);
+  border-color: var(--pzn-blue-dark);
+  color: #ffffff;
+}
+
+.v2BtnTop {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.77rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 300ms var(--ease);
+}
+
+.v2BtnTop:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.v2BtnDanger {
+  border-color: var(--pzn-red);
+  color: var(--pzn-red);
+  background: #ffffff;
+}
+
+.v2BtnDanger:hover:not(:disabled) {
+  background: var(--pzn-red);
+  color: #ffffff;
+}
+
+.v2Tag {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--pzn-border);
+  color: #374b60;
+  background: var(--pzn-bg);
+}
+
+.v2TagRed {
+  border-color: #f3b4b4;
+  color: var(--pzn-red);
+  background: #fdecec;
+}
+
+.v2TagSolid {
+  border-color: var(--pzn-green);
+  color: #ffffff;
+  background: var(--pzn-green);
+}
+
+.v2GisFloating {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 330px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 76px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--pzn-blue);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(15, 37, 60, 0.16);
+  z-index: 12;
+  animation: slideInRight 300ms var(--ease) both;
+}
+
+.v2StepBar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.v2StepDot {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #6b7f94;
+  padding-top: 6px;
+  border-top: 3px solid var(--pzn-border);
+}
+
+.v2StepDotDone {
+  color: var(--pzn-blue);
+  border-top-color: var(--pzn-blue);
+}
+
+/* =========================================================
    MASTER-DETAIL DECISION INBOX (STAGE 03)
    ========================================================= */
 
