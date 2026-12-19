@@ -38,9 +38,39 @@ async def complete(messages: list[dict]) -> str:
 ```
 W implementacji reutilizuj klienta, sprawdzaj shape odpowiedzi, zamień wyjątki na bezpieczne kody. Retry dla timeout/429/5xx z jitterem i szacunkiem dla Retry-After (max 3 próby), nie dla 401/403/400. Obsłuż limit długości i zużycie tokenów z usage, jeśli dostępne. Wstępny smoke test syntetycznym tekstem, sprawdzenie uprawnień, czasu i możliwości endpointu. Nigdy nie testuj na prywatnej dokumentacji poza autoryzowanym środowiskiem.
 
+## Etap 0 — słownik i reguły przed LLM (v3, F11)
+
+Cel: algorytm robi większość pracy, a Bielik tylko przypadki niepewne. Mniej wywołań, mniej tokenów, wynik powtarzalny i testowalny bez sieci.
+
+1. **Normalizacja:** małe litery, usunięcie polskich znaków przy zachowaniu długości tekstu, żeby pozycje dopasowań wskazywały cytat w oryginale.
+2. **Słownik wzorców** (rdzenie słów jako regex, wersjonowany `ruleset_version`): tryb (konstrukcje silne „spadł z roweru”, słabe „rower”), druga strona, mechanizm (priorytet: potrącenie > upadek w pojeździe > zderzenie > potknięcie > upadek), 16 kodów przyczyn (TOROWISKO, NAWIERZCHNIA, KRAWEZNIK, SLISKO, WYMUSZENIE, SKRECAJACY_POJAZD, OTWARTE_DRZWI, PREDKOSC, WTARGNIECIE_PIESZEGO, JAZDA_CHODNIKIEM, PRZESZKODA, HAMOWANIE_KM, ZLE_OSWIETLENIE, CZERWONE_SWIATLO, OGRANICZONA_WIDOCZNOSC, NIEUWAGA), typ miejsca, warunki, kask, alkohol, ciężkość.
+3. **Negacje:** okno przed słowem („nie stwierdzono złamania”, ucinane na granicy zdania i słowach „ale”, „jednak”) oraz zapis po słowie („LOC neg.”, „Kask: nie”, „złamanie (-)”).
+4. **Gazeter ulic:** nazwy z OSM i oficjalnej listy ulic Poznania; dopasowanie tylko przy wielkiej literze w oryginale i słowie wskazującym miejsce („ul.”, „na”, „przy”, „rondo”). Dzięki temu „Polna” nie myli się z „polna droga”. Adres zamieszkania lub szpitala nadal nie jest miejscem zdarzenia.
+5. **Wynik:** pola + dosłowny cytat dowodu (ten sam walidator co dla LLM) + lista `llm_reasons`. LLM jest wołany tylko, gdy lista nie jest pusta: brak trybu, brak mechanizmu, kilka konkurencyjnych pojazdów, więcej niż 2 przyczyny, potrącenie bez sprawcy.
+6. **Gdy LLM jest potrzebny:** wysyłamy tylko brakujące pola z wynikiem reguł jako kontekstem. Przy zgodności reguły i LLM pole jest pewne; przy rozbieżności idzie do analityka. To zastępuje „pewność” deklarowaną przez model.
+
+**Zgłoszenia mieszkańców (F13):** krok 1 to kategoria aplikacji (publiczny format Smart City ma tylko kategorię, więc filtr kończy się tutaj, bez LLM), krok 2 to słowa kluczowe i 16 kodów problemów (SYGNALIZACJA_AWARIA, KROTKIE_ZIELONE, PORZUCONA_HULAJNOGA, ZASTAWIONY_CHODNIK, BRAK_PRZEJSCIA, NIEBEZPIECZNE_PRZEJSCIE, PREDKOSC, WIDOCZNOSC, TOROWISKO, PRZYSTANEK, OSWIETLENIE, ZNAK, SLISKO, KRAWEZNIK, NAWIERZCHNIA_ROWEROWA, DZIURA; bez negacji, bo „nie działa” to problem), krok 3 to LLM dla niepewnych. Format odpowiedzi: `transportowe`, `tryb`, `problem`, `typ (usterka/zagrożenie)`, `pilne`, `cytat`.
+
+**Wynik prototypu na danych syntetycznych różnych autorów** (100 notatek SOR w 10 stylach, 120 zgłoszeń):
+
+| Miara | Wynik |
+|---|---|
+| Notatki rozwiązane bez LLM | 89% (na 1 500 notatkach jednego generatora: 96%) |
+| Tryb / mechanizm / druga strona | 88% / 96% / 86% |
+| Przyczyny | precyzja 90%, czułość 82% |
+| Ulica / typ miejsca / kask / ciężkość | 83% / 82% / 100% / 97% |
+| Filtr transportowy zgłoszeń | trafność 96% (precyzja 100%, czułość 94%) |
+| Kod problemu w zgłoszeniu | 88% |
+| Zgłoszenia rozwiązane bez LLM | 92% |
+
+Zastrzeżenia: słownik strojono na tych samych zbiorach, więc wynik jest zawyżony. Najsłabszy styl to negacje bez nazwy pojazdu („nie był potrącony, upadł sam”): tryb 30%, ale te przypadki trafiają do LLM. Obowiązuje ocena na niezależnym gold secie (T15) przez istniejące `app.quality`.
+
+**Szacunek kosztu:** pełna ekstrakcja LLM to ok. 830 tokenów na notatkę (instrukcja i schemat ok. 600, notatka ok. 80, odpowiedź ok. 150). Przy regułach do LLM trafia ok. 10% notatek, co daje ok. 9 razy mniej wywołań. Wysyłanie tylko brakujących pól daje ok. 15–20 razy mniej tokenów. Dalsze kroki do pomiaru: stały prompt systemowy (cache, jeśli PCSS go obsługuje), grupowanie kilku notatek w jednym wywołaniu. Liczby to szacunek do potwierdzenia pomiarem `usage` z PCSS.
+
 ## Pipeline
 1. Pogrupuj notatki po source_case_key; zachowaj daty, source_ref i typ raportu.
 2. Usuń niepotrzebne PII w kontrolowanej strefie, sprawdź status dopuszczenia. Nie wysyłaj narodowości i niepotrzebnych danych.
+2a. Uruchom Etap 0 (reguły). Gdy `llm_reasons` jest puste, wynik reguł idzie wprost do walidacji (krok 5–6) i kolejki analityka jak wynik modelu.
 3. Dla długiej historii: porcjuj po granicach notatek, nie ucinaj arbitralnie; ekstrakcja fragmentów i deterministyczne łączenie z obsługą sprzeczności, późniejsze/revised raporty nie nadpisują po cichu wcześniejszych.
 4. Wymuś tekst JSON według contracts/medical-extraction.schema.json. Nie generuj diagnoz, kodów, przyczyn ani miejsc, których nie zapisano.
 5. Parsowanie JSON i Pydantic/JSON Schema; waliduj enum, zakres, referencje i fragment dowodu. Reject unknown keys. Opcjonalnie jedna próba poprawy formatu bez dodawania faktów, potem review. Nigdy nie stosuj eval.

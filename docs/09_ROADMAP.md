@@ -1,5 +1,8 @@
 # Roadmapa poza hackathonem
 
+## Przesunięte do hackathonu (P1, v3)
+Rozpoznanie 19.12.2026 potwierdziło publiczną dostępność danych, więc część etapu 2 przechodzi do P1 (T19–T23): import publicznych zgłoszeń Smart City (format bez treści), warstwy OSM i ZTM GTFS do kontroli „czy już istnieje”, liczniki rowerowe jako częściowy mianownik ekspozycji, tabela adresatów z historii zgłoszeń. Opis: [11_ZRODLA_DANYCH.md](11_ZRODLA_DANYCH.md). Dostęp do treści zgłoszeń, zwrot statusu do aplikacji i dzienniki statusów nadal wymagają uzgodnienia z miastem.
+
 ## Etap 1 — pilotaż instytucjonalny
 Dostęp do rzeczywistych, cyklicznych danych SOR; uzgodnienie z IOD/dostawcą, lokalizacje zdarzeń, walidacja medyczna, katalog działań uzgodniony z ZDM, workflow i pomiar czasu pracy.
 ## Etap 2 — enrichery i kolejne collectory

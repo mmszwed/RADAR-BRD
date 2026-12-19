@@ -82,9 +82,21 @@ npm run build
 
 Lokalne pytest bez RADAR_TEST_DB=1 pomija testy wymagające migrowanego PostGIS. Pełny odbiór wykonuje je na prawdziwej bazie. Do oceny na oznaczonych danych służy python -m app.quality GOLD.jsonl PREDICTIONS.jsonl uruchamiane w strefie ograniczonej. Każdy wiersz ma strukturę kontraktu, z tym samym case_ref w parze plików. Wynik zawiera TP, FP, FN, precision, recall, F1 i liczbę nieznanych wartości per pole, oddzielnie dla statusów urazu.
 
+## Kierunek v3 (plan, jeszcze bez kodu)
+
+Kolejny etap łączy urazy z SOR ze zgłoszeniami mieszkańców ze Smart City Poznań. Elementy planu:
+- słownik i reguły rozwiązujące ok. 9 na 10 notatek bez LLM;
+- filtr spraw transportowych;
+- sprawdzanie na mapie, czy proponowany element już istnieje;
+- dwa strumienie spraw: usterka i wniosek o zmianę.
+
+Zakres i kryteria: F11–F16 w [PRD](docs/01_PRD.md), zadania T19–T24 w [TASKS.md](TASKS.md), decyzje v3 w [10_DECISIONS.md](docs/10_DECISIONS.md).
+
 ## Dokumentacja i granice wdrożenia
 
 [Zadania](TASKS.md) · [Checkpointy](CHECKPOINTS.md) · [Postęp i wyniki](PROGRESS.md) · [Decyzje implementacyjne](docs/10_DECISIONS.md)
+
+[Źródła danych](docs/11_ZRODLA_DANYCH.md) · [Analiza przyczyn](docs/12_ANALIZA_PRZYCZYN.md)
 
 [PRD](docs/01_PRD.md) · [Architektura](docs/02_ARCHITECTURE.md) · [Dane](docs/03_DATA_MODEL.md) · [LLM](docs/04_LLM.md) · [API](docs/05_API.md) · [UX](docs/06_UX_WORKFLOW.md) · [Implementacja](docs/07_IMPLEMENTATION.md) · [Bezpieczeństwo](docs/08_SECURITY_QUALITY.md) · [Roadmapa](docs/09_ROADMAP.md)
 

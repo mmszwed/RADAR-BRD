@@ -34,6 +34,7 @@ A backend/SRE: compose, migrations, jobs, auth, API i integracja. B AI/data: eks
 - Przycisk działa, stany loading/empty/error i komunikaty po polsku; brak martwych przycisków.
 - Testy i lint przechodzą; migracje na pustej bazie; README zna ograniczenia.
 ## 8. Demo 3 min
+Wariant v3 (po T19–T23): 1) zgłoszenie „koło wpadło w szyny” i notatka SOR z tej samej okolicy; 2) filtr: zgłoszenie o śmieciach odpada, o szynach zostaje, reguły wypełniły pola bez LLM (pokazać cytaty); 3) mapa: droga rowerowa jest, przejazd przez tory jest; 4) system nie proponuje drogi rowerowej, tylko wypełnienie rowków i audyt przejazdu; 5) wniosek → zatwierdź → DOCX. Wariant bazowy P0:
 1. Pokaz problemu: opisowe notatki SOR, zanonimizowane/syntetyczne przykłady.
 2. Import i wynik Bielika: realna strukturyzacja, negacja/brak danych, mierniki jakości.
 3. Wybierz dominujący problem: pokaż liczbę, źródła, mapę tylko jeśli zlokalizowano zdarzenie, niezależne dane infrastruktury.

@@ -10,13 +10,17 @@ UI po polsku, jasny motyw, duże fonty, wysoki kontrast, responsywność i klawi
 5. **Źródła i jakość:** import, postęp, alerty o brakach, walidacja tylko dla uprawnionego analityka, tabela jakości pól. W trybie miasta nie pokazuj notatek.
 6. **Mapa:** 2D domyślnie, 3D opcjonalne H3, prosta legenda, filtry okres, pojazd, problem, obszar. Wartości przedstawiają liczby/dostępne dane, nie domyślnie ryzyko. Osobna warstwa danych demonstracyjnych z widocznym oznaczeniem.
 
+## Skrzynka urzędnika (v3, P1)
+Dwie zakładki: **Usterki** (krótkie zgłoszenia do ZDM/ZTM z liczbą zgłoszeń i adresatem z reguły; zatwierdzanie zbiorcze „zatwierdź 14 usterek”) i **Wnioski** (pełne sprawy F08). Karta sprawy pokazuje w jednym wierszu: urazy SOR · zgłoszenia mieszkańców · (policja, jeśli dostępna), a pod spodem „Na mapie: droga rowerowa JEST, przejazd przez torowisko JEST” oraz odrzucony wariant z powodem („nowa droga rowerowa — już istnieje”). Pola z reguł i z LLM mają ten sam podgląd dowodu; źródło (reguła/LLM/analityk) jest widoczne.
+
 ## Wniosek (szablon)
 - Tytuł / temat / numer sprawy / data, adresat (zweryfikowana jednostka lub do ustalenia).
 - Lokalizacja: jawnie nieustalona, jeśli brak; w takim wypadku wniosek ogólnomiejski lub o weryfikację, nie o naprawę wymyślonej ulicy.
 - Problem: krótkie streszczenie, okres, zakres danych.
 - Podstawa: tabela liczba przypadków, potwierdzone urazy, okoliczności, pokrycie danych; źródła i data snapshotu.
 - Wniosek: konkretne działanie, zakres, proponowany odpowiedzialny, ewentualny termin wyłącznie z danych lub jako pole do ustalenia.
-- Uzasadnienie wyboru i alternatywy (dlaczego słabsze).
+- Stan infrastruktury z mapy (co jest, źródło i data warstwy) oraz działania w trzech horyzontach: od ręki / zmiana organizacji ruchu / przebudowa.
+- Uzasadnienie wyboru i alternatywy (dlaczego słabsze, w tym „już istnieje”).
 - Ograniczenia: liczebności SOR nie stanowią pełnej statystyki wypadków, bez dowodu nie deklaruj przyczyny.
 - Miejsce na podpis, data akceptacji po stronie urzędu. DOCX editable, opcjonalny PDF. Bez fikcyjnej podstawy prawnej.
 

@@ -50,5 +50,21 @@ Przykład syntetyczny: `RTG nadgarstka: złamanie kości promieniowej. Brak zwic
 - Wyszukiwanie skupisk MVP: grupuj po zatwierdzonym miejscu/dzielnicy lub siatce H3/komórkach przestrzennych, min n konfigurowalne. Poza geolokalizacją grupuj typ problemu. Proste progi i ranking liczebności, nie obiecuj istotności statystycznej.
 - Zgłoszenie mieszkańca nie jest przypadkiem SOR. Można je zestawiać jako niezależne źródło dowodów, nie sumować jako wypadki.
 
+## Rozszerzenie v3: zgłoszenia, sygnały i warunki katalogu (projekt, bez migracji)
+
+Projekt tabel dla F11–F16. Wdrożenie przez nową migrację Alembic; istniejące tabele pozostają bez zmian.
+
+| Tabela | Pola kluczowe |
+|---|---|
+| city.reports (rozszerzenie) | source (smart_city/portal), source_report_key unikat w źródle, category, subcategory, handled_by nullable, district nullable, support_count, reported_at, transport_filter (yes/no/uncertain), filter_step (category/keywords/llm), filter_reason, problem_code nullable, report_kind (fault/hazard/other) |
+| city.signals | wspólny widok do liczenia: source (sor/report/police), source_ref opaque, date_bucket, location_id nullable, precision, mode (bike/scooter/pedestrian/tram/bus/car/other), kind (injury/hazard/fault), problem_code, severity nullable |
+| city.infrastructure (bez zmian) | category zgodna z warunkami katalogu: bike_path, crossing, traffic_signals, tram_crossing, stop, traffic_calming, speed_camera, lighting |
+| city.routing_rules | category, subcategory, unit, share, source (historia zgłoszeń), version; tylko propozycja, adresata potwierdza urzędnik |
+| restricted.rule_extractions | case_id, input_hash, ruleset_version, fields_jsonb, evidence_jsonb, llm_reasons array, status; LLM wołany tylko gdy llm_reasons niepuste |
+
+Katalog działań dostaje warunek infrastrukturalny w `applicable_conditions`: `{"check": "bike_path", "radius_m": 50, "if_missing": "ACTION_A", "if_present": "ACTION_B"}`. Wynik sprawdzenia (jest/nie ma, źródło, data warstwy) trafia do snapshotu dowodów sprawy.
+
+Reguła liczenia pozostaje bez zmian: sygnały ze zgłoszeń są osobną liczbą. Nie sumuje się ich z przypadkami SOR.
+
 ## Rankingi i uzasadnienie
 Grupuj przypadki wg pojazdu, okresu, udokumentowanego mechanizmu i okoliczności. Licz unikalne przypadki, udział z jawnie wskazanym mianownikiem, missingness i źródła. Główny problem = najwyższy transparentny priorytet w danym zakresie (nie dowód przyczyny); inne problemy i działania pokaż jako słabsze wraz z powodem. Katalog działań dopasowuje reguły. W MVP score = wagi konfigurowalne × ocenione składniki (skala 0–1) z jawnym rozbiciem; najpierw wymagane warunki wykonalności. Brak wiarygodnych danych kosztowych/skuteczności oznacz jako brak, nie generuj liczby. Można rankować jakościowo wg bezpośredniości związku, kompletności danych i wykonalności; nie udawaj zweryfikowanego modelu redukcji wypadków.

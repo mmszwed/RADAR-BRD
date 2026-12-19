@@ -28,16 +28,23 @@ flowchart TD
   A[CSV SOR / dopuszczone opisy badań] --> B[Import + kontrola jakości]
   B --> C[(Strefa medyczna / ograniczony dostęp)]
   C --> D[Worker ekstrakcji]
-  D --> E[PCSS Bielik]
+  D --> R[Etap 0: słownik i reguły z cytatem]
+  R -->|pewne| F
+  R -->|niepewne| E[PCSS Bielik]
   E --> F[Walidacja JSON + reguły dowodów]
   F -->|niepewne| G[Weryfikacja uprawnionego analityka]
   F --> H[Ustrukturyzowane fakty]
   G --> H
   H --> I[Agregacje w Postgres]
-  J[Dane infrastrukturalne i zgłoszenia] --> K[PostGIS / geolokalizacja]
+  S[Zgłoszenia Smart City] --> SA[Adapter: bez danych zgłaszającego]
+  SA --> SF[Filtr transportowy: kategoria → słowa → LLM]
+  SF --> K
+  J[Infrastruktura OSM / GTFS / utrudnienia] --> K[PostGIS / geolokalizacja]
   K --> I
+  J --> X[Kontrola: czy element już istnieje]
+  X --> L
   I --> L[Silnik decyzji + katalog działań]
-  L --> M[Generator spraw i dokumentów]
+  L --> M[Generator spraw: usterka albo wniosek]
   M --> N[Panel urzędnika: weryfikacja, podpis i eksport]
   N --> O[Rejestr interwencji / ocena efektu]
   I --> P[Widok publiczny: tylko bezpieczne agregaty]
@@ -45,6 +52,8 @@ flowchart TD
 
 ## Moduły backendu
 - ingestion: source adapters, import CSV i raport, idempotency hash, walidacja, mapowanie.
+- rules (v3): słownik wzorców, okno negacji, gazeter ulic Poznania; zwraca pola z cytatem i listę powodów do LLM. Deterministyczny, bez sieci, testowalny bez klucza.
+- residents (v3): adapter Smart City, filtr transportowy, łączenie duplikatów (to samo miejsce i problem), tabela routingu adresatów.
 - medical: ekstrakcja LLM i kontrola zgodności, normalizacja taksonomii, wersjonowanie źródeł.
 - analytics: SQL agregacji, liczebności i pokrycie danych; bez generowania liczb przez LLM.
 - geospatial: geokodowanie tylko miejsca zdarzenia z dozwolonego źródła, dokładność, warstwy publiczne; bez automatycznego wysyłania opisów do geokoderów zewnętrznych.
