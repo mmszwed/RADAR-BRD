@@ -5,12 +5,10 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Geometry, GeoJsonProperties } from "geojson";
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Crosshair,
   Layers,
   LocateFixed,
   MapPin,
+  X,
 } from "lucide-react";
 import type { Api } from "./api";
 import MapCheck, { type CheckResult, type CheckState } from "./MapCheck";
@@ -18,7 +16,7 @@ import MapCheck, { type CheckResult, type CheckState } from "./MapCheck";
 const city = { center: [16.925, 52.407] as [number, number], zoom: 12.6 };
 
 const layers = [
-  { id: "cases", label: "Przypadki SOR (strefa)", color: "#5e35d1" },
+  { id: "cases", label: "Przypadki SOR", color: "#5e35d1" },
   { id: "infrastructure", label: "Infrastruktura zbioru", color: "#174787" },
   { id: "reports", label: "Zgłoszenia z portalu", color: "#c2740a" },
   { id: "works", label: "Remonty", color: "#675196" },
@@ -30,7 +28,7 @@ const denseLayers = ["crossing", "signal", "calming", "tram_crossing"];
 const denseMinZoom = 13;
 
 const lineStyles: Record<string, { color: string; width: number }> = {
-  districts: { color: "#9da3ae", width: 1.1 },
+  districts: { color: "#8c939e", width: 1 },
   cycleway: { color: "#0f7650", width: 2.8 },
   tram: { color: "#2d3440", width: 2.4 },
 };
@@ -53,34 +51,10 @@ const cityNames = [
 ];
 
 const QUICK_SPOTS = [
-  {
-    name: "Most Teatralny",
-    sub: "Torowisko · 5 SOR · sygnalizacja 2 m",
-    lat: 52.4098,
-    lon: 16.9129,
-    problem: "tram_tracks",
-  },
-  {
-    name: "Święty Marcin 33",
-    sub: "212 zgłoszeń · 7 SOR · przejście 31 m",
-    lat: 52.4077,
-    lon: 16.9234,
-    problem: "vehicle_on_sidewalk",
-  },
-  {
-    name: "Rondo Kaponiera",
-    sub: "64 zgłoszenia · 3 SOR",
-    lat: 52.4075,
-    lon: 16.91214,
-    problem: "signal_fault",
-  },
-  {
-    name: "Szamarzewskiego 42",
-    sub: "50 zgłoszeń · 4 SOR",
-    lat: 52.41138,
-    lon: 16.89609,
-    problem: "surface_defect",
-  },
+  { name: "Most Teatralny", lat: 52.4098, lon: 16.9129, problem: "tram_tracks" },
+  { name: "Święty Marcin 33", lat: 52.4077, lon: 16.9234, problem: "vehicle_on_sidewalk" },
+  { name: "Rondo Kaponiera", lat: 52.4075, lon: 16.91214, problem: "signal_fault" },
+  { name: "Szamarzewskiego 42", lat: 52.41138, lon: 16.89609, problem: "surface_defect" },
 ];
 
 function makeCircleGeoJson(lon: number, lat: number, radiusM = 100): FeatureCollection {
@@ -96,16 +70,8 @@ function makeCircleGeoJson(lon: number, lat: number, radiusM = 100): FeatureColl
   return {
     type: "FeatureCollection",
     features: [
-      {
-        type: "Feature",
-        geometry: { type: "Polygon", coordinates: [coords] },
-        properties: {},
-      },
-      {
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [lon, lat] },
-        properties: {},
-      },
+      { type: "Feature", geometry: { type: "Polygon", coordinates: [coords] }, properties: {} },
+      { type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: {} },
     ],
   };
 }
@@ -180,13 +146,12 @@ function boundsFor(data: FeatureCollection[]) {
 export default function MapPanel({
   api,
   q,
-  unknown,
   initialFocus,
   onGoToInbox,
 }: {
   api: Api;
   q: string;
-  unknown: number;
+  unknown?: number;
   initialFocus?: { lat: number; lon: number; label: string; problem?: string } | null;
   onGoToInbox?: () => void;
 }) {
@@ -194,18 +159,13 @@ export default function MapPanel({
   const apiRef = useRef(api);
   const checkSeq = useRef(0);
   const [map, setMap] = useState<maplibregl.Map | null>(null);
-  const [deckOpen, setDeckOpen] = useState(true);
+  const [layersOpen, setLayersOpen] = useState(false);
   const [selected, setSelected] = useState(layers.map((l) => l.id));
-  const [cityOn, setCityOn] = useState<string[]>([
-    ...defaultCity,
-    "crossing",
-    "signal",
-  ]);
+  const [cityOn, setCityOn] = useState<string[]>([...defaultCity, "crossing", "signal"]);
   const [cityMeta, setCityMeta] = useState<CityLayer[]>([]);
   const [zoomOut, setZoomOut] = useState(false);
   const [check, setCheck] = useState<CheckState | null>(null);
   const [data, setData] = useState<FeatureCollection[]>([]);
-  const [offline, setOffline] = useState(false);
   const [noGL, setNoGL] = useState(false);
 
   useEffect(() => {
@@ -222,32 +182,19 @@ export default function MapPanel({
   ) => {
     const seq = ++checkSeq.current;
     if (m) {
-      const ring = m.getSource<maplibregl.GeoJSONSource>("inspect-ring");
-      ring?.setData(makeCircleGeoJson(lng, lat, 100));
-      if (fly) {
-        m.flyTo({ center: [lng, lat], zoom: 15.6, duration: 650 });
-      }
+      m.getSource<maplibregl.GeoJSONSource>("inspect-ring")?.setData(
+        makeCircleGeoJson(lng, lat, 100),
+      );
+      if (fly) m.flyTo({ center: [lng, lat], zoom: 15.6, duration: 600 });
     }
-    setCheck({
-      title,
-      coords: { lat, lon: lng },
-      loading: true,
-      error: "",
-      result: null,
-    });
+    setCheck({ title, coords: { lat, lon: lng }, loading: true, error: "", result: null });
     apiRef
       .current<CheckResult>(
         `/city/map/check?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&problem=${encodeURIComponent(problem)}`,
       )
       .then((result) => {
         if (seq === checkSeq.current)
-          setCheck({
-            title,
-            coords: { lat, lon: lng },
-            loading: false,
-            error: "",
-            result,
-          });
+          setCheck({ title, coords: { lat, lon: lng }, loading: false, error: "", result });
       })
       .catch((e: Error) => {
         if (seq === checkSeq.current)
@@ -271,18 +218,15 @@ export default function MapPanel({
         minZoom: 10,
         maxZoom: 19,
         attributionControl: {
-          compact: true,
-          customAttribution: "© OpenStreetMap · CARTO · Miasto Poznań",
+          compact: false,
+          customAttribution:
+            '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>',
         },
         style: {
           version: 8,
           sources: {},
           layers: [
-            {
-              id: "background",
-              type: "background",
-              paint: { "background-color": "#efede7" },
-            },
+            { id: "background", type: "background", paint: { "background-color": "#efede7" } },
           ],
         },
       });
@@ -291,36 +235,26 @@ export default function MapPanel({
       return;
     }
 
-    m.addControl(
-      new maplibregl.NavigationControl({ showCompass: false }),
-      "bottom-right",
-    );
+    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     m.addControl(new maplibregl.ScaleControl({ maxWidth: 100 }), "bottom-left");
-
-    m.on("error", (event) => {
-      if ("sourceId" in event && event.sourceId === "basemap") setOffline(true);
-    });
 
     const popup = (lngLat: maplibregl.LngLatLike, text: string) => {
       if (text) new maplibregl.Popup({ offset: 12 }).setLngLat(lngLat).setText(text).addTo(m);
     };
 
     m.on("load", () => {
-      // Clean editorial monochrome light basemap (CARTO Positron)
-      m.addSource("basemap", {
+      // 100% Open Source OpenStreetMap tiles (zero API keys)
+      m.addSource("osm", {
         type: "raster",
-        tiles: [
-          "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
-          "https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
-        ],
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
         tileSize: 256,
         maxzoom: 19,
       });
       m.addLayer({
         id: "streets",
         type: "raster",
-        source: "basemap",
-        paint: { "raster-opacity": 0.94 },
+        source: "osm",
+        paint: { "raster-saturation": -0.35, "raster-opacity": 0.92 },
       });
 
       for (const [name, s] of Object.entries(lineStyles)) {
@@ -367,31 +301,26 @@ export default function MapPanel({
             16,
             ["interpolate", ["linear"], ["get", "report_count"], 10, 10, 200, 26],
           ],
-          "circle-opacity": 0.8,
+          "circle-opacity": 0.82,
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 1.6,
         },
       });
 
-      // Verification radius ring layer
       m.addSource("inspect-ring", { type: "geojson", data: empty });
       m.addLayer({
         id: "inspect-ring-fill",
         type: "fill",
         source: "inspect-ring",
         filter: ["==", "$type", "Polygon"],
-        paint: { "fill-color": "#174787", "fill-opacity": 0.11 },
+        paint: { "fill-color": "#174787", "fill-opacity": 0.14 },
       });
       m.addLayer({
         id: "inspect-ring-line",
         type: "line",
         source: "inspect-ring",
         filter: ["==", "$type", "Polygon"],
-        paint: {
-          "line-color": "#174787",
-          "line-width": 2,
-          "line-dasharray": [3, 2],
-        },
+        paint: { "line-color": "#174787", "line-width": 2, "line-dasharray": [3, 2] },
       });
 
       for (const name of cityNames) {
@@ -411,7 +340,7 @@ export default function MapPanel({
               e.lngLat.lng,
               e.lngLat.lat,
               String(p.problem_code ?? ""),
-              String(p.address ?? p.problem_label ?? "Skupisko zgłoszeń"),
+              String(p.address ?? p.problem_label ?? "Skupisko"),
             );
           }
         });
@@ -447,12 +376,7 @@ export default function MapPanel({
         m.on("click", id + "-point", (e) => {
           const props = e.features?.[0]?.properties;
           if (props)
-            popup(
-              e.lngLat,
-              [label, props.label, props.count ? `${props.count} przyp.` : ""]
-                .filter(Boolean)
-                .join(" · "),
-            );
+            popup(e.lngLat, [label, props.label].filter(Boolean).join(" · "));
           if (id === "cases") {
             runInspect(
               m,
@@ -473,7 +397,6 @@ export default function MapPanel({
     };
   }, []);
 
-  // Fly to initialFocus if passed from Stage 01
   useEffect(() => {
     if (!map || !initialFocus) return;
     runInspect(
@@ -513,10 +436,7 @@ export default function MapPanel({
         : "";
       apiRef
         .current<FeatureCollection>("/city/map/layer/" + name + query)
-        .then((fc) => {
-          if (!active) return;
-          src.setData(name === "clusters" ? withClusterColors(fc) : fc);
-        })
+        .then((fc) => active && src.setData(name === "clusters" ? withClusterColors(fc) : fc))
         .catch(() => active && src.setData(empty));
     };
     const onMove = () => {
@@ -535,9 +455,7 @@ export default function MapPanel({
   useEffect(() => {
     let active = true;
     Promise.all(
-      layers.map((l) =>
-        api<FeatureCollection>("/map/features" + q + "&layer=" + l.id),
-      ),
+      layers.map((l) => api<FeatureCollection>("/map/features" + q + "&layer=" + l.id)),
     )
       .then((result) => active && setData(result))
       .catch(() => undefined);
@@ -573,13 +491,9 @@ export default function MapPanel({
   }, [map, selected, cityOn]);
 
   const toggleCity = (name: string) =>
-    setCityOn((curr) =>
-      curr.includes(name) ? curr.filter((x) => x !== name) : [...curr, name],
-    );
+    setCityOn((c) => (c.includes(name) ? c.filter((x) => x !== name) : [...c, name]));
   const toggleLayer = (id: string) =>
-    setSelected((curr) =>
-      curr.includes(id) ? curr.filter((x) => x !== id) : [...curr, id],
-    );
+    setSelected((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   const colorFor = (layer: string) =>
     lineStyles[layer]?.color ??
@@ -588,47 +502,29 @@ export default function MapPanel({
 
   return (
     <div className="stageEnter">
-      <div className="stageHeader">
-        <div>
-          <div className="eyebrow eyebrowCobalt">
-            ETAP 02 / 05 · WERYFIKACJA PRZESTRZENNA GIS · OPENSTREETMAP + POSTGIS
-          </div>
-          <h1 className="stageHeadline">
-            Infrastruktura, która już istnieje — system odrzuca nietrafione wydatki
-          </h1>
-          <p className="stageLead">
-            Kliknij dowolne skupisko, punkt SOR albo szybki skrót po lewej. System zmierzy
-            rzeczywistą odległość do istniejących świateł, przejść i dróg rowerowych w Poznaniu.
-          </p>
-        </div>
+      {/* Clean operational header + quick spots */}
+      <div className="stageHeader" style={{ marginBottom: 16, paddingBottom: 14 }}>
+        <h1 className="stageHeadline" style={{ marginTop: 0 }}>
+          Mapa infrastruktury
+        </h1>
 
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => map?.easeTo({ ...city, duration: 450 })}
-          >
-            <LocateFixed size={15} /> Pokaż Poznań
-          </button>
-          <button
-            type="button"
-            className="btn btnPrimary"
-            onClick={() =>
-              runInspect(
-                map,
-                16.9129,
-                52.4098,
-                "tram_tracks",
-                "Most Teatralny / Roosevelta",
-                true,
-              )
-            }
-          >
-            <Crosshair size={15} /> Sprawdź Most Teatralny
-          </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {QUICK_SPOTS.map((spot) => (
+            <button
+              key={spot.name}
+              type="button"
+              className="btn btnSm"
+              onClick={() =>
+                runInspect(map, spot.lon, spot.lat, spot.problem, spot.name, true)
+              }
+            >
+              <MapPin size={13} color="var(--vermilion)" /> {spot.name}
+            </button>
+          ))}
         </div>
       </div>
 
+      {/* Full, unobstructed OSM map */}
       <div className="mapWorkspace">
         {noGL ? (
           <iframe
@@ -637,143 +533,112 @@ export default function MapPanel({
             src="https://www.openstreetmap.org/export/embed.html?bbox=16.83,52.37,17.02,52.45&layer=mapnik"
           />
         ) : (
-          <div
-            className="mapCanvas"
-            ref={ref}
-            aria-label="Mapa warstw przestrzennych Poznania"
-          />
+          <div className="mapCanvas" ref={ref} aria-label="Mapa Poznania OpenStreetMap" />
         )}
 
-        {/* Floating Left Deck */}
-        {deckOpen ? (
-          <div className="mapOverlayLeft">
+        {/* Minimal top-left controls (collapsed by default so map breathes!) */}
+        <div
+          style={{
+            position: "absolute",
+            top: 14,
+            left: 14,
+            zIndex: 10,
+            display: "flex",
+            gap: 8,
+          }}
+        >
+          <button
+            type="button"
+            className="btn btnSm"
+            style={{ background: "rgba(255,255,255,0.95)", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+            onClick={() => setLayersOpen((o) => !o)}
+          >
+            <Layers size={14} /> Warstwy ({cityOn.length + selected.length})
+          </button>
+          <button
+            type="button"
+            className="btn btnSm"
+            style={{ background: "rgba(255,255,255,0.95)", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+            onClick={() => map?.easeTo({ ...city, duration: 400 })}
+          >
+            <LocateFixed size={14} /> Poznań
+          </button>
+        </div>
+
+        {layersOpen && (
+          <div
+            className="mapOverlayLeft"
+            style={{ top: 56, bottom: "auto", maxHeight: "calc(100% - 76px)" }}
+          >
             <div
               style={{
-                padding: "12px 14px",
+                padding: "10px 14px",
                 borderBottom: "1px solid var(--rule)",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
               }}
             >
-              <span className="eyebrow" style={{ color: "var(--ink)" }}>
-                <Layers size={13} /> WARSTWY I PUNKTY DEMO
-              </span>
+              <strong style={{ fontSize: "0.82rem" }}>Warstwy OpenStreetMap</strong>
               <button
                 type="button"
                 className="iconBtn"
-                style={{ width: 28, height: 28 }}
-                onClick={() => setDeckOpen(false)}
-                aria-label="Zwiń panel warstw"
+                style={{ width: 26, height: 26 }}
+                onClick={() => setLayersOpen(false)}
               >
-                <ChevronLeft size={15} />
+                <X size={14} />
               </button>
             </div>
-
-            <div style={{ padding: "12px", overflowY: "auto", flex: 1, display: "grid", gap: 14 }}>
-              <div>
-                <div className="eyebrow" style={{ marginBottom: 7 }}>
-                  SZYBKI SKOK (WERYFIKACJA GIS)
-                </div>
-                <div style={{ display: "grid", gap: 6 }}>
-                  {QUICK_SPOTS.map((spot) => (
-                    <button
-                      key={spot.name}
-                      type="button"
-                      className="quickJumpChip"
-                      onClick={() =>
-                        runInspect(map, spot.lon, spot.lat, spot.problem, spot.name, true)
-                      }
-                    >
-                      <div>
-                        <div>{spot.name}</div>
-                        <div style={{ fontSize: "0.68rem", color: "var(--ink-muted)", fontWeight: 500 }}>
-                          {spot.sub}
-                        </div>
-                      </div>
-                      <MapPin size={14} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="eyebrow" style={{ marginBottom: 6 }}>
-                  STREFY MEDYCZNE I ZGŁOSZENIA
-                </div>
-                {layers.map((l, i) => {
-                  const count = data[i]?.features.length ?? 0;
-                  if (count === 0 && l.id !== "cases") return null;
-                  return (
-                    <label key={l.id} className="mapLayerRow">
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                        <input
-                          type="checkbox"
-                          checked={selected.includes(l.id)}
-                          onChange={() => toggleLayer(l.id)}
-                        />
-                        <span className="swatch" style={{ background: l.color }} />
-                        <span>{l.label}</span>
-                      </span>
-                      <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>
-                        {count}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-
-              <div>
-                <div className="eyebrow" style={{ marginBottom: 6 }}>
-                  WARSTWY MIEJSKIE (OSM / POZNAŃ)
-                </div>
-                {cityMeta.map((m) => {
-                  const isLine = m.geometry === "line";
-                  return (
-                    <label key={m.layer} className="mapLayerRow">
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                        <input
-                          type="checkbox"
-                          checked={cityOn.includes(m.layer)}
-                          onChange={() => toggleCity(m.layer)}
-                        />
-                        <span
-                          className={isLine ? "swatchLine" : "swatch"}
-                          style={{
-                            background: colorFor(m.layer),
-                            border: m.layer === "crossing" ? "1.5px solid #11151c" : undefined,
-                          }}
-                        />
-                        <span>
-                          {m.label}
-                          {zoomOut && denseLayers.includes(m.layer) && cityOn.includes(m.layer) && (
-                            <span style={{ display: "block", fontSize: "0.67rem", color: "var(--amber)" }}>
-                              przybliż mapę (zoom ≥ 13)
-                            </span>
-                          )}
-                        </span>
-                      </span>
-                      <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>
-                        {m.count.toLocaleString("pl-PL")}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
+            <div style={{ padding: 10, overflowY: "auto" }}>
+              {layers.slice(0, 1).map((l, i) => (
+                <label key={l.id} className="mapLayerRow">
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(l.id)}
+                      onChange={() => toggleLayer(l.id)}
+                    />
+                    <span className="swatch" style={{ background: l.color }} />
+                    <span>{l.label}</span>
+                  </span>
+                  <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>
+                    {data[i]?.features.length ?? 0}
+                  </span>
+                </label>
+              ))}
+              {cityMeta.map((m) => (
+                <label key={m.layer} className="mapLayerRow">
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <input
+                      type="checkbox"
+                      checked={cityOn.includes(m.layer)}
+                      onChange={() => toggleCity(m.layer)}
+                    />
+                    <span
+                      className={m.geometry === "line" ? "swatchLine" : "swatch"}
+                      style={{
+                        background: colorFor(m.layer),
+                        border: m.layer === "crossing" ? "1.5px solid #11151c" : undefined,
+                      }}
+                    />
+                    <span>
+                      {m.label}
+                      {zoomOut && denseLayers.includes(m.layer) && cityOn.includes(m.layer) && (
+                        <small style={{ display: "block", color: "var(--amber)", fontSize: "0.68rem" }}>
+                          przybliż mapę
+                        </small>
+                      )}
+                    </span>
+                  </span>
+                  <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>
+                    {m.count.toLocaleString("pl-PL")}
+                  </span>
+                </label>
+              ))}
             </div>
           </div>
-        ) : (
-          <button
-            type="button"
-            className="btn"
-            style={{ position: "absolute", top: 14, left: 14, zIndex: 10 }}
-            onClick={() => setDeckOpen(true)}
-          >
-            <ChevronRight size={15} /> Warstwy
-          </button>
         )}
 
-        {/* Floating Right GIS Inspector */}
         {check && (
           <MapCheck
             check={check}
@@ -786,48 +651,13 @@ export default function MapPanel({
         )}
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginTop: 10,
-          fontSize: "0.78rem",
-          color: "var(--ink-muted)",
-          flexWrap: "wrap",
-          gap: 10,
-        }}
-      >
-        <span>
-          Źródła warstw: OpenStreetMap (ODbL), granice osiedli i liczniki rowerowe ZDM Poznań.
-          {offline && " · Podkład kafelkowy offline — aktywne lokalne warstwy GeoJSON."}
-        </span>
-        {unknown > 0 && (
-          <span className="mono">
-            {unknown} przypadków SOR bez ustalonej lokalizacji (niepokazane na mapie)
-          </span>
-        )}
-      </div>
-
-      <div className="flowBar">
-        <div className="flowBarMeta">
-          <strong>Etap 02 gotowy · Następny krok: Skrzynka Decyzji i Horyzontów</strong>
-          <span>
-            Rozpatrz rutynowe usterki zbiorczo jednym kliknięciem oraz przeanalizuj wnioski o zmiany
-            z trzema horyzontami działań.
-          </span>
-        </div>
-        {onGoToInbox && (
-          <button
-            type="button"
-            className="btn"
-            style={{ background: "#ffffff", color: "#11151c", borderColor: "#ffffff" }}
-            onClick={onGoToInbox}
-          >
-            Przejdź do 03 · Skrzynka Decyzji <ArrowRight size={16} />
+      {onGoToInbox && (
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 18 }}>
+          <button type="button" className="btn btnPrimary" onClick={onGoToInbox}>
+            Dalej: 03 Skrzynka <ArrowRight size={15} />
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

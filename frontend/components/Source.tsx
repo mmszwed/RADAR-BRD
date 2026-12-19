@@ -1,19 +1,9 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  Camera,
-  Check,
-  Cpu,
-  FileUp,
-  FlaskConical,
-  Lock,
-  ShieldCheck,
-  Stethoscope,
-  XCircle,
-} from "lucide-react";
+import { Check, Database, FlaskConical, Lock, XCircle } from "lucide-react";
 import { Moderation } from "./Moderation";
 import { Jobs } from "./Jobs";
-import { Api, Run, List, Review, Summary, Coverage, label } from "./api";
+import { Api, Dataset, Run, List, Review, Summary, label } from "./api";
 import { ExtractionStats, type Effectiveness } from "./ExtractionStats";
 import { useToast } from "./ui/ToastProvider";
 
@@ -25,7 +15,6 @@ type Report = {
   rows_invalid: number;
   rows_total: number;
   errors: { row: number; code: string }[];
-  preview?: { row: number; characters: number; contact_date: string | null }[];
 };
 
 export type ImportResult = Report & {
@@ -51,8 +40,7 @@ function highlightQuotes(text: string, quotes: string[]): ReactNode {
     .map((q) => q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   if (!escaped.length) return text;
   const regex = new RegExp(`(${escaped.join("|")})`, "gi");
-  const parts = text.split(regex);
-  return parts.map((part, idx) =>
+  return text.split(regex).map((part, idx) =>
     escaped.some((e) => new RegExp(`^${e}$`, "i").test(part)) ? (
       <mark key={idx} className="hlQuote">
         {part}
@@ -70,6 +58,8 @@ export function Sources({
   onImport,
   onDemo,
   ds,
+  sets,
+  onDatasetChange,
   summary,
   real,
   analyst,
@@ -82,6 +72,8 @@ export function Sources({
   onImport: (r: ImportResult) => Promise<void>;
   onDemo: () => void;
   ds: string;
+  sets: Dataset[];
+  onDatasetChange: (id: string) => void;
   summary: Summary | null;
   real: boolean;
   analyst: boolean;
@@ -89,14 +81,12 @@ export function Sources({
   onSwitchToAnalyst?: () => void;
 }) {
   const toast = useToast();
-  const [subTab, setSubTab] = useState<"ai" | "clinical" | "moderation" | "import">("ai");
+  const [subTab, setSubTab] = useState<"ai" | "clinical" | "moderation">("ai");
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
-  const [mode] = useState("synthetic");
   const [report, setReport] = useState<Report | null>(null);
   const [checked, setChecked] = useState(false);
 
-  const [coverage, setCoverage] = useState<Coverage | null>(null);
   const [effectiveness, setEffectiveness] = useState<Effectiveness | null>(null);
   const [review, setReview] = useState<Review[]>([]);
   const [seq, setSeq] = useState(0);
@@ -107,16 +97,8 @@ export function Sources({
     api<Effectiveness>("/review/effectiveness?dataset_id=" + ds)
       .then((e) => active && setEffectiveness(e))
       .catch(() => undefined);
-    Promise.all([
-      api<List<Review>>("/review?dataset_id=" + ds),
-      api<Coverage>("/review/coverage?dataset_id=" + ds),
-    ])
-      .then(([v, stats]) => {
-        if (active) {
-          setReview(v.items);
-          setCoverage(stats);
-        }
-      })
+    api<List<Review>>("/review?dataset_id=" + ds)
+      .then((v) => active && setReview(v.items))
       .catch(() => undefined);
     return () => {
       active = false;
@@ -128,29 +110,38 @@ export function Sources({
     if (file) f.append("file", file);
     f.append("mapping", JSON.stringify(defaults));
     f.append("dataset_name", name);
-    f.append("mode", mode);
+    f.append("mode", "synthetic");
     f.append("cleared", "false");
     return f;
   };
 
   return (
     <div className="stageEnter">
-      <div className="stageHeader">
-        <div>
-          <div className="eyebrow eyebrowClinical">
-            <Lock size={12} /> ETAP 05 / 05 · STREFA OGRANICZONA (RESTRICTED · RODO)
-          </div>
-          <h1 className="stageHeadline">
-            Strefa Kliniczna SOR, Jakość AI (Bielik) i Moderacja
+      <div className="stageHeader" style={{ marginBottom: 18, paddingBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+          <h1 className="stageHeadline" style={{ marginTop: 0 }}>
+            Strefa SOR
           </h1>
-          <p className="stageLead">
-            Izolowana strefa analityka i lekarza. Teksty notatek medycznych, cytaty dowodowe oraz
-            surowe zdjęcia pozostają w schemacie <span className="mono">restricted</span> — warstwa
-            miejska widzi wyłącznie zanonimizowane agregaty.
-          </p>
+          <span className="pill pillClinical">
+            <Lock size={12} /> Strefa ograniczona (RODO)
+          </span>
+          <div className="contextSelectWrap">
+            <Database size={13} color="var(--ink-muted)" />
+            <select
+              aria-label="Zbiór danych"
+              value={ds}
+              onChange={(e) => onDatasetChange(e.target.value)}
+            >
+              {sets.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="segmented" role="tablist" aria-label="Widoki strefy klinicznej">
+        <div className="segmented" role="tablist">
           <button
             type="button"
             role="tab"
@@ -158,7 +149,7 @@ export function Sources({
             className={subTab === "ai" ? "segActive" : ""}
             onClick={() => setSubTab("ai")}
           >
-            <Cpu size={14} /> Skuteczność AI
+            Jakość AI
           </button>
           <button
             type="button"
@@ -167,7 +158,7 @@ export function Sources({
             className={subTab === "clinical" ? "segActive" : ""}
             onClick={() => setSubTab("clinical")}
           >
-            <Stethoscope size={14} /> Notatka → Fakt ({review.length})
+            Weryfikacja notatek ({review.length})
           </button>
           <button
             type="button"
@@ -176,78 +167,48 @@ export function Sources({
             className={subTab === "moderation" ? "segActive" : ""}
             onClick={() => setSubTab("moderation")}
           >
-            <Camera size={14} /> Moderacja zdjęć
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === "import"}
-            className={subTab === "import" ? "segActive" : ""}
-            onClick={() => setSubTab("import")}
-          >
-            <FileUp size={14} /> Import CSV
+            Zdjęcia i import
           </button>
         </div>
       </div>
 
-      {/* RODO Separation Strip */}
-      <div
-        className="cardClinical"
-        style={{
-          marginBottom: 18,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 12,
-          flexWrap: "wrap",
-          padding: "14px 20px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <ShieldCheck size={18} color="var(--clinical)" />
-          <div style={{ fontSize: "0.84rem" }}>
-            <strong style={{ color: "var(--clinical)" }}>Granica RODO aktywna:</strong> rola SQL
-            miasta nie ma uprawnień <span className="mono">SELECT</span> do tabeli notatek SOR.
-            Każde pole ekstrakcji wymaga dosłownego cytatu.
-          </div>
-        </div>
-        {!analyst && onSwitchToAnalyst && (
+      {!analyst && onSwitchToAnalyst && (
+        <div
+          className="cardClinical"
+          style={{
+            marginBottom: 16,
+            padding: "10px 16px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <span style={{ fontSize: "0.84rem" }}>
+            Edycja i zatwierdzanie notatek SOR wymaga roli Analityka.
+          </span>
           <button
             type="button"
             className="btn btnSm"
             style={{ borderColor: "var(--clinical)", color: "var(--clinical)" }}
             onClick={onSwitchToAnalyst}
           >
-            Przełącz na Analityk · demo
+            Przełącz na Analityka
           </button>
-        )}
-      </div>
-
-      {subTab === "ai" && (
-        <div style={{ display: "grid", gap: 16 }}>
-          {effectiveness ? (
-            <ExtractionStats data={effectiveness} />
-          ) : (
-            <div className="card">Wczytywanie metryk ekstrakcji…</div>
-          )}
         </div>
       )}
 
+      {subTab === "ai" &&
+        (effectiveness ? (
+          <ExtractionStats data={effectiveness} />
+        ) : (
+          <div className="card">Wczytywanie…</div>
+        ))}
+
       {subTab === "clinical" && (
-        <div style={{ display: "grid", gap: 16 }}>
-          {coverage && (
-            <div className="cardFlat" style={{ fontSize: "0.83rem", color: "var(--ink-secondary)" }}>
-              Pokrycie regułami w zbiorze:{" "}
-              <strong className="mono">
-                {coverage.rules} / {coverage.total} (
-                {((100 * coverage.rules) / Math.max(1, coverage.total)).toFixed(1)}%)
-              </strong>{" "}
-              bez wywołania LLM · {coverage.pcss} z częściowym udziałem Bielika.
-            </div>
-          )}
+        <div style={{ display: "grid", gap: 14 }}>
           {review.length === 0 ? (
             <div className="card" style={{ padding: 40, textAlign: "center", color: "var(--ink-muted)" }}>
-              Wszystkie notatki w tym zbiorze zostały zweryfikowane przez analityka.
+              Brak notatek oczekujących na weryfikację.
             </div>
           ) : (
             review.map((r) => (
@@ -258,10 +219,7 @@ export function Sources({
                 run={run}
                 analyst={analyst}
                 done={(decision) => {
-                  toast.success(
-                    decision === "approve" ? "Zatwierdzono fakt kliniczny" : "Odrzucono wynik ekstrakcji",
-                    `Przypadek ${r.case_id.slice(0, 8)} został zaktualizowany w strefie restricted.`,
-                  );
+                  toast.success(decision === "approve" ? "Zatwierdzono wynik" : "Odrzucono wynik");
                   setSeq((s) => s + 1);
                   updated();
                 }}
@@ -272,28 +230,20 @@ export function Sources({
       )}
 
       {subTab === "moderation" && (
-        <Moderation api={api} token={token} ds={ds} run={run} />
-      )}
-
-      {subTab === "import" && (
-        <div className="grid12">
-          <section className="card col7">
-            <div className="eyebrow">IMPORT DANYCH SOR (CSV · UTF-8 / WINDOWS-1250)</div>
-            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 4, marginBottom: 14 }}>
-              Wczytaj syntetyczny plik CSV lub próbkę demonstracyjną
-            </h2>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              <label style={{ display: "grid", gap: 6, fontSize: "0.84rem", fontWeight: 600 }}>
-                Nazwa zbioru
+        <div style={{ display: "grid", gap: 16 }}>
+          <Moderation api={api} token={token} ds={ds} run={run} />
+          <div className="grid12">
+            <section className="card col7">
+              <h3 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: 12 }}>
+                Import pliku CSV (SOR)
+              </h3>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="np. Próbka SOR czerwiec"
+                  placeholder="Nazwa zbioru…"
                 />
-              </label>
-              <label style={{ display: "grid", gap: 6, fontSize: "0.84rem", fontWeight: 600 }}>
-                Plik źródłowy (.csv)
                 <input
                   type="file"
                   accept=".csv,text/csv"
@@ -303,55 +253,49 @@ export function Sources({
                     setChecked(false);
                   }}
                 />
-              </label>
-            </div>
-            {report && (
-              <div className="cardFlat" style={{ marginTop: 14, fontSize: "0.84rem" }}>
-                <strong>
-                  {report.rows_valid} poprawnych wierszy · {report.rows_invalid} błędnych ·{" "}
-                  {report.unique_cases} przypadków
-                </strong>
               </div>
-            )}
-            <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="btn"
-                disabled={!file || !analyst}
-                onClick={() =>
-                  run(async () => {
-                    const r = await api<Report>("/imports/preview", "POST", form());
-                    setReport(r);
-                    setChecked(r.rows_valid > 0);
-                  })
-                }
-              >
-                Sprawdź plik
-              </button>
-              <button
-                type="button"
-                className="btn btnPrimary"
-                disabled={!checked || !name.trim() || !analyst}
-                onClick={() =>
-                  run(async () => {
-                    const r = await api<ImportResult>("/imports", "POST", form());
-                    setReport(r);
-                    await onImport(r);
-                  })
-                }
-              >
-                Importuj i przetwórz
-              </button>
-              {!real && (
-                <button type="button" className="btn" onClick={onDemo}>
-                  <FlaskConical size={15} /> Wczytaj próbkę SOR
-                </button>
+              {report && (
+                <p style={{ fontSize: "0.82rem", marginTop: 10 }}>
+                  {report.rows_valid} poprawnych · {report.rows_invalid} błędnych · {report.unique_cases} przypadków
+                </p>
               )}
-            </div>
-          </section>
-
-          <div className="col5">
-            {ds && <Jobs api={api} ds={ds} run={run} />}
+              <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn btnSm"
+                  disabled={!file || !analyst}
+                  onClick={() =>
+                    run(async () => {
+                      const r = await api<Report>("/imports/preview", "POST", form());
+                      setReport(r);
+                      setChecked(r.rows_valid > 0);
+                    })
+                  }
+                >
+                  Sprawdź plik
+                </button>
+                <button
+                  type="button"
+                  className="btn btnSm btnPrimary"
+                  disabled={!checked || !name.trim() || !analyst}
+                  onClick={() =>
+                    run(async () => {
+                      const r = await api<ImportResult>("/imports", "POST", form());
+                      setReport(r);
+                      await onImport(r);
+                    })
+                  }
+                >
+                  Importuj
+                </button>
+                {!real && (
+                  <button type="button" className="btn btnSm" onClick={onDemo}>
+                    <FlaskConical size={14} /> Wczytaj próbkę SOR
+                  </button>
+                )}
+              </div>
+            </section>
+            <div className="col5">{ds && <Jobs api={api} ds={ds} run={run} />}</div>
           </div>
         </div>
       )}
@@ -372,47 +316,18 @@ function ClinicalReviewCard({
   analyst: boolean;
   done: (decision: string) => void;
 }) {
-  const [reason, setReason] = useState("Zgodne z notatką kliniczną SOR.");
+  const [reason, setReason] = useState("Zgodne z notatką SOR.");
   const res = r.result as Record<string, unknown>;
-  const quotes = Array.isArray(res.evidence_quotes)
-    ? (res.evidence_quotes as string[])
-    : [];
+  const quotes = Array.isArray(res.evidence_quotes) ? (res.evidence_quotes as string[]) : [];
   const fieldSources = (res.field_sources ?? {}) as Record<string, string>;
   const injuries = Array.isArray(res.injury_findings)
-    ? (res.injury_findings as { type: string; assertion: string; quote?: string }[])
+    ? (res.injury_findings as { type: string; assertion: string }[])
     : [];
 
   return (
     <article className="card">
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 10,
-          marginBottom: 14,
-          flexWrap: "wrap",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span className="pill pillClinical mono">PRZYPADEK {r.case_id.slice(0, 8)}</span>
-          <span className="pill pillNeutral mono">
-            {r.route === "rules"
-              ? "Tylko reguły (0 tokenów)"
-              : "Reguły + Bielik PCSS (tylko luki)"}
-          </span>
-        </div>
-        <span className="mono" style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>
-          {r.ruleset_version}
-        </span>
-      </div>
-
-      {/* SPLIT VIEW: Left Note with Highlighted Quotes | Right Extracted Structured Facts */}
       <div className="grid12">
-        <div className="col6" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <div className="eyebrow eyebrowClinical">
-            NOTATKA KLINICZNA · PODŚWIETLONE CYTATY DOWODOWE
-          </div>
+        <div className="col6">
           {r.notes.map((n) => (
             <div key={n.source_ref} className="clinicalQuoteBox">
               <div className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-muted)", marginBottom: 6 }}>
@@ -424,40 +339,21 @@ function ClinicalReviewCard({
         </div>
 
         <div className="col6" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <div className="eyebrow">WYCIĄGNIĘTE FAKTY I POCHODZENIE POLA</div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 8,
-            }}
-          >
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             {[
               ["Pojazd", "vehicle"],
               ["Mechanizm", "mechanism"],
               ["Okoliczność", "reported_circumstances"],
-              ["Grupa wiekowa", "age_band"],
+              ["Wiek", "age_band"],
             ].map(([title, key]) => {
               const src = fieldSources[key] ?? "rules";
               return (
-                <div key={key} className="cardFlat" style={{ padding: "10px 12px" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 4,
-                    }}
-                  >
-                    <span className="eyebrow">{title}</span>
-                    <span
-                      className={`pill mono ${src === "rules" ? "pillEmerald" : "pillClinical"}`}
-                      style={{ padding: "1px 6px", fontSize: "0.64rem" }}
-                    >
-                      {src === "rules" ? "REGUŁA" : "BIELIK"}
-                    </span>
+                <div key={key} className="cardFlat" style={{ padding: "9px 12px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.72rem", color: "var(--ink-muted)" }}>
+                    <span>{title}</span>
+                    <span className="mono">{src === "rules" ? "reguła" : "Bielik"}</span>
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: "0.9rem", marginTop: 4 }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.88rem", marginTop: 2 }}>
                     {label(String(res[key] ?? "unknown"))}
                   </div>
                 </div>
@@ -466,62 +362,26 @@ function ClinicalReviewCard({
           </div>
 
           {injuries.length > 0 && (
-            <div className="cardFlat" style={{ padding: "10px 12px" }}>
-              <div className="eyebrow" style={{ marginBottom: 6 }}>
-                ROZPOZNANIA URAZOWE (Z NEGACJAMI)
-              </div>
-              <div style={{ display: "grid", gap: 6 }}>
-                {injuries.map((inj, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 8,
-                      fontSize: "0.82rem",
-                    }}
-                  >
-                    <span>
-                      <strong>{label(inj.type)}</strong>
-                      {inj.quote && (
-                        <span style={{ color: "var(--ink-muted)" }}> — „{inj.quote}”</span>
-                      )}
-                    </span>
-                    <span
-                      className={`pill ${
-                        inj.assertion === "confirmed"
-                          ? "pillClinical"
-                          : inj.assertion === "excluded"
-                            ? "pillNeutral"
-                            : "pillAmber"
-                      }`}
-                    >
-                      {label(inj.assertion)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {injuries.map((inj, i) => (
+                <span
+                  key={i}
+                  className={`pill ${inj.assertion === "confirmed" ? "pillClinical" : "pillNeutral"}`}
+                >
+                  {label(inj.type)} · {label(inj.assertion)}
+                </span>
+              ))}
             </div>
           )}
 
           {analyst && (
-            <div
-              style={{
-                display: "flex",
-                gap: 8,
-                alignItems: "center",
-                marginTop: 6,
-                flexWrap: "wrap",
-              }}
-            >
+            <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 6 }}>
               <input
                 type="text"
-                style={{ flex: 1, minWidth: 180 }}
+                style={{ flex: 1 }}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                aria-label="Uzasadnienie decyzji"
-                placeholder="Uzasadnienie weryfikacji…"
+                aria-label="Uzasadnienie"
               />
               <button
                 type="button"
@@ -538,7 +398,7 @@ function ClinicalReviewCard({
                   })
                 }
               >
-                <Check size={14} /> Akceptuj wynik
+                <Check size={14} /> Akceptuj
               </button>
               <button
                 type="button"

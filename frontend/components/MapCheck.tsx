@@ -1,12 +1,5 @@
 "use client";
-import {
-  AlertCircle,
-  ArrowRight,
-  Ban,
-  CheckCircle2,
-  Compass,
-  X,
-} from "lucide-react";
+import { ArrowRight, Ban, CheckCircle2, HelpCircle, X } from "lucide-react";
 
 export type CheckItem = {
   code: string;
@@ -48,37 +41,29 @@ export default function MapCheck({
   onGoToInbox?: () => void;
 }) {
   const result = check.result;
-  const rejectedCount =
-    result?.items.filter((i) => i.status === "rejected").length ?? 0;
-  const justifiedCount =
-    result?.items.filter((i) => i.status === "justified").length ?? 0;
+  const rejected = result?.items.filter((i) => i.status === "rejected").length ?? 0;
+  const justified = result?.items.filter((i) => i.status === "justified").length ?? 0;
 
   return (
     <aside className="mapOverlayRight" aria-label="Sprawdzenie infrastruktury">
       <div
         style={{
           padding: "16px 18px",
-          borderBottom: "1px solid var(--rule)",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 10,
           background: "var(--obsidian)",
           color: "#f4f2ec",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 10,
         }}
       >
         <div>
-          <div className="eyebrow" style={{ color: "#93c5fd" }}>
-            <Compass size={12} /> INSPEKTOR MIEJSCA · POSTGIS / OSM
+          <div style={{ fontSize: "0.72rem", color: "#93c5fd", fontWeight: 600 }}>
+            Weryfikacja OSM (promień 100 m)
           </div>
-          <h3 style={{ fontSize: "1.02rem", fontWeight: 700, marginTop: 4 }}>
+          <h3 style={{ fontSize: "1.02rem", fontWeight: 700, marginTop: 2 }}>
             {check.title}
           </h3>
-          {check.coords && (
-            <div className="mono" style={{ fontSize: "0.72rem", color: "#9ca3af", marginTop: 2 }}>
-              {check.coords.lat.toFixed(5)}°N, {check.coords.lon.toFixed(5)}°E
-            </div>
-          )}
         </div>
         <button
           type="button"
@@ -89,7 +74,7 @@ export default function MapCheck({
             color: "#ffffff",
           }}
           onClick={onClose}
-          aria-label="Zamknij inspektora"
+          aria-label="Zamknij"
         >
           <X size={16} />
         </button>
@@ -97,28 +82,24 @@ export default function MapCheck({
 
       <div style={{ padding: "14px 16px", overflowY: "auto", flex: 1 }}>
         {check.loading && (
-          <div style={{ padding: "24px 0", textAlign: "center", color: "var(--ink-muted)" }}>
-            Sprawdzanie warstw OSM w promieniu 80–120 m…
-          </div>
+          <p style={{ color: "var(--ink-muted)", padding: "24px 0", textAlign: "center" }}>
+            Sprawdzanie warstw OpenStreetMap…
+          </p>
         )}
         {check.error && (
-          <div className="cardFlat" role="alert" style={{ color: "var(--vermilion)" }}>
+          <p role="alert" style={{ color: "var(--vermilion)" }}>
             {check.error}
-          </div>
+          </p>
         )}
 
         {result && (
           <>
-            <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-              <span className="pill pillVermilion mono">
-                <Ban size={12} /> {rejectedCount} odrzucone przez mapę
-              </span>
-              <span className="pill pillEmerald mono">
-                <CheckCircle2 size={12} /> {justifiedCount} zasadne
-              </span>
+            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              <span className="pill pillVermilion mono">{rejected} odrzucone</span>
+              <span className="pill pillEmerald mono">{justified} zasadne</span>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
               {result.items.map((item) => {
                 const isRej = item.status === "rejected";
                 const isJust = item.status === "justified";
@@ -137,26 +118,19 @@ export default function MapCheck({
                     >
                       {isRej ? (
                         <span className="rejectedStamp">
-                          <Ban size={11} /> ODRZUCONE PRZEZ MAPĘ
+                          <Ban size={11} /> ODRZUCONE
                         </span>
                       ) : isJust ? (
                         <span className="justifiedStamp">
                           <CheckCircle2 size={11} /> ZASADNE
                         </span>
                       ) : (
-                        <span className="pill pillAmber mono" style={{ fontSize: "0.66rem" }}>
-                          <AlertCircle size={11} /> KONTROLA W TERENIE
+                        <span className="pill pillAmber" style={{ fontSize: "0.68rem", padding: "2px 8px" }}>
+                          <HelpCircle size={11} /> Kontrola w terenie
                         </span>
                       )}
                       {item.found && (
-                        <span
-                          className="mono"
-                          style={{
-                            fontSize: "0.75rem",
-                            fontWeight: 700,
-                            color: "var(--vermilion)",
-                          }}
-                        >
+                        <span className="mono" style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--vermilion)" }}>
                           {Math.round(item.found.distance_m)} m
                         </span>
                       )}
@@ -173,39 +147,12 @@ export default function MapCheck({
                       {item.title}
                     </div>
 
-                    <div style={{ fontSize: "0.78rem", color: "var(--ink-secondary)", lineHeight: 1.45 }}>
+                    <div style={{ fontSize: "0.78rem", color: "var(--ink-secondary)", lineHeight: 1.4 }}>
                       {item.reason}
-                    </div>
-
-                    <div
-                      className="mono"
-                      style={{
-                        fontSize: "0.7rem",
-                        color: "var(--ink-muted)",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: 8,
-                      }}
-                    >
-                      <span>{item.candidate_unit}</span>
-                      {item.found && <span>OSM: {item.found.name}</span>}
                     </div>
                   </div>
                 );
               })}
-            </div>
-
-            <div
-              className="mono"
-              style={{
-                fontSize: "0.7rem",
-                color: "var(--ink-muted)",
-                marginTop: 14,
-                paddingTop: 10,
-                borderTop: "1px solid var(--rule)",
-              }}
-            >
-              {result.radius_note} · Katalog {result.catalog_version}
             </div>
           </>
         )}
@@ -225,7 +172,7 @@ export default function MapCheck({
             style={{ width: "100%" }}
             onClick={onGoToInbox}
           >
-            Przejdź do decyzji w Skrzynce (Etap 03) <ArrowRight size={15} />
+            Przejdź do decyzji <ArrowRight size={15} />
           </button>
         </div>
       )}

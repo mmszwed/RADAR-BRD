@@ -16,7 +16,6 @@ export default function CitizenPinMap({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const onPickRef = useRef(onPick);
-
   const initCenterRef = useRef<[number, number]>([lon ?? 16.925, lat ?? 52.407]);
 
   useEffect(() => {
@@ -30,23 +29,29 @@ export default function CitizenPinMap({
       m = new maplibregl.Map({
         container: containerRef.current,
         center: initCenterRef.current,
-        zoom: 13.2,
-        attributionControl: false,
+        zoom: 13.5,
+        attributionControl: {
+          compact: true,
+          customAttribution: "© OpenStreetMap contributors",
+        },
         style: {
           version: 8,
           sources: {
-            basemap: {
+            osm: {
               type: "raster",
-              tiles: [
-                "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png",
-              ],
+              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
               tileSize: 256,
               maxzoom: 19,
             },
           },
           layers: [
             { id: "bg", type: "background", paint: { "background-color": "#efede7" } },
-            { id: "streets", type: "raster", source: "basemap" },
+            {
+              id: "streets",
+              type: "raster",
+              source: "osm",
+              paint: { "raster-saturation": -0.3, "raster-opacity": 0.94 },
+            },
           ],
         },
       });
@@ -86,7 +91,7 @@ export default function CitizenPinMap({
   return (
     <div
       ref={containerRef}
-      aria-label="Kliknij na mapie Poznania, aby wskazać lokalizację"
+      aria-label="Kliknij na mapie OpenStreetMap Poznania, aby wskazać lokalizację"
       style={{
         width: "100%",
         height: 240,

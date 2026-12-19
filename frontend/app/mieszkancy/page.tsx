@@ -161,26 +161,24 @@ export default function Portal() {
           </span>
         </div>
 
-        {/* Hero */}
+        {/* Header */}
         <header className="stageHeader" style={{ marginBottom: 4 }}>
           <div>
-            <div className="eyebrow eyebrowCobalt">RADAR BRD · POZNAŃ · PORTAL MIESZKAŃCA</div>
-            <h1 className="stageHeadline">Zgłoś niebezpieczne miejsce w 30 sekund</h1>
+            <h1 className="stageHeadline" style={{ marginTop: 0 }}>Portal mieszkańca</h1>
             <p className="stageLead">
-              Twoje zgłoszenie łączy się z mapą istniejącej infrastruktury i pomaga urzędnikowi
-              podjąć decyzję o remoncie lub zmianie organizacji ruchu.
+              Zgłoś usterkę lub niebezpieczne miejsce na terenie Poznania.
             </p>
           </div>
           {info && (
             <div className="cardFlat" style={{ padding: "12px 16px", minWidth: 210 }}>
-              <div className="eyebrow">AGREGAT PUBLICZNY SOR</div>
+              <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>Przypadki SOR w próbce</div>
               <div className="mono" style={{ fontSize: "1.45rem", fontWeight: 700, marginTop: 2 }}>
-                {info.case_count === null ? "Ukryte" : `${info.case_count} przypadków`}
+                {info.case_count === null ? "Ukryte" : `${info.case_count}`}
               </div>
               <div style={{ fontSize: "0.73rem", color: "var(--ink-muted)" }}>
                 {info.case_count === null
-                  ? `Próg publikacji: ${info.threshold} przypadków`
-                  : "Próbka demonstracyjna · bez PII"}
+                  ? `Próg publikacji: ${info.threshold}`
+                  : "Dane zagregowane (bez PII)"}
               </div>
             </div>
           )}
