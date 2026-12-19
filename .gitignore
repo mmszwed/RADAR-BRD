@@ -19,6 +19,7 @@ data/synthetic/*
 !data/synthetic/sor_synthetic_A_10000.csv
 !data/synthetic/sor_synthetic_B_10000.csv
 !data/synthetic/sor_comparison_2025.csv
+!data/public/
 
 uploads/
 exports/

@@ -62,10 +62,20 @@ Pomiary kwalifikacji wykonano lokalnie bez wywoływania PCSS. W trybie mock adno
 | Zbiór kontrolny, 60 całych przypadków (bez strojenia) | 100% bez pełnego PCSS, 26 tylko reguły, 34 reguły + Bielik dla luk | Wcześniej 1/100. Trafność pojazdu 95%, roli 96%, mechanizmu 93%, wieku/hospitalizacji/operacji 100%, urazy P86% R83% |
 | Zbiór strojenia, 60 przypadków | 98% bez pełnego PCSS | Trzy etykiety poprawione zgodnie z instrukcją oznaczania (motocyklista = rider, miejsce wypadku na ul. Szamarzewskiego) |
 | Dawne 100 notatek autorskich | 84% bez pełnego PCSS (było 0%) | 24 tylko reguły, 60 częściowo |
-| Testy lokalne | 18 pytest (5 pominiętych bez bazy), Ruff, TypeScript, ESLint, Prettier | Docker niedostępny na tej maszynie: migracja 0010, endpoint skuteczności i worker nie były uruchomione na PostgreSQL |
+| `scripts/test-stack.sh` (Docker) | Ruff, 30 pytest na PostGIS, TypeScript, ESLint, build, 3 Playwright | Migracja 0010, worker i endpoint skuteczności działają na bazie. Naprawiono `.dockerignore`, który nie wpuszczał nowych plików reguł do obrazu |
+| Prawdziwy PCSS, 12 przypadków kontrolnych wymagających modelu | Reguły + Bielik dla braków: 1 230 tokenów i 2,8 s na przypadek. Pełna ekstrakcja: 3 122 tokeny i 8,5 s | 61% mniej tokenów i 3× szybciej na przypadkach wysyłanych do modelu. Pojazd/rola/mechanizm/wiek: 45/48 vs 38/48 poprawnych; błędy walidacji w 1 vs 9 przypadkach. Zgodność reguła–model 15/16 |
 
-Opis działania: docs/04_LLM.md („Częściowa ekstrakcja”), decyzje: docs/10_DECISIONS.md. Do zrobienia: `scripts/test-stack.sh` na maszynie z Dockerem, pomiar tokenów i czasu na prawdziwym PCSS (porównanie `partial` z `pcss` na tych samych przypadkach).
+Szacunek dla całego zbioru kontrolnego (60 przypadków): pełny PCSS ok. 187 tys. tokenów, nowa ścieżka ok. 42 tys. (43% przypadków bez wywołania, reszta po ok. 1 230), czyli ok. 78% mniej. Pomiar: `scripts/measure_pcss.py` (wysyła tylko syntetyczne przypadki, nie wypisuje treści notatek). Opis działania: docs/04_LLM.md („Częściowa ekstrakcja”), decyzje: docs/10_DECISIONS.md.
 
 ### Mapa Poznania · 19.12.2026
 
 W Chrome sprawdzono podkład OSM, trasy rowerowe i torowiska w zakładce Mapa dla SYN A (10 000 przypadków bez potwierdzonej lokalizacji) oraz Przegląd dla próbki poznańskiej (2 obiekty infrastruktury, 1 zgłoszenie). Test z zablokowanymi kaflami sprawdza komunikat, odpowiedzi obu lokalnych źródeł i stan przełączników. Skrypt test-stack.sh zakończył się pomyślnie (23 testy backendu, 3 scenariusze Playwright, Ruff, TypeScript i ESLint).
+
+### C8 · integracja miasta T20 + T21 i inteligentna mapa T22 · 19.12.2026 (demo)
+
+- `city.reports`, `city.report_sources`, `city.report_clusters` (0011): pełny publiczny plik Smart City (124 846 wierszy, `data/public/smart_city`), filtr transportowy i rodzaj problemu z uzasadnieniem, duplikaty (30 m / 14 dni), skupiska DBSCAN (20 m, min. 10), powiązanie z potwierdzonymi miejscami SOR (100 m). Import: `python -m app.city_reports` (~35 s) lub `POST /city/reports/import`.
+- `city.map_features` (0012): warstwy OSM (drogi rowerowe, torowiska, przejścia, sygnalizacja, uspokojenie ruchu, przejazdy przez tory), granice osiedli i liczniki rowerowe. Import: `python -m app.city_map` (~4 s).
+- `config/interventions.json` → `map_actions`: promień i warunek infrastruktury; `GET /city/map/check` odrzuca działanie z podaniem najbliższego obiektu (np. nowa sygnalizacja przy istniejącej).
+- Frontend: zakładka „Zgłoszenia”, mapa z warstwami miejskimi, skupiskami i panelem sprawdzenia.
+- Dane demo: `scripts/load_sor_datasets.py` (zbiory SOR do aplikacji), `scripts/seed_demo_links.py` (69 syntetycznych przypadków z ulicą geokodowaną po zgłoszeniach — wyłącznie demo).
+- Ograniczenia: zgłoszenia publiczne nie mają treści (klasyfikacja po podkategorii); brak warstwy latarni; katalog działań niezatwierdzony.

@@ -1,0 +1,132 @@
+
+NSP    Kod stacji
+POST   Nazwa stacji
+ROK    Rok
+MC     Miesi¹c
+DZ     Dzieñ
+GG     Godzina
+HPOD   Wysokoœæ podstawy chmur CL CM szyfrowana [kod]
+WHPOD  Status pomiaru HPOD
+HPON   Wysokoœæ podstawy ni¿szej [m]
+WHPON  Status pomiaru HPON
+HPOW   Wysokoœæ podstawy wy¿szej [m]
+WHPOW  Status pomiaru HPOW
+HTXT   Wysokoœæ podstawy tekstowy [opis]
+POM1   Pomiar przyrz¹dem 1 (ni¿sza) [P]
+POM2   Pomiar przyrz¹dem 2 (wy¿sza) [P]
+WID    Widzialnoœæ [kod]
+WWID   Status pomiaru WID
+WIDO   Widzialnoœæ operatora [m]
+WWIDO  Status pomiaru WIDO
+WIDA   Widzialnoœæ automat [m]
+WWIDA  Status pomiaru WIDA
+NOG    Zachmurzenie ogólne [oktanty]
+WNOG   Status pomiaru NOG
+KRWR   Kierunek wiatru  [°]
+WKRWR  Status pomiaru KRWR
+FWR    Prêdkoœæ wiatru  [m/s]
+WFWR   Status pomiaru FWR
+PORW   Poryw wiatru  [m/s]
+WPORW  Status pomiaru PORW
+TEMP   Temperatura powietrza [°C]
+WTEMP  Status pomiaru TEMP
+TTZW   Temperatura termometru zwil¿onego [°C]
+WTTZW  Status pomiaru TTZW
+WENT   WskaŸnik wentylacji [W/N]
+TWLW   WskaŸnik lodu       [L/W]
+CPW    Ciœnienie pary wodnej [hPa]
+WCPW   Status pomiaru CPW
+WLGW   Wilgotnoœæ wzglêdna [%]
+WWLGW  Status pomiaru WLGW
+TPTR   Temperatura punktu rosy [°C]
+WTPTR  Status pomiaru TPTR
+PPPS   Ciœnienie atmosferyczne na poziomie stacji [hPa]
+WPPPS  Status pomiaru PPPS
+PPPM   Ciœnienie atmosferyczne na poziomie morza [hPa]
+WPPPM  Status pomiaru PPPM
+TECH   Charakterystyka tendencji ciœnienia [kod]
+APP    Wartoœæ tendencji ciœnienia [wartoœæ]
+WAPP   Status pomiaru APP
+WO6G   Opad za 6 godzin [mm]
+WWO6G  Status pomiaru WO6G
+ROPT   Rodzaj opadu za 6 godzin [kod]
+WROPT  Status pomiaru ROPT
+POGB   Pogoda bie¿¹ca [kod]
+POGU   Pogoda ubieg³a [kod]
+CLCM   Zachmurzenie niskie [oktanty]
+WCLCM  Status pomiaru CLCM
+CHCL   Chmury CL [kod]
+WCHCL  Status pomiaru CHCL
+CHLT   Chmury CL tekstem
+CHCM   Chmury CM [kod]
+WCHCM  Status pomiaru CHCM
+CHMT   Chmury CM tekstem
+CHCH   Chmury CH [kod]
+WCHCH  Status pomiaru CHCH
+CHHT   Chmury CH tekstem
+SGRN   Stan gruntu [kod]
+WSGRN  Status pomiaru SGRN
+DEFI   Niedosyt wilgotnoœci [hPa]
+WDEFI  Status pomiaru DEFI
+USLN   Us³onecznienie
+WUSLN  Status pomiaru USLN
+ROSW   Wyst¹pienie rosy [0/1]
+WROSW  Status pomiaru ROSW
+PORK   Poryw maksymalny za okres WW [m/s]
+WPORK  Status pomiaru PORK
+GODP   Godzina wyst¹pienia porywu
+MINP   Minuta wyst¹pienia porywu
+TG05   Temperatura gruntu na g³êbokoœci 5 cm [°C]
+WTG05  Status pomiaru TG05
+TG10   Temperatura gruntu na g³êbokoœci 10 cm [°C]
+WTG10  Status pomiaru TG10
+TG20   Temperatura gruntu na g³êbokoœci 20 cm [°C]
+WTG20  Status pomiaru TG20
+TG50   Temperatura gruntu na g³êbokoœci 50 cm [°C]
+WTG50  Status pomiaru TG50
+TG100  Temperatura gruntu na g³êbokoœci 100 cm [°C]
+WTG100 Status pomiaru TG100
+TMIN   Temperatura minimalna powietrza za 12 godzin [°C]
+WTMIN  Status pomiaru TMIN
+TMAX   Temperatura maksymalna powietrza za 12 godzin [°C]
+WTMAX  Status pomiaru TMAX
+TGMI   Temperatura minimalna powietrza przy gruncie za 12 godzin [°C]
+WTGMI  Status pomiaru TGMI
+RWSN   Równowa¿nik wodny œniegu [mm/cm]
+WRWSN  Status pomiaru RWSN
+PKSN   Wysokoœæ pokrywy œnie¿nej [cm]
+WPKSN  Status pomiaru PKSN
+HSS    Wysokoœæ œwie¿o spad³ego œniegu [cm]
+WHSS   Status pomiaru HSS
+GRSN   Wysokoœæ œniegu na poletku [cm]
+WGRSN  Status pomiaru GRSN
+GATS   Gatunek œniegu  [kod]
+UKPO   Ukszta³towanie pokrywy [kod]
+HPRO   Wysokoœæ próbki [cm]
+WHPRO  Status pomiaru HPRO
+CIPR   Zapas wody w œniegu [mm]
+WCIPR  Status pomiaru CIPR
+
+Status "8" brak pomiaru
+Status "9" brak zjawiska
+
+Dla pola "Kierunek wiatru"
+999 - wiatr zmienny
+
+Dla pola "Wysokoœæ pokrywy œnie¿nej" (PKSN) stosuje siê wartoœci kodowane:
+997 - mniejsza od 0.5 cm
+998 - nieci¹g³a
+999 - niemo¿liwa do pomiaru
+
+Dla pola "Rodzaj opadu za 6 godzin" stosuje siê wartoœci kodowane
+5     -    rosa, szron, szadŸ, mg³a
+6     -    deszcz, m¿awka
+7     -    œnieg z deszczem, œnieg, py³ diamentowy, krupy œnie¿ne, œnieg ziarnisty
+8     -    grad, krupy lodowe, ziarna lodowe
+9     -    œnieg z deszczem, œnieg, ziarna lodowe, grad, œnieg ziarnisty, krupy œnie¿ne 
+
+Dla pola "Us³onecznienie" (USLN) do marca 2015 pomiar jest zapisany na koniec godziny czasu miejscowego s³onecznego (zapis na godzinê 12:00 to okres 11-12).
+Po tej dacie us³onecznienie godzinowe zapisywane jest wed³ug miejscowego czasu s³onecznego na pocz¹tek godziny (np zapis na godzinê 12:00 to okres 12-13).
+
+Dla pola stan gruntu koduje siê klucze od 0-9 dla gruntu bez lodu "E" i klucze 10-19 dla gruntu z lodem "E'" (jedynka z przodu oznacza grunt z lodem E', druga liczba to numer klucza)
+Zapas wody w œniegu [mm] bywa³ w przesz³oœci opisywany jako "Ciê¿ar próbki [g]".

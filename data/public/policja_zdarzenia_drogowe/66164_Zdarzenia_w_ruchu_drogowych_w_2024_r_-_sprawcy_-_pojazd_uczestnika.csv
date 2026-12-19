@@ -1,0 +1,23 @@
+Sprawcy - pojazd uczestnika;;;;
+;;;;
+;2024;;;
+Rodzaj pojazdu;Liczba wypadków;Liczba zabitych;Liczba rannych;Liczba kolizji
+Autobus inny;81;7;134;1460
+Autobus komunikacji publicznej;272;7;322;1785
+Ci¹gnik rolniczy;88;19;85;1283
+Czteroko³owiec;52;11;53;123
+Czteroko³owiec lekki;19;0;23;182
+Hulajnoga elektryczna;372;3;400;976
+Inny;40;4;51;1072
+Motocykl inny;740;137;705;2197
+Motocykl o poj. do 125 cm3 ( do 11 kw/0,1 KW/kg);202;19;198;855
+Motorower;364;26;375;1818
+Poci¹g;0;0;0;3
+Pojazd nieustalony;269;1;280;19276
+Rower;1364;86;1344;4948
+Samochód ciê¿arowy DMC do 3,5 T;920;87;1123;16640
+Samochód ciê¿arowy DMC powy¿ej 3,5 T;544;99;618;18172
+Samochód osobowy;14259;1121;17144;248837
+Tramwaj, trolejbus;49;2;68;178
+Urz¹dzenie transportu osobistego;1;0;1;28
+Podsumowanie;19636;1629;22924;319833

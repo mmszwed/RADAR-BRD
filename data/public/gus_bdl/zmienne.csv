@@ -1,0 +1,22 @@
+id;nazwa;temat;jednostka_miary;poziom
+1605997;wypadki drogowe;P3884;szt.;5
+1605998;ofiary wypadków ogółem;P3884;osoba;5
+1605999;ofiary wypadków, zabici;P3884;osoba;5
+1606000;ofiary wypadków, ranni;P3884;osoba;5
+471916;wypadki drogowe na 100 tys. ludności;P2423;szt.;5
+60551;ofiary śmiertelne na 100 tys. ludności;P2423;osoba;5
+60552;ofiary śmiertelne na 100 tys. pojazdów;P2423;osoba;5
+288090;ranni na 100 tys. pojazdów;P2423;osoba;5
+288080;drogi dla rowerów ogółem;P3164;km;6
+288082;drogi dla rowerów na 10 tys. ludności;P3164;km;6
+32561;samochody osobowe;P1733;szt.;5
+454131;pojazdy samochodowe i ciągniki na 1000 ludności;P2420;szt.;5
+395402;drogi gminne i powiatowe o twardej nawierzchni – na 100 km2;P3298;km;5
+395404;drogi gminne i powiatowe o twardej nawierzchni – na 10 tys. ludności;P3298;km;5
+400294;linie komunikacji miejskiej;P2291;km;3
+634117;długość linii komunikacji miejskiej na 1000 mieszkańców;P2291;km;3
+400297;linie tramwajowe;P2291;km;3
+58570;ludność w miastach obsługiwanych przez zakłady komunikacji miejskiej;P2291;tys. osób;3
+498861;przewozy pasażerów w mln;P3603;-;3
+498856;przewozy pasażerów ogółem;P3601;osoba;6
+56303;ludność w mieszkaniach zamieszkanych stale – ogółem;P2205;osoba;5

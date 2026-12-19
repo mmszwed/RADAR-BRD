@@ -1,0 +1,306 @@
+﻿NAZWA_POLA;OPIS;POZ KSRG
+ID_MELDUNEK;Numer meldunku;1
+F_BEZ_JOP;Flaga - czy ugaszono lub usunięto zdarzenie bez udziału jednostek ochrony przeciwpożarowej?;3.1
+OPERATION_TYPE;Podział meldunków wg typu prowadzonych działań:;4.1
+RODZAJ;Rodzaj zdarzenia;4.2
+WLK;Wielkość zdarzenia;4
+F_POZ_LAS_1;Pożary lasów - Podpowierzchniowy;4.6
+F_POZ_LAS_2;Pożary lasów - Pokrywy gleby;4.7
+F_POZ_LAS_3;Pożary lasów - Całkowity drzew;4.8
+F_POZ_LAS_4;Pożary lasów - Pojedyncze drzewo;4.9
+F_MZ_RODZ_1;Miejscowe zagrożenie - silne wiatry;4.10
+F_MZ_RODZ_2;Miejscowe zagrożenie - przybory wód;4.11
+F_MZ_RODZ_3;Miejscowe zagrożenie - opady śniegu;4.12
+F_MZ_RODZ_4;Miejscowe zagrożenie - opady deszczu;4.13
+F_MZ_RODZ_5;Miejscowe zagrożenie - chemiczne;4.14
+F_MZ_RODZ_6;Miejscowe zagrożenie - ekologiczne;4.15
+F_MZ_RODZ_7;Miejscowe zagrożenie - radiologiczne;4.16
+F_MZ_RODZ_8;Miejscowe zagrożenie - budowlane;4.17
+F_MZ_RODZ_9;Miejscowe zagrożenie - infrastruktury komunalnej;4.18
+F_MZ_RODZ_10;Miejscowe zagrożenie - w komunikacji drogowej;4.19
+F_MZ_RODZ_11;Miejscowe zagrożenie - w komunikacji kolejowej;4.20
+F_MZ_RODZ_12;Miejscowe zagrożenie - w komunikacji lotniczej;4.21
+F_MZ_RODZ_13;Miejscowe zagrożenie - na obszarach wodnych;4.22
+F_MZ_RODZ_14;Miejscowe zagrożenie - medyczne;4.23
+TERYT;Numer TERYT;5
+WOJEWODZTWO;Nazwa województwa;5.1
+POWIAT;Nazwa powiatu;5.2
+GMINA;Nazwa gminy;5.3
+LOC_ROAD_NUMBER;Numer drogi dla lokalizacji zdarzenia;5.6
+LOC_ROAD_CHAINAGE;Kilometr drogi dla lokalizacji zdarzenia;5.7
+OBIEKT_KOD_1;Kod typu obiektu;8.1
+OBIEKT_OPIS_1;Kod typu obiektu - opis;8.1
+OBIEKT_KOD_2;Kod typu obiektu dodatkowy;8.2
+OBIEKT_OPIS_2;Kod typu obiektu dodatkowy - opis;8.2
+WLASCICIEL_KOD_1;Kod typu własności;9.1
+WLASCICIEL_OPIS_1;Kod typu własności - opis;9.1
+WLASCICIEL_KOD_2;Kod typu własności dodatkowy;9.2
+WLASCICIEL_OPIS_2;Kod typu własności dodatkowy - opis;9.2
+DATA_ZAU;Data zauważenia;10.1
+DATA_LOK;Data lokalizacji;10.2
+DATA_USU;Data usunięcia;10.3
+KILOM_1;Ilość kilometrów przebytych przez pierwszą jednostkę;10.4
+DATA_ZGL;Data zgłoszenia do jednostki;11.1
+DATA_DOJ;Data dojazdu pierwszej jednostki;11.2
+DATA_POW;Data powrotu ostatniej jednostki;11.3
+SUM_CZAS;Łączny czas akcji w sekundach;11.4
+F_RODZ_ZAUW_1;Sposób zauważenia zdarzenia - instalacja wykrywania;12.1
+F_RODZ_ZAUW_2;Sposób zauważenia zdarzenia - pracownicy/mieszkańcy;12.2
+F_RODZ_ZAUW_3;Sposób zauważenia zdarzenia - samoloty;12.3
+F_RODZ_ZAUW_4;Sposób zauważenia zdarzenia - nadzór w obiekcie;12.4
+F_RODZ_ZAUW_5;Sposób zauważenia zdarzenia - osoby postronne;12.5
+F_RODZ_ZGL_1;Rodzaj zgłoszenia - telefonicznie;13.1
+F_RODZ_ZGL_2;Rodzaj zgłoszenia - przez radio;13.2
+F_RODZ_ZGL_3;Rodzaj zgłoszenia - monitoring;13.3
+F_RODZ_ZGL_4;Rodzaj zgłoszenia - w inny sposób;13.4
+JRG_S;Ilość samochodów biorących udział z JRG;14.1
+JRG_LUDZ;Ilość ludzi biorących udział z JRG;14.2
+OSPK_S;Ilość samochodów biorących udział z OSP w KSRG;14.3
+OSPK_LUDZ;Ilość ludzi biorących udział z OSP w KSRG;14.4
+OSP_S;Ilość samochodów biorących udział z OSP;14.5
+OSP_LUDZ;Ilość ludzi biorących udział z OSP;14.6
+GSP_S;Ilość samochodów biorących udział z GSP;14.7
+GSP_LUDZ;Ilość ludzi biorących udział z GSP;14.8
+WOP_S;Ilość samochodów WOP;14.9
+WOP_LUDZ;Ilość ludzi WOP;14.10
+ZSP_S;Ilość samochodów biorących udział z ZSP;14.11
+ZSP_LUDZ;Ilość ludzi biorących udział z ZSP;14.12
+ZSR_S;Ilość samochodów biorących udział z ZSR;14.13
+ZSR_LUDZ;Ilość ludzi biorących udział z ZSR;14.14
+INNE_S;Ilość samochodów biorących udział z  innych jedn.;14.15
+INNE_LUDZ;Ilość ludzi biorących udział z innych jedn.;14.16
+GS_CHEM_EKO_S;Ilość samochodów - grupy specjalistyczne PSP - chemiczno-ekologicznych;14.17
+GS_CHEM_EKO_LUDZ;Ilość ludzi - grupy specjalistyczne PSP - chemiczno-ekologicznych;14.18
+GS_WYS_S;Ilość samochodów - Grupy specjalistyczne PSP - wysokościowa;14.19
+GS_WYS_LUDZ;Ilość ludzi - grupy specjalistyczne PSP - wysokościowa;14.20
+GS_POSZ_S;Ilość samochodów - grupy specjalistyczne PSP - poszukiwawcza;14.21
+GS_POSZ_LUDZ;Ilość ludzi - grupy specjalistyczne PSP - poszukiwawcza;14.22
+GS_WOD_NUR_S;Ilość samochodów - grupy specjalistyczne PSP - wodno-nurkowa;14.23
+GS_WOD_NUR_LUDZ;Ilość ludzi - grupy specjalistyczne PSP - wodno-nurkowa;14.24
+GS_INNE_S;Ilość samochodów - grupy specjalistyczne PSP - inne;14.25
+GS_INNE_LUDZ;Ilość ludzi - grupy specjalistyczne PSP - inne;14.26
+GO_KW_S;Ilość samochodów - grupy operacyjne PSP - KW PSP (WSKR);14.27
+GO_KW_LUDZ;Ilość ludzi - grupy operacyjne PSP - KW PSP (WSKR);14.28
+GO_KP_S;Ilość samochodów - grupy operacyjne PSP - KP (KM) PSP;14.29
+GO_KP_LUDZ;Ilość ludzi - grupy operacyjne PSP - KP (KM) PSP;14.30
+PR_SP;Ilość sprzętu z pogotowia ratunkowego;14.31
+PR_LUDZ;Ilość ludzi z pogotowia ratunkowego;14.32
+PE_SP;Ilość sprzętu z pogotowia energetycznego;14.33
+PE_LUDZ;Ilość ludzi z pogotowia energetycznego;14.34
+PG_SP;Ilość sprzętu z pogotowia gazowego;14.35
+PG_LUDZ;Ilość ludzi z pogotowia gazowego;14.36
+SL_SP;Ilość sprzętu ze służb leśnych;14.37
+SL_LUDZ;Ilość ludzi ze służb leśnych;14.38
+WOJ_SP;Ilość sprzętu z wojska;14.39
+WOJ_LUDZ;Ilość ludzi z wojska;14.40
+PP_SP;Ilość sprzętu z policji;14.41
+PP_LUDZ;Ilość ludzi z policji;14.42
+SM_SP;Ilość sprzętu ze straży miejskiej;14.43
+SM_LUDZ;Ilość ludzi ze straży miejskiej;14.44
+OS_SP;Ilość sprzętu z ochrony środowiska;14.45
+OS_LUDZ;Ilość ludzi z ochrony środowiska;14.46
+WOPR_SP;Ilość sprzętu z WOPR;14.47
+WOPR_LUDZ;Ilość ludzi z WOPR;14.48
+GOPR_SP;Ilość sprzętu z GOPR (TOPR);14.49
+GOPR_LUDZ;Ilość ludzi z GOPR (TOPR);14.50
+IN_SP;Ilość sprzętu z innych służb;14.51
+IN_LUDZ;Ilość ludzi z innych służb;14.52
+SG_L;Ilość samochodów gaśniczych lekkich;15.1
+SG_S;Ilość samochodów gaśniczych średnich;15.2
+SG_C;Ilość samochodów gaśniczych ciężkich;15.3
+SG_P;Ilość samochodów gaśniczych proszkowych;15.4
+SG_IN;Ilość samochodów gaśniczych innych;15.5
+SS_SD;Ilość samochodów drabin;15.6
+SS_SH;Ilość samochodów podnośników;15.7
+SS_SW;Ilość samochodów SW;15.8
+SS_SRD;Ilość samochodów ratownictwa drogowego;15.9
+SS_SRT;Ilość samochodów ratownictwa technicznego;15.10
+SS_SPGAZ;Ilość samochodów spgaz;15.11
+SS_SRW;Ilość samochodów ratownictwa wodnego;15.12
+SS_SRCHEM;Ilość samochodów ratownictwa chemicznego;15.13
+SS_ON;Ilość samochodów oświetlenia;15.14
+SS_SDL;Ilość samochodów łączności;15.15
+SS_SOP;Ilość samochodów operacyjnych;15.16
+SS_SRMED;Ilość samochodów ratownictwa medycznego;15.17
+SS_IN;Ilość samochodów innych specjalistycznych;15.18
+SS_PLYW;Ilość sprzętu pływającego;15.19
+SS_LOT;Ilość samolotów, śmigłowców;15.20
+SS_ZRZUT;Ilość zrzutów;15.21
+L_MOTORY;Motocykle;15.22
+L_CYS_W;Cysterny wodne;15.23
+L_CYS_P;Cysterny paliwowe;15.24
+L_AUTOB;Autobusy;15.25
+L_KARETKI;Karetki pogotowia;15.26
+L_RADIOWOZY;Radiowozy;15.27
+L_S_CIEZ;Samochody ciężarowe;15.28
+L_S_OSOB;Samochody osobowe;15.29
+L_SP_KOP;Spychacze, koparki;15.30
+L_DZWIG;Dźwigi, podnośniki;15.31
+L_PLYW;Sprzęt pływający;15.32
+L_INNE;Inny sprzęt specjalistyczny;15.33
+F_RODZ_DZ_LO_1;Rodzaj prowadzonych działań - Podawanie środków gaśniczych w natarciu;16.1
+F_RODZ_DZ_LO_2;Rodzaj prowadzonych działań - Podawanie środków gaśniczych w obronie;16.2
+F_RODZ_DZ_LO_3;Rodzaj prowadzonych działań - Schładzanie obiektów urządzeń itp.;16.3
+F_RODZ_DZ_LO_4;Rodzaj prowadzonych działań - Uwalnianie ludzi;16.4
+F_RODZ_DZ_LO_5;Rodzaj prowadzonych działań - Uwalnianie zwierząt;16.5
+F_RODZ_DZ_LO_6;Rodzaj prowadzonych działań - Ewakuacja ludzi;16.6
+F_RODZ_DZ_LO_7;Rodzaj prowadzonych działań - Ewakuacja zwierząt;16.7
+F_RODZ_DZ_LO_8;Rodzaj prowadzonych działań - Ewakuacja mienia;16.8
+F_RODZ_DZ_LO_9;Rodzaj prowadzonych działań - Transport poszkodowanych w strefie zagrożenia;16.9
+F_RODZ_DZ_LO_10;Rodzaj prowadzonych działań - Zabezpieczenie miejsca zdarzenia;16.10
+F_RODZ_DZ_LO_11;Rodzaj prowadzonych działań - Zabezpieczenie imprez masowych;16.11
+F_RODZ_DZ_LO_12;Rodzaj prowadzonych działań - Rozcinanie, rozginanie konstrukcji, urządzeń, maszyn;16.12
+F_RODZ_DZ_LO_13;Rodzaj prowadzonych działań - Prace rozbiórkowe konstrukcji budowlanych;16.13
+F_RODZ_DZ_LO_14;Rodzaj prowadzonych działań - Podnoszenie elementów konstrukcji, maszyn, urządzeń;16.14
+F_RODZ_DZ_LO_15;Rodzaj prowadzonych działań - Przemieszczanie elementów konstrukcji, urządzeń, maszyn;16.15
+F_RODZ_DZ_LO_16;Rodzaj prowadzonych działań - Odgruzowywanie, odkopywanie;16.16
+F_RODZ_DZ_LO_17;Rodzaj prowadzonych działań - Wykonywanie wykopów, podkopów, przebić;16.17
+F_RODZ_DZ_LO_18;Rodzaj prowadzonych działań - Otwieranie pomieszczeń;16.18
+F_RODZ_DZ_LO_19;Rodzaj prowadzonych działań - Oddymianie, przewietrzanie;16.19
+F_RODZ_DZ_LO_20;Rodzaj prowadzonych działań - Ustalanie, rozpoznawanie substancji chemicznych i innych;16.20
+F_RODZ_DZ_LO_21;Rodzaj prowadzonych działań - Określanie stref zagrożenia;16.21
+F_RODZ_DZ_LO_22;Rodzaj prowadzonych działań - Neutralizacja, sorbcja substancji chemicznych i innych;16.22
+F_RODZ_DZ_LO_23;Rodzaj prowadzonych działań - Uszczelnianie zbiorników, cystern, rurociągów;16.23
+F_RODZ_DZ_LO_24;Rodzaj prowadzonych działań - Zbieranie, usuwanie, zmywanie sub. chem. i innych;16.24
+F_RODZ_DZ_LO_25;Rodzaj prowadzonych działań - Ograniczanie rozlewów, wycieków;16.25
+F_RODZ_DZ_LO_26;Rodzaj prowadzonych działań - Pompowanie sub. ropopochodnych, chem. i innych;16.26
+F_RODZ_DZ_LO_27;Rodzaj prowadzonych działań - Wypompowanie wody i innych płynów z obiektów;16.27
+F_RODZ_DZ_LO_28;Rodzaj prowadzonych działań - Wykonywanie pasów ochronnych, przecinek;16.28
+F_RODZ_DZ_LO_29;Rodzaj prowadzonych działań - Wycinanie, usuwanie drzew i innych obiektów przyrody;16.29
+F_RODZ_DZ_LO_30;Rodzaj prowadzonych działań - Przetłaczanie wody na duże odległości przy pożarach;16.30
+F_RODZ_DZ_LO_31;Rodzaj prowadzonych działań - Dowożenie, dostarczanie wody przy pożarach;16.31
+F_RODZ_DZ_LO_32;Rodzaj prowadzonych działań - Dostar. wody dla ludności lub dla podtrz. procesów tech;16.32
+F_RODZ_DZ_HI_1;Rodzaj prowadzonych działań - Dostarczanie pomocy materialnej dla ludności;16.33
+F_RODZ_DZ_HI_2;Rodzaj prowadzonych działań - Przywracanie lub/i utrzymywanie drożności dróg oddech.;16.34
+F_RODZ_DZ_HI_3;Rodzaj prowadzonych działań - Wykonywanie resuscytacji;16.35
+F_RODZ_DZ_HI_4;Rodzaj prowadzonych działań - Tamowanie krwotoków zewnętrznych i opatrywanie ran;16.36
+F_RODZ_DZ_HI_5;Rodzaj prowadzonych działań - Tlenoterapia 100% tlenem i/lub sztuczne oddychanie;16.37
+F_RODZ_DZ_HI_6;Rodzaj prowadzonych działań - Unieruchamianie złamań i podejrzeń złamań oraz zwich.;16.38
+F_RODZ_DZ_HI_7;Rodzaj prowadzonych działań - Schładzanie oparzeń;16.39
+F_RODZ_DZ_HI_8;Rodzaj prowadzonych działań - Zabezpieczenie przed utratą ciepła;16.40
+F_RODZ_DZ_HI_9;Rodzaj prowadzonych działań - Prowadzenie postepowania przeciwwstrzasowego;16.41
+F_RODZ_DZ_HI_10;Rodzaj prowadzonych działań - Opieka nad poszkodowanymi po dokonanej segregacji;16.42
+F_RODZ_DZ_HI_11;Rodzaj prowadzonych działań - Przemieszczanie agresywnie lub nietypowo zachowujących się owadów lub zwierząt;16.43
+F_RODZ_DZ_HI_12;Rodzaj prowadzonych działań - Poszukiwanie osób zaginionych;16.44
+F_UZYT_SP_1;Użyty sprzęt - Podręcznego sprzętu gaśniczego;17.1
+F_UZYT_SP_2;Użyty sprzęt - Podręcznego sprzętu burzącego;17.2
+F_UZYT_SP_3;Użyty sprzęt - Pomp szlamowych;17.3
+F_UZYT_SP_4;Użyty sprzęt - Pomp typowych, pożarniczych;17.4
+F_UZYT_SP_5;Użyty sprzęt - Pomp do innych mediów;17.5
+F_UZYT_SP_6;Użyty sprzęt - Separatorów olejowych;17.6
+F_UZYT_SP_7;Użyty sprzęt - Skimerów;17.7
+F_UZYT_SP_8;Użyty sprzęt - Zapór, tam;17.8
+F_UZYT_SP_9;Użyty sprzęt - Ubrań gazoszczelnych;17.9
+F_UZYT_SP_10;Użyty sprzęt - Ubrań ochronnych, chemicznych;17.10
+F_UZYT_SP_11;Użyty sprzęt - Ubrań ochron. - żaroochronnych;17.11
+F_UZYT_SP_12;Użyty sprzęt - Urządzeń pomiarowych;17.12
+F_UZYT_SP_13;Użyty sprzęt - Aparatów ochr. dróg oddech.;17.13
+F_UZYT_SP_14;Użyty sprzęt - Narzędzi hydraulicznych;17.14
+F_UZYT_SP_15;Użyty sprzęt - Narzędzi pneumatycznych;17.15
+F_UZYT_SP_16;Użyty sprzęt - Ratowniczego ludzi;17.16
+F_UZYT_SP_17;Użyty sprzęt - Drabin przenośnych;17.17
+F_UZYT_SP_18;Użyty sprzęt - Drabin mech. i podnośników;17.18
+F_UZYT_SP_19;Użyty sprzęt - Mech. pił do cięcia drewna;17.19
+F_UZYT_SP_20;Użyty sprzęt - Mech. pił do cięcia betonu i stali;17.20
+F_UZYT_SP_21;Użyty sprzęt - Aparatów do cięcia płomieniem;17.21
+F_UZYT_SP_22;Użyty sprzęt - Agregatów prądotwórczych;17.22
+F_UZYT_SP_23;Użyty sprzęt - Oświetleniowego;17.23
+F_UZYT_SP_24;Użyty sprzęt - Do nurkowania;17.24
+F_UZYT_SP_25;Użyty sprzęt - Ratownictwa wysokościowego;17.25
+F_UZYT_SP_26;Użyty sprzęt - Zestawu opatrunkowego;17.26
+F_UZYT_SP_27;Użyty sprzęt - Przywr. drożność dróg oddech.;17.27
+F_UZYT_SP_28;Użyty sprzęt - Wspomagającego masaż serca;17.28
+F_UZYT_SP_29;Użyty sprzęt - Do tlenoterapii 100% tlenem;17.29
+F_UZYT_SP_30;Użyty sprzęt - Worka samorozprężnalnego;17.30
+F_UZYT_SP_31;Użyty sprzęt - Respiratora;17.31
+F_UZYT_SP_32;Użyty sprzęt - Noszy, sprzętu unieruchamiającego;17.32
+F_MIEJ_DZ_1;Miejsce prowadzonych działań - Wewnątrz obiektów na poziomie piwnic;18.1
+F_MIEJ_DZ_2;Miejsce prowadzonych działań - Wewnątrz obiektów na poziomie parteru;18.2
+F_MIEJ_DZ_3;Miejsce prowadzonych działań - Wewnątrz obiektów na piętrach 1-3;18.3
+F_MIEJ_DZ_4;Miejsce prowadzonych działań - Wewnątrz obiektów na piętrach 4-7;18.4
+F_MIEJ_DZ_5;Miejsce prowadzonych działań - Wewnątrz obiektów na piętrach powyżej 7;18.5
+F_MIEJ_DZ_6;Miejsce prowadzonych działań - Na dachach, poddaszach;18.6
+F_MIEJ_DZ_7;Miejsce prowadzonych działań - Wewnątrz szybów, kominów, wind;18.7
+F_MIEJ_DZ_8;Miejsce prowadzonych działań - Pod wodą;18.8
+F_MIEJ_DZ_9;Miejsce prowadzonych działań - Pod ziemią, wew. studni, tuneli, jaskiń;18.9
+F_MIEJ_DZ_10;Miejsce prowadzonych działań - W wykopach, na osuwiskach, zawałach;18.10
+F_MIEJ_DZ_11;Miejsce prowadzonych działań - Na wysokości;18.11
+IL_P_WOD;Ilość prądów wodnych;19.1
+IL_P_PROSZ;Ilość prądów proszku;19.2
+IL_P_PIAN;Ilość prądów piany;19.3
+IL_P_PIANC;Ilość prądów piany ciężkiej;19.4
+IL_P_PIANS;Ilość prądów piany średniej;19.5
+IL_P_PIANL;Ilość prądów piany lekkiej;19.6
+ZUZ_WODY;Zużycie wody (m3);19.7
+ZUZ_PROSZKU;Zużycie proszku (kg);19.8
+ZUZ_PIANY;Zużycie wody środka pianotwórczego (dm3);19.9
+ZUZ_NEUT;Zużycie neutralizatorów (kg);19.10
+ZUZ_SORB;Zużycie sorbentów (kg);19.11
+F_HYDRANT_1;Zaopatrzenie wodne - Z hydrantów zewnętrznych;19.12
+ZUZ_WODY_HZ;Zużyto wody - hydr. zew. (m3);19.13
+F_HYDRANT_2;Zaopatrzenie wodne - Zbiorników sztucznych;19.14
+ZUZ_WODY_ZS;Zużyto wody - zb. sztucznych (m3);19.15
+F_HYDRANT_3;Zaopatrzenie wodne - Zbiorników naturalnych;19.16
+ZUZ_WODY_ZN;Zużyto wody - zb. naturalnych (m3);19.17
+F_HYDRANT_4;Zaopatrzenie wodne - Rzek, cieków wodnych;19.18
+ZUZ_WODY_RZEKI;Zużyto wody - rzek, cieków wodnych (m3);19.19
+ONZ;Wykaz numerów ONZ substancji;20
+F_ADR;Raport powypadkowy ADR;20.2
+F_WYBUCH_1;Rodzaj wybuchu - Gazów par i cieczy;21.1
+F_WYBUCH_2;Rodzaj wybuchu - Pyłów substancji chemicznych stałych;21.2
+F_WYBUCH_3;Rodzaj wybuchu - Materiałów wybuchowych;21.3
+POMOC_ALL;Udzielona pomoc wszystkim osobom;22.1
+POMOC_PSP;Udzielona pomoc przez ratowników PSP;22.2
+POMOC_SZP;Hospitalizacja;22.3
+POMOC_EWA;Ewakuacja;22.4
+WYP_RAT_S;Wypadki śmiertelne - ratownicy;23.1
+WYP_RAT_R;Wypadki ranni - ratownicy;23.2
+WYP_PSP_S;Wypadki śmiertelne - strażacy;23.3
+WYP_PSP_R;Wypadki ranni - strażacy;23.4
+WYP_INNI_S;Wypadki śmiertelne - inni;23.5
+WYP_INNI_R;Wypadki ranni - inni;23.6
+WYP_DZ_S;Wypadki śmiertelne - dzieci;23.7
+WYP_DZ_R;Wypadki ranni - dzieci;23.8
+WLK_POW;Wielkość zdarzenia - powierzchnia w m2 (dla obszarów na terenach leśnych powieżchnia w programie SWD (GUI) wpisywana jest w ha ale do bazy trafia przeliczona na m2;25.1
+WLK_KUB;Wielkość zdarzenia - kubatura (m3);25.2
+WLK_OB_DL;Wielkość obiektu – długość (m);26.1
+WLK_OB_SZ;Wielkość obiektu – szerokość (m);26.2
+WLK_OB_WY;Wielkość obiektu - wysokość (m);26.3
+STRATY;Straty ogółem  (tys zł);27.1
+STRATY_BUD;Straty w budynkach (tys zł);27.2
+URATOWANO;Uratowano mienie (tys zł);28.1
+PRZYCZYNA_KOD;Kod typu przypuszczalnej przyczyny zdarzenia;29.2
+PRZYCZYNA_OPIS;Kod typu przypuszczalnej przyczyny zdarzenia - opis;29.2
+F_INST_1;Instalacje wykryw. zagrożeń, w tym pożarów - istniejąca;30.1
+F_INST_2;Instalacje wykryw. zagrożeń, w tym pożarów - sprawna;30.2
+F_INST_3;Instalacje wykryw. zagrożeń, w tym pożarów - zadziałała;30.3
+F_INST_4;Systemy Automatycznej Transmisji Alarmu - istniejąca;30.4
+F_INST_5;Systemy Automatycznej Transmisji Alarmu - sprawna;30.5
+F_INST_6;Systemy Automatycznej Transmisji Alarmu - zadziałała;30.6
+F_INST_7;Stała/półstała instalacja gaśnicza - istniejąca;30.7
+F_INST_8;Stała/półstała instalacja gaśnicza - sprawna;30.8
+F_INST_9;Stała/półstała instalacja gaśnicza - zadziałała;30.9
+F_INST_10;Urządzenia oddymiające - istniejąca;30.10
+F_INST_11;Urządzenia oddymiające - sprawna;30.11
+F_INST_12;Urządzenia oddymiające - zadziałała;30.12
+F_INST_13;Hydranty wewnętrzne, zawory hydrantowe - istniejąca;30.13
+F_INST_14;Hydranty wewnętrzne, zawory hydrantowe - sprawna;30.14
+F_INST_15;Hydranty wewnętrzne, zawory hydrantowe - zadziałała;30.15
+F_OPIS_OB_1;Opis obiektu - Wolnostojący;30.16
+F_OPIS_OB_2;Opis obiektu - Kompleks budynków, obiektów;30.17
+F_OPIS_OB_3;Opis obiektu - Jednokondygnacyjny;30.18
+F_OPIS_OB_4;Opis obiektu - Niski (N - do 12 m);30.19
+F_OPIS_OB_5;Opis obiektu - Średniowysoki (SW - od 12 do 25 m);30.20
+F_OPIS_OB_6;Opis obiektu - Wysoki (W - od 25 do 55 m);30.21
+F_OPIS_OB_7;Opis obiektu - Wysokościowy (WW - pow.55 m);30.22
+F_ZABYTEK;Dane o obiekcie - Zabytek;30.23
+F_DOST_1;Dostęp do budynku/pomieszczenia - Dostęp drogą pożarową do budynku, obiektu - Istnieje;30.24
+F_DOST_2;Dostęp do budynku/pomieszczenia - Dostęp drogą pożarową do budynku, obiektu - Utrudniony;30.25
+F_DOST_3;Dostęp do budynku/pomieszczenia - Inny dostęp/dojazd do budynku, obiektu - Istnieje;30.26
+F_DOST_4;Dostęp do budynku/pomieszczenia - Inny dostęp/dojazd do budynku, obiektu - Utrudniony;30.27
+F_DOST_5;Dostęp do budynku/pomieszczenia - Dostęp do pomieszczenia, miejsca zdarzenia - Istnieje;30.28
+F_DOST_6;Dostęp do budynku/pomieszczenia - Dostęp do pomieszczenia, miejsca zdarzenia - Utrudniony;30.29
+ZL;Kategoria zagrożenia ludzi - ZL 0 - brak 1 - ZL I 2 - ZL II 3 - ZL III 4 - ZL IV 5 - ZL V;30.30
+IL1;Ilość samochodów PSP spoza powiatu;34.1
+IL2;Ilość samochodów OSP spoza gminy;35.1
+IL3;W tym ilość samochodów OSP spoza powiatu;35.2

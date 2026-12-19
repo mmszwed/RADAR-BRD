@@ -88,6 +88,15 @@ Wyniki bez PCSS (`scripts/evaluate_extraction.py`), 19.12.2026:
 | **Kontrolny, 60 przypadków (bez strojenia)** | **100%** | **43%** | **95% / 96% / 93%** | **100% / 100% / 100%** | **precyzja 86%, czułość 83%** |
 | Dawne 100 notatek autorskich | 84% | 24% | — | — | — |
 
+Prawdziwy PCSS (Bielik-11B-v3.0-Instruct), 12 przypadków kontrolnych na trasie `partial`, te same przypadki obiema ścieżkami (`scripts/measure_pcss.py`):
+
+| Ścieżka | Tokeny na przypadek | Czas wywołania | Pojazd/rola/mechanizm/wiek poprawne | Przypadki z błędem walidacji |
+|---|---|---|---|---|
+| Reguły + Bielik dla braków | 1 230 (wejście 1 020, wyjście 210) | 2,8 s | 45/48 | 1/12 |
+| Pełna ekstrakcja | 3 122 (wejście 2 418, wyjście 704) | 8,5 s | 38/48 | 9/12 |
+
+Na całym zbiorze kontrolnym (43% przypadków bez wywołania) daje to ok. 78% mniej tokenów niż pełny PCSS.
+
 Trafność liczona tylko tam, gdzie reguła wpisała wartość; brak wartości przy luce to praca dla Bielika. Na zbiorze kontrolnym reguły wpisały błędnie pojazd w 3 i mechanizm w 3 przypadkach; z tego 1 i 2 na trasie `rules` (bez kontroli modelu) — dlatego każdy wynik reguł nadal wymaga weryfikacji człowieka. Miejsce zdarzenia z reguł zawsze ma powód `location_to_verify` i nie trafia do faktów miejskich bez zatwierdzenia; adres zamieszkania i szpitala jest pomijany.
 
 **Szacunek kosztu:** pełna ekstrakcja LLM to ok. 830 tokenów na notatkę (instrukcja i schemat ok. 600, notatka ok. 80, odpowiedź ok. 150). Przy regułach do LLM trafia ok. 10% notatek, co daje ok. 9 razy mniej wywołań. Wysyłanie tylko brakujących pól daje ok. 15–20 razy mniej tokenów. Dalsze kroki do pomiaru: stały prompt systemowy (cache, jeśli PCSS go obsługuje), grupowanie kilku notatek w jednym wywołaniu. Liczby to szacunek do potwierdzenia pomiarem `usage` z PCSS.

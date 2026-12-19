@@ -1,0 +1,73 @@
+rok;kod_oddzialu_nfz;wojewodztwo;rodzaj_swiadczenia;oddzialy;liczba_pacjentow;liczba_hospitalizacji;laczny_czas_hosp_dni;sredni_czas_hosp_dni;liczba_swiadczen;srednio_swiadczen_na_osobe;kwota_refundacji_zl
+2024;01;Dolnośląskie;Hospitalizacje;łącznie;219;219;1464;6.7;n/d;n/d;43230.51
+2024;01;Dolnośląskie;Pozostałe świadczenia;łącznie;2915;n/d;n/d;n/d;3116;1.1000000000000001;9518.44
+2024;01;Dolnośląskie;Rehabilitacja lecznicza;łącznie;10;n/d;n/d;n/d;235;23.5;3412.2
+2024;02;Kujawsko-pomorskie;Hospitalizacje;łącznie;<5;<5;1267;633.5;n/d;n/d;69696.33
+2024;02;Kujawsko-pomorskie;Pozostałe świadczenia;łącznie;2878;n/d;n/d;n/d;3079;1.1000000000000001;203008.12
+2024;02;Kujawsko-pomorskie;Rehabilitacja lecznicza;łącznie;8;n/d;n/d;n/d;149;18.600000000000001;3455.92
+2024;03;Lubelskie;Hospitalizacje;łącznie;27;27;2390;88.5;n/d;n/d;51115.3
+2024;03;Lubelskie;Pozostałe świadczenia;łącznie;2551;n/d;n/d;n/d;2705;1.1000000000000001;7164.25
+2024;03;Lubelskie;Rehabilitacja lecznicza;łącznie;<5;n/d;n/d;n/d;35;17.5;1242.02
+2024;04;Lubuskie;Hospitalizacje;łącznie;8;8;29;3.6;n/d;n/d;8316.2000000000007
+2024;04;Lubuskie;Pozostałe świadczenia;łącznie;1410;n/d;n/d;n/d;1543;1.1000000000000001;2585.64
+2024;05;Łódzkie;Hospitalizacje;łącznie;42;43;5;0.1;n/d;n/d;0
+2024;05;Łódzkie;Pozostałe świadczenia;łącznie;3208;n/d;n/d;n/d;3375;1.1000000000000001;10938.33
+2024;05;Łódzkie;Rehabilitacja lecznicza;łącznie;5;n/d;n/d;n/d;23;4.5999999999999996;1345.16
+2024;06;Małopolskie;Hospitalizacje;łącznie;19;20;161;8.5;n/d;n/d;49423.199999999997
+2024;06;Małopolskie;Pozostałe świadczenia;łącznie;2467;n/d;n/d;n/d;2627;1.1000000000000001;51014.19
+2024;06;Małopolskie;Rehabilitacja lecznicza;łącznie;<5;n/d;n/d;n/d;63;15.8;1275.3399999999999
+2024;07;Mazowieckie;Hospitalizacje;łącznie;240;240;7052;29.4;n/d;n/d;353842.8
+2024;07;Mazowieckie;Pozostałe świadczenia;łącznie;5691;n/d;n/d;n/d;5984;1.1000000000000001;18858.54
+2024;07;Mazowieckie;Rehabilitacja lecznicza;łącznie;9;n/d;n/d;n/d;141;15.7;9140.9599999999991
+2024;08;Opolskie;Hospitalizacje;łącznie;<5;<5;1;1;n/d;n/d;0
+2024;08;Opolskie;Pozostałe świadczenia;łącznie;1229;n/d;n/d;n/d;1290;1;5212.68
+2024;09;Podkarpackie;Hospitalizacje;łącznie;29;29;7;0.2;n/d;n/d;0
+2024;09;Podkarpackie;Pozostałe świadczenia;łącznie;2075;n/d;n/d;n/d;2247;1.1000000000000001;30726.46
+2024;09;Podkarpackie;Rehabilitacja lecznicza;łącznie;<5;n/d;n/d;n/d;66;16.5;929.58
+2024;10;Podlaskie;Hospitalizacje;łącznie;53;53;10;0.2;n/d;n/d;2017.47
+2024;10;Podlaskie;Pozostałe świadczenia;łącznie;1443;n/d;n/d;n/d;1528;1.1000000000000001;6158.76
+2024;11;Pomorskie;Hospitalizacje;łącznie;33;33;321;9.6999999999999993;n/d;n/d;34225.78
+2024;11;Pomorskie;Pozostałe świadczenia;łącznie;3855;n/d;n/d;n/d;4204;1.1000000000000001;16809
+2024;11;Pomorskie;Rehabilitacja lecznicza;łącznie;14;n/d;n/d;n/d;215;15.4;5036.75
+2024;12;Śląskie;Hospitalizacje;łącznie;10;10;2844;284.39999999999998;n/d;n/d;18876.54
+2024;12;Śląskie;Pozostałe świadczenia;łącznie;3973;n/d;n/d;n/d;4225;1.1000000000000001;10297.280000000001
+2024;12;Śląskie;Rehabilitacja lecznicza;łącznie;8;n/d;n/d;n/d;46;5.8;4083.09
+2024;13;Świętokrzyskie;Hospitalizacje;łącznie;30;30;25;0.8;n/d;n/d;0
+2024;13;Świętokrzyskie;Pozostałe świadczenia;łącznie;1356;n/d;n/d;n/d;1399;1;2539.9499999999998
+2024;13;Świętokrzyskie;Rehabilitacja lecznicza;łącznie;<5;n/d;n/d;n/d;108;36;1550.82
+2024;14;Warmińsko-mazurskie;Hospitalizacje;łącznie;26;26;566;21.8;n/d;n/d;11881.14
+2024;14;Warmińsko-mazurskie;Pozostałe świadczenia;łącznie;1435;n/d;n/d;n/d;1565;1.1000000000000001;2726.08
+2024;14;Warmińsko-mazurskie;Rehabilitacja lecznicza;łącznie;<5;n/d;n/d;n/d;222;74;695.85
+2024;15;Wielkopolskie;Hospitalizacje;łącznie;44;44;215;4.9000000000000004;n/d;n/d;2307.58
+2024;15;Wielkopolskie;Pozostałe świadczenia;łącznie;4004;n/d;n/d;n/d;4182;1;4673.7700000000004
+2024;15;Wielkopolskie;Rehabilitacja lecznicza;łącznie;7;n/d;n/d;n/d;59;8.4;983.87
+2024;16;Zachodniopomorskie;Hospitalizacje;łącznie;104;106;329;3.2;n/d;n/d;8010.48
+2024;16;Zachodniopomorskie;Pozostałe świadczenia;łącznie;3069;n/d;n/d;n/d;3463;1.1000000000000001;75959.289999999994
+2024;16;Zachodniopomorskie;Rehabilitacja lecznicza;łącznie;<5;n/d;n/d;n/d;213;53.2;1844.55
+2024;01;Dolnośląskie;łącznie;Pozostałe;3079;n/d;1446;n/d;3569;1.2;50758.41
+2024;01;Dolnośląskie;łącznie;Wybrane;<5;n/d;18;n/d;<5;2;5402.73
+2024;02;Kujawsko-pomorskie;łącznie;Pozostałe;2884;n/d;7;n/d;3229;1.1000000000000001;207134.83
+2024;02;Kujawsko-pomorskie;łącznie;Wybrane;<5;n/d;1260;n/d;<5;1;69025.53
+2024;03;Lubelskie;łącznie;Pozostałe;2563;n/d;70;n/d;2764;1.1000000000000001;8406.27
+2024;03;Lubelskie;łącznie;Wybrane;<5;n/d;2320;n/d;<5;1;51115.3
+2024;04;Lubuskie;łącznie;Pozostałe;1413;n/d;3;n/d;1549;1.1000000000000001;4490.6400000000003
+2024;04;Lubuskie;łącznie;Wybrane;<5;n/d;26;n/d;<5;1;6411.2
+2024;05;Łódzkie;łącznie;Pozostałe;3238;n/d;5;n/d;3441;1.1000000000000001;12283.48
+2024;06;Małopolskie;łącznie;Pozostałe;2483;n/d;1;n/d;2703;1.1000000000000001;52084.57
+2024;06;Małopolskie;łącznie;Wybrane;<5;n/d;160;n/d;5;1.2;49628.160000000003
+2024;07;Mazowieckie;łącznie;Pozostałe;5812;n/d;4097;n/d;6358;1.1000000000000001;91657.91
+2024;07;Mazowieckie;łącznie;Wybrane;7;n/d;2955;n/d;10;1.4;290184.39
+2024;08;Opolskie;łącznie;Pozostałe;1229;n/d;1;n/d;1291;1.1000000000000001;5212.68
+2024;09;Podkarpackie;łącznie;Pozostałe;2095;n/d;7;n/d;2342;1.1000000000000001;31656.04
+2024;10;Podlaskie;łącznie;Pozostałe;1468;n/d;10;n/d;1581;1.1000000000000001;8176.23
+2024;11;Pomorskie;łącznie;Pozostałe;3881;n/d;150;n/d;4450;1.1000000000000001;21820.13
+2024;11;Pomorskie;łącznie;Wybrane;<5;n/d;171;n/d;<5;1;34251.4
+2024;12;Śląskie;łącznie;Pozostałe;3983;n/d;2;n/d;4280;1.1000000000000001;14380.37
+2024;12;Śląskie;łącznie;Wybrane;<5;n/d;2842;n/d;<5;1;18876.54
+2024;13;Świętokrzyskie;łącznie;Pozostałe;1375;n/d;25;n/d;1537;1.1000000000000001;4090.77
+2024;14;Warmińsko-mazurskie;łącznie;Pozostałe;1445;n/d;58;n/d;1812;1.3;3421.93
+2024;14;Warmińsko-mazurskie;łącznie;Wybrane;<5;n/d;508;n/d;<5;1;11881.14
+2024;15;Wielkopolskie;łącznie;Pozostałe;4029;n/d;207;n/d;4284;1.1000000000000001;5657.64
+2024;15;Wielkopolskie;łącznie;Wybrane;<5;n/d;8;n/d;<5;1;2307.58
+2024;16;Zachodniopomorskie;łącznie;Pozostałe;3121;n/d;304;n/d;3781;1.2;78618.84
+2024;16;Zachodniopomorskie;łącznie;Wybrane;<5;n/d;25;n/d;<5;1;7195.48

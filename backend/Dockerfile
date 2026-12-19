@@ -8,4 +8,7 @@ COPY prototypes/dane_miejskie/osm/drogi_rowerowe.geojson prototypes/dane_miejski
 COPY contracts /app/contracts
 COPY config /app/config
 COPY data/synthetic /app/data/synthetic
+COPY data/public/smart_city /app/data/public/smart_city
+COPY data/public/osm_poznan /app/data/public/osm_poznan
+COPY data/public/poznan_opendata /app/data/public/poznan_opendata
 CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--no-access-log"]

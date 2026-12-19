@@ -2,15 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { FeatureCollection, Geometry } from "geojson";
+import type { FeatureCollection, Geometry, GeoJsonProperties } from "geojson";
 import { LocateFixed, MapPinned } from "lucide-react";
 import type { Api } from "./api";
+import MapCheck, { type CheckResult, type CheckState } from "./MapCheck";
 
 const city = { center: [16.925, 52.407] as [number, number], zoom: 12 };
-const context = [
-  { id: "cycling", label: "Trasy rowerowe", color: "#008677" },
-  { id: "tram", label: "Torowiska tramwajowe", color: "#994d85" },
-];
 const layers = [
   { id: "cases", label: "Przypadki SOR", color: "#07544b" },
   { id: "infrastructure", label: "Infrastruktura zbioru", color: "#165d98" },
@@ -18,6 +15,98 @@ const layers = [
   { id: "works", label: "Remonty", color: "#675196" },
 ];
 const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
+
+// Warstwy miejskie z /city/map/layer/{layer}
+const defaultCity = ["districts", "cycleway", "tram", "clusters", "counters"];
+const denseLayers = ["crossing", "signal", "calming", "tram_crossing"];
+const denseMinZoom = 13;
+const lineStyles: Record<string, { color: string; width: number }> = {
+  districts: { color: "#8c9494", width: 1 },
+  cycleway: { color: "#1a9641", width: 2.5 },
+  tram: { color: "#3d434a", width: 2.5 },
+};
+const pointStyles: Record<
+  string,
+  { color: string; radius: number; stroke: string; strokeWidth: number }
+> = {
+  crossing: {
+    color: "#ffffff",
+    radius: 4.5,
+    stroke: "#222222",
+    strokeWidth: 1.5,
+  },
+  signal: { color: "#d7191c", radius: 4.5, stroke: "#ffffff", strokeWidth: 1 },
+  calming: { color: "#f28c28", radius: 4.5, stroke: "#ffffff", strokeWidth: 1 },
+  tram_crossing: {
+    color: "#7b3294",
+    radius: 4.5,
+    stroke: "#ffffff",
+    strokeWidth: 1,
+  },
+  counters: { color: "#1f6fd1", radius: 7, stroke: "#ffffff", strokeWidth: 2 },
+};
+const cityNames = [
+  ...Object.keys(lineStyles),
+  ...Object.keys(pointStyles),
+  "clusters",
+];
+const clusterPalette = [
+  "#c0392b",
+  "#2980b9",
+  "#8e44ad",
+  "#16a085",
+  "#d35400",
+  "#2c3e50",
+  "#7f8c8d",
+  "#27ae60",
+];
+const clusterColors = new Map<string, string>();
+function clusterColor(code: string) {
+  let color = clusterColors.get(code);
+  if (!color) {
+    color = clusterPalette[clusterColors.size % clusterPalette.length];
+    clusterColors.set(code, color);
+  }
+  return color;
+}
+function withColors(fc: FeatureCollection): FeatureCollection {
+  return {
+    ...fc,
+    features: fc.features.map((f) => ({
+      ...f,
+      properties: {
+        ...f.properties,
+        color: clusterColor(String(f.properties?.problem_code ?? "")),
+      },
+    })),
+  };
+}
+function cityId(name: string) {
+  return "city-" + name;
+}
+function cityText(name: string, p: GeoJsonProperties): string {
+  if (!p) return "";
+  if (name === "clusters")
+    return [p.problem_label, p.address, p.report_count + " zgłoszeń"]
+      .filter(Boolean)
+      .join(" · ");
+  if (name === "counters")
+    return [
+      p.name,
+      p.daily_avg != null ? "średnio " + p.daily_avg + " rowerów/dzień" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  return [p.name, p.kind].filter(Boolean).join(" · ");
+}
+type CityLayer = {
+  layer: string;
+  label: string;
+  count: number;
+  geometry: "line" | "point" | "polygon";
+  source: string;
+};
+
 function boundsFor(data: FeatureCollection[]) {
   const bounds = new maplibregl.LngLatBounds();
   function extend(g: Geometry) {
@@ -49,16 +138,24 @@ export default function MapPanel({
   expanded?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const apiRef = useRef(api);
+  const checkSeq = useRef(0);
   const [map, setMap] = useState<maplibregl.Map | null>(null);
-  const [selected, setSelected] = useState([
-    "cycling",
-    ...layers.map((l) => l.id),
-  ]);
+  const [selected, setSelected] = useState(layers.map((l) => l.id));
+  const [cityOn, setCityOn] = useState<string[]>(defaultCity);
+  const [cityMeta, setCityMeta] = useState<CityLayer[]>([]);
+  const [cityMetaError, setCityMetaError] = useState(false);
+  const [cityFailed, setCityFailed] = useState<string[]>([]);
+  const [zoomOut, setZoomOut] = useState(false);
+  const [check, setCheck] = useState<CheckState | null>(null);
   const [data, setData] = useState<FeatureCollection[]>([]);
   const [err, setErr] = useState("");
   const [offline, setOffline] = useState(false);
-  const [contextError, setContextError] = useState(false);
   const [noGL, setNoGL] = useState(false);
+
+  useEffect(() => {
+    apiRef.current = api;
+  }, [api]);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -99,8 +196,6 @@ export default function MapPanel({
     m.on("error", (event) => {
       if (!("sourceId" in event)) return;
       if (event.sourceId === "osm") setOffline(true);
-      else if (context.some((l) => l.id === event.sourceId))
-        setContextError(true);
     });
     m.on("sourcedata", (event) => {
       if (
@@ -110,6 +205,38 @@ export default function MapPanel({
       )
         setOffline(false);
     });
+
+    // Otwiera panel wyniku sprawdzenia; seq chroni przed starymi odpowiedziami.
+    const inspect = (
+      lng: number,
+      lat: number,
+      problem: string,
+      title: string,
+    ) => {
+      const seq = ++checkSeq.current;
+      setCheck({ title, loading: true, error: "", result: null });
+      apiRef
+        .current<CheckResult>(
+          `/city/map/check?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&problem=${encodeURIComponent(problem)}`,
+        )
+        .then((result) => {
+          if (seq === checkSeq.current)
+            setCheck({ title, loading: false, error: "", result });
+        })
+        .catch((e: Error) => {
+          if (seq === checkSeq.current)
+            setCheck({
+              title,
+              loading: false,
+              error: "Nie udało się sprawdzić: " + e.message,
+              result: null,
+            });
+        });
+    };
+    const popup = (lngLat: maplibregl.LngLatLike, text: string) => {
+      if (text) new maplibregl.Popup().setLngLat(lngLat).setText(text).addTo(m);
+    };
+
     m.on("load", () => {
       m.addSource("osm", {
         type: "raster",
@@ -123,34 +250,86 @@ export default function MapPanel({
         source: "osm",
         paint: { "raster-saturation": -0.44, "raster-opacity": 0.89 },
       });
-      for (const { id, color } of context) {
-        m.addSource(id, { type: "geojson", data: "/api/v1/map/poznan/" + id });
+
+      for (const [name, s] of Object.entries(lineStyles)) {
+        m.addSource(cityId(name), { type: "geojson", data: empty });
         m.addLayer({
-          id,
+          id: cityId(name),
           type: "line",
-          source: id,
+          source: cityId(name),
           layout: {
             "line-join": "round",
             "line-cap": "round",
-            visibility: id === "cycling" ? "visible" : "none",
+            visibility: "none",
           },
           paint: {
-            "line-color": color,
-            "line-opacity": 0.79,
-            "line-width": [
-              "interpolate",
-              ["linear"],
-              ["zoom"],
-              9,
-              0.65,
-              12,
-              2.1,
-              16,
-              5,
-            ],
+            "line-color": s.color,
+            "line-width": s.width,
+            "line-opacity": 0.85,
           },
         });
       }
+      for (const [name, s] of Object.entries(pointStyles)) {
+        m.addSource(cityId(name), { type: "geojson", data: empty });
+        m.addLayer({
+          id: cityId(name),
+          type: "circle",
+          source: cityId(name),
+          layout: { visibility: "none" },
+          paint: {
+            "circle-color": s.color,
+            "circle-radius": s.radius,
+            "circle-stroke-color": s.stroke,
+            "circle-stroke-width": s.strokeWidth,
+          },
+        });
+      }
+      m.addSource(cityId("clusters"), { type: "geojson", data: empty });
+      m.addLayer({
+        id: cityId("clusters"),
+        type: "circle",
+        source: cityId("clusters"),
+        layout: { visibility: "none" },
+        paint: {
+          "circle-color": ["get", "color"],
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            11,
+            ["interpolate", ["linear"], ["get", "report_count"], 10, 3, 200, 9],
+            16,
+            [
+              "interpolate",
+              ["linear"],
+              ["get", "report_count"],
+              10,
+              10,
+              200,
+              26,
+            ],
+          ],
+          "circle-opacity": 0.75,
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 1,
+        },
+      });
+
+      for (const name of cityNames) {
+        m.on("click", cityId(name), (e) => {
+          const p = e.features?.[0]?.properties;
+          if (!p) return;
+          popup(e.lngLat, cityText(name, p));
+          if (name === "clusters")
+            inspect(
+              e.lngLat.lng,
+              e.lngLat.lat,
+              String(p.problem_code ?? ""),
+              String(p.problem_label ?? "Skupisko zgłoszeń"),
+            );
+        });
+      }
+
       for (const { id, color, label } of layers) {
         m.addSource(id, { type: "geojson", data: empty });
         m.addLayer({
@@ -175,14 +354,14 @@ export default function MapPanel({
         m.on("click", id + "-point", (e) => {
           const props = e.features?.[0]?.properties;
           if (props)
-            new maplibregl.Popup()
-              .setLngLat(e.lngLat)
-              .setText(
-                [label, props.label, props.count, props.source]
-                  .filter(Boolean)
-                  .join(" · "),
-              )
-              .addTo(m);
+            popup(
+              e.lngLat,
+              [label, props.label, props.count, props.source]
+                .filter(Boolean)
+                .join(" · "),
+            );
+          if (id === "cases")
+            inspect(e.lngLat.lng, e.lngLat.lat, "SOR", "Przypadek SOR");
         });
       }
       setMap(m);
@@ -191,6 +370,64 @@ export default function MapPanel({
       m.remove();
     };
   }, []);
+
+  // Katalog warstw miejskich (nazwy, liczby, etykiety).
+  useEffect(() => {
+    let active = true;
+    api<{ items: CityLayer[] }>("/city/map/layers")
+      .then((r) => {
+        if (active) setCityMeta(r.items);
+      })
+      .catch(() => {
+        if (active) setCityMetaError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [api]);
+
+  // Ładowanie włączonych warstw miejskich; gęste warstwy punktowe odświeżane po przesunięciu mapy.
+  useEffect(() => {
+    if (!map) return;
+    let active = true;
+    const load = (name: string) => {
+      const src = map.getSource<maplibregl.GeoJSONSource>(cityId(name));
+      if (!src) return;
+      const dense = denseLayers.includes(name);
+      if (dense && map.getZoom() < denseMinZoom) {
+        src.setData(empty);
+        return;
+      }
+      const b = map.getBounds();
+      const query = dense
+        ? "?bbox=" +
+          [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(",")
+        : "";
+      apiRef
+        .current<FeatureCollection>("/city/map/layer/" + name + query)
+        .then((fc) => {
+          if (!active) return;
+          src.setData(name === "clusters" ? withColors(fc) : fc);
+          setCityFailed((f) => f.filter((x) => x !== name));
+        })
+        .catch(() => {
+          if (!active) return;
+          src.setData(empty);
+          setCityFailed((f) => (f.includes(name) ? f : [...f, name]));
+        });
+    };
+    const onMove = () => {
+      setZoomOut(map.getZoom() < denseMinZoom);
+      for (const name of cityOn) if (denseLayers.includes(name)) load(name);
+    };
+    onMove();
+    for (const name of cityOn) if (!denseLayers.includes(name)) load(name);
+    map.on("moveend", onMove);
+    return () => {
+      active = false;
+      map.off("moveend", onMove);
+    };
+  }, [map, cityOn]);
 
   useEffect(() => {
     let active = true;
@@ -227,18 +464,30 @@ export default function MapPanel({
 
   useEffect(() => {
     if (!map) return;
-    for (const { id } of [...context, ...layers]) {
+    for (const { id } of layers) {
       const visibility = selected.includes(id) ? "visible" : "none";
       for (const key of [id, id + "-line", id + "-point"]) {
         if (map.getLayer(key))
           map.setLayoutProperty(key, "visibility", visibility);
       }
     }
-  }, [map, selected]);
+    for (const name of cityNames) {
+      const visibility = cityOn.includes(name) ? "visible" : "none";
+      if (map.getLayer(cityId(name)))
+        map.setLayoutProperty(cityId(name), "visibility", visibility);
+    }
+  }, [map, selected, cityOn]);
 
   function toggle(id: string) {
     setSelected((current) =>
       current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
+    );
+  }
+  function toggleCity(name: string) {
+    setCityOn((current) =>
+      current.includes(name)
+        ? current.filter((x) => x !== name)
+        : [...current, name],
     );
   }
   const available = layers.filter((_, i) => data[i]?.features.length);
@@ -257,24 +506,38 @@ export default function MapPanel({
         )}
       </div>
       <div className="mapLegend">
-        {[...context, ...available].map(({ id, label, color }) => {
-          const index = layers.findIndex((l) => l.id === id);
-          return (
-            <button
-              key={id}
-              aria-pressed={selected.includes(id)}
-              onClick={() => toggle(id)}
+        {cityMeta.map(({ layer, label, count }) => (
+          <label key={layer} style={{ display: "inline-flex", gap: 6 }}>
+            <input
+              type="checkbox"
+              checked={cityOn.includes(layer)}
+              onChange={() => toggleCity(layer)}
               disabled={noGL}
-            >
-              <i
-                className={index < 0 ? "lineSwatch" : "pointSwatch"}
-                style={{ background: color }}
-              />
-              {label}
-              {index >= 0 ? " (" + data[index].features.length + ")" : ""}
-            </button>
-          );
-        })}
+            />
+            {label} ({count})
+            {zoomOut &&
+              denseLayers.includes(layer) &&
+              cityOn.includes(layer) &&
+              " — przybliż, aby zobaczyć"}
+          </label>
+        ))}
+        {available.map(({ id, label, color }) => (
+          <button
+            key={id}
+            aria-pressed={selected.includes(id)}
+            onClick={() => toggle(id)}
+            disabled={noGL}
+          >
+            <i className="pointSwatch" style={{ background: color }} />
+            {label} (
+            {data[layers.findIndex((l) => l.id === id)].features.length})
+          </button>
+        ))}
+      </div>
+      <div className="mapCredits">
+        <span>
+          Warstwy: OpenStreetMap (ODbL), osiedla i liczniki: Miasto Poznań
+        </span>
       </div>
       {err && <p role="alert">{err}</p>}
       {offline && (
@@ -283,8 +546,17 @@ export default function MapPanel({
           dostępne lokalnie.
         </p>
       )}
-      {contextError && (
-        <p role="alert">Nie udało się pobrać części warstw miejskich.</p>
+      {cityMetaError && (
+        <p role="alert">Nie udało się pobrać listy warstw miejskich.</p>
+      )}
+      {cityFailed.length > 0 && (
+        <p role="alert">
+          Nie udało się pobrać warstw:{" "}
+          {cityFailed
+            .map((n) => cityMeta.find((c) => c.layer === n)?.label ?? n)
+            .join(", ")}
+          . Pozostałe warstwy działają.
+        </p>
       )}
       {noGL ? (
         <iframe
@@ -299,9 +571,7 @@ export default function MapPanel({
           aria-label="Mapa warstw przestrzennych"
         ></div>
       )}
-      <div className="mapCredits">
-        <span>Warstwy miejskie · 19.12.2026</span>
-      </div>
+      {check && <MapCheck check={check} onClose={() => setCheck(null)} />}
       {noGL && (
         <p>
           Przełączanie warstw wymaga WebGL. Dane zbioru są dostępne w wykazie.
