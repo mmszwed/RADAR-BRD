@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Moderation } from "./Moderation";
 import { Jobs } from "./Jobs";
 import { FileUp, FlaskConical, ShieldCheck } from "lucide-react";
-import { Api, Run, List, Review, Summary } from "./api";
+import { Api, Run, List, Review, Summary, Coverage } from "./api";
 
 type Report = {
   headers: string[];
@@ -66,21 +66,38 @@ export function Sources({
   const [mapping, setMapping] = useState(defaults),
     [report, setReport] = useState<Report | null>(null),
     [checked, setChecked] = useState(false);
+  const [coverage, setCoverage] = useState<Coverage | null>(null);
   const [review, setReview] = useState<Review[]>([]),
     [seq, setSeq] = useState(0),
     [err, setErr] = useState("");
   useEffect(() => {
     let active = true;
     setReview([]);
+    setCoverage(null);
     setErr("");
     if (ds && analyst)
-      api<List<Review>>("/review?dataset_id=" + ds)
-        .then((v) => active && setReview(v.items))
+      Promise.all([
+        api<List<Review>>("/review?dataset_id=" + ds),
+        api<Coverage>("/review/coverage?dataset_id=" + ds),
+      ])
+        .then(([v, stats]) => {
+          if (active) {
+            setReview(v.items);
+            setCoverage(stats);
+          }
+        })
         .catch((e) => active && setErr(e.message));
     return () => {
       active = false;
     };
-  }, [ds, api, analyst, seq]);
+  }, [
+    ds,
+    api,
+    analyst,
+    seq,
+    summary?.dataset_quality.review_cases,
+    summary?.dataset_quality.approved_cases,
+  ]);
   const form = () => {
     const f = new FormData();
     if (file) f.append("file", file);
@@ -279,6 +296,15 @@ export function Sources({
             <ShieldCheck />
             <h2>Kolejka weryfikacji</h2>
           </div>
+          {coverage && coverage.total > 0 && (
+            <p>
+              Źródło wyniku w całym zbiorze · reguły: {coverage.rules} (
+              {((100 * coverage.rules) / coverage.total).toFixed(1)}%), PCSS:{" "}
+              {coverage.pcss}, do ręcznego uzupełnienia: {coverage.manual},
+              wzorce demo: {coverage.fixture}, starsze wyniki bez oznaczenia:{" "}
+              {coverage.legacy}.
+            </p>
+          )}
           {err && <p role="alert">{err}</p>}
           {review.length === 0 ? (
             <p>Brak rekordów oczekujących na weryfikację.</p>
@@ -324,6 +350,48 @@ function ReviewItem({
       <summary>
         Przypadek {r.case_id.slice(0, 8)} · {r.errors.join(", ") || "do oceny"}
       </summary>
+      {r.route && (
+        <p>
+          Źródło wyniku:{" "}
+          {
+            {
+              rules: "reguły",
+              manual: "reguły do uzupełnienia",
+              fixture: "wzorzec demo",
+              pcss: "PCSS Bielik",
+            }[r.route]
+          }{" "}
+          · {r.ruleset_version}
+        </p>
+      )}
+      {r.llm_reasons?.length ? (
+        <p>
+          Powody weryfikacji:{" "}
+          {r.llm_reasons
+            .map(
+              (k) =>
+                (
+                  ({
+                    additional_content: "dodatkowa treść lub opis badania",
+                    vehicle_review: "pojazd wymaga sprawdzenia",
+                    mechanism_review: "mechanizm wymaga sprawdzenia",
+                    conflict: "sprzeczne ustalenia",
+                    invalid_evidence: "brak zgodności cytatu",
+                    unmapped_circumstance: "okoliczność poza słownikiem",
+                  }) as Record<string, string>
+                )[k] ?? k.replaceAll("_", " "),
+            )
+            .join(", ")}
+        </p>
+      ) : null}
+      {r.route === "pcss" && r.proposal && (
+        <details>
+          <summary>Porównaj z wynikiem reguł</summary>
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {JSON.stringify(r.proposal, null, 2)}
+          </pre>
+        </details>
+      )}
       {r.notes.map((n) => (
         <blockquote key={n.source_ref}>
           <small>{n.source_ref}</small>

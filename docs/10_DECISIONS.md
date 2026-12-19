@@ -15,3 +15,9 @@
 | Dwa strumienie (v3) | Usterka idzie krótkim zgłoszeniem do adresata z reguły, a zmiana infrastruktury pełnym wnioskiem. Progi są jawne i konfigurowalne. | Wysyłka pozostaje ręcznie odnotowana po akceptacji, jak w F09. |
 | Bez uczenia z decyzji (v3) | Odrzucenia urzędnika są zapisywane do raportu i nie zmieniają wag. | Ranking pozostaje jawny i powtarzalny. |
 | Publiczność | Demonstracyjny portal dotyczy jednego syntetycznego zbioru. Publikowana jest jedna liczebność z progiem, bez przekrojów i filtrów. | Dla dostarczonych czterech przypadków liczba pozostaje ukryta. Włączenie publikacji rzeczywistych danych wymaga osobnego procesu. |
+
+### Pierwsza integracja v3
+
+- Wspólny silnik z prototypes/reguly jest wykorzystywany przez adapter w workerze. Migracja 0009 wiąże propozycję, wersję reguł, ścieżkę i powody z konkretną ekstrakcją. Cytaty pozostają w restricted. Poprzednie ekstrakcje są rozpoznawane przez brak wpisu. Powtórzenie istniejącego importu zachowuje jego wynik.
+- Decyzja o PCSS dotyczy całego przypadku, w tym opisów badań i sprzeczności między notatkami. Worker weryfikuje schemat i dowody tym samym walidatorem. Obecna wersja sprawdza konflikty reguła–model w pojeździe i mechanizmie. Zatwierdzenie rozbieżnego wyniku wymaga korekty analityka.
+- Prototyp mierzy klasyfikację transportową. Pełny kontrakt v1 ma dodatkowe wymagania kliniczne. Priorytetem są dalsze testy na różnorodnych opisach oraz opracowanie węższego kontraktu dla uzupełnianych pól.

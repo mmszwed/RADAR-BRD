@@ -56,3 +56,7 @@ Filtry wspólne: dataset_id wymagany (lub jawna lista zgodnych zbiorów), date_f
 
 ## Model sprawy
 Statusy: draft → in_review → approved → exported → submitted (tylko po potwierdzonym faktycznym przekazaniu przez człowieka/integrację), in_progress → resolved → evaluated. rejected/reopened według uprawnień. Eksport draftu dopuszczalny z oznaczeniem PROJEKT. Nie oznaczaj wysłanego ani podpisanego dokumentu przez sam eksport. Zmiana treści po zatwierdzeniu tworzy nową wersję i unieważnia approval tej wersji. Akceptacja nie jest podpisem elektronicznym.
+
+### Weryfikacja reguł v3
+
+Analityk może wywołać `GET /api/v1/review/coverage?dataset_id=UUID`. Odpowiedź zawiera liczbę bieżących ekstrakcji total oraz rozłączne liczniki rules, manual, fixture, pcss i legacy. Dotyczą pierwotnej ścieżki ekstrakcji, także po decyzji człowieka. Lista /review zwraca dodatkowo route, ruleset_version, llm_reasons i proposal, z null dla starszych danych. Odpowiedź jest przeznaczona wyłącznie dla uprawnionego analityka.

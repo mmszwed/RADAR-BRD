@@ -27,6 +27,15 @@ def test_manual_evidence_and_geolocation():
                 break
             time.sleep(0.1)
     item = a.get("/api/v1/review", params=q).json()["items"][0]
+    assert item["route"] == "manual" and "additional_content" in item["llm_reasons"]
+    assert item["proposal"]["mechanism"]["value"] == "fall"
+    assert a.get("/api/v1/review/coverage", params=q).json()["manual"] == 1
+    assert (
+        a.get(
+            "/api/v1/review/coverage", params=q, headers={"Authorization": "Bearer demo-officer"}
+        ).status_code
+        == 403
+    )
     note = item["notes"][0]
     result = item["result"]
     result["location"] = {

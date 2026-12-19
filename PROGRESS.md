@@ -32,3 +32,25 @@ Wymagania lokalne, uruchomienie demonstracji i polecenia weryfikacyjne zawiera R
 ## Uruchomiona instancja lokalna
 
 Po aktualizacji istniejącego wolumenu dodano jawny healthcheck FastAPI do zależności frontendu. Usunął wyścig między startem procesu API a pierwszym żądaniem seeda. Końcowe uruchomienie przez Compose zakończyło się zdrowym backendem i bazą oraz działającym workerem i frontendem. Seed wykonany przez API potwierdził cztery przypadki, zero zweryfikowanych lokalizacji i cztery grupy, w tym grupę z nieustaloną okolicznością.
+
+## C6 · integracja zmian z main do 84a6404
+
+Oli dostarczył dokumentację v3, silnik reguł i słownik, etykiety 100 notatek i 120 zgłoszeń, wybrane dane miejskie i skrypty odtworzenia źródeł. Pierwsza część T19 działa w workerze oraz w widoku analityka. T19 pozostaje otwarte. Pełny odbiór C6 wymaga również T20–24.
+
+| Pomiar | Wynik | Interpretacja |
+|---|---|---|
+| Prototyp, notatki SOR | 89/100 bez wskazania do LLM | Decyzja słownika dla pól transportowych, dane używane do jego strojenia |
+| Prototyp, zgłoszenia | 110/120 bez wskazania do LLM, filtr 95,8%, typ usterka/zagrożenie 73,5% | Typ sprawy nadal wymaga potwierdzenia |
+| Adapter medyczny, 100 różnych notatek | 1/100 zakwalifikowana do pominięcia PCSS | 99 opisów zawiera treść poza obsługiwanymi konstrukcjami |
+| Adapter, pełne przypadki A i B | 7 881/10 000 i 7 842/10 000 zakwalifikowane do pominięcia PCSS | Pięć powtarzalnych tekstów. Każdy dodatkowy opis RTG wymaga dalszej ekstrakcji |
+| Próba od pustej bazy | 23 pytest, 3 Playwright, Ruff, TypeScript, ESLint, build | Migracja 0009, izolacja analityka, cytaty i regresja CSV → DOCX |
+
+Pomiary kwalifikacji wykonano lokalnie bez wywoływania PCSS. W trybie mock adnotowane próbki nadal korzystają z wzorców demo. Rzeczywiste koszty, opóźnienie i trafność na niezależnych danych wymagają osobnego pomiaru. Usunięcie domyślnej lekkiej ciężkości zmieniło zgodność z etykietami z 97% do 74%. Testy odtwarzają polecenia z sekcji v3 w README oraz scripts/test-stack.sh.
+
+### Kolejność rozbudowy
+
+1. **T19 i T24.** Oznaczyć niezależną próbkę całych przypadków z wieloma notatkami. Uzgodnić mapowanie pojazdu, uczestnika i mechanizmu dla pieszych, tramwajów i autobusów. Dodać porównanie pól reguła–model, uzupełnianie brakujących pól i liczniki usage, czasu oraz prób także przy ponowieniach. Porównać obie ścieżki na tych samych przypadkach.
+2. **T20 i T21.** Zaimportować plik publiczny Smart City do osobnej tabeli. Publiczny format nie ma treści ani stabilnego identyfikatora w opisanym zestawie pól. Przetestować klucz zastępczy niezależny od zmiennego statusu i poparcia oraz obsługę kolizji. Kategorię i podkategorię wykorzystać do filtracji z powodem. Na osobnym zbiorze z tekstem ocenić słownik i ścieżkę niepewnych. Oddzielić liczbę zgłoszeń, poparcia i przypadków SOR.
+3. **T22.** Zacząć od dróg rowerowych i przejazdów przez tory w PostGIS. Zachować datę, źródło, licencję i pokrycie. Sprawdzać promień w metrach tylko dla potwierdzonego miejsca. Paszport powinien pokazać istniejący element, odrzuconą propozycję i powód. Brak danych warstwy wymaga weryfikacji. Sama obecność przejazdu nie dowodzi obecności wkładek w szynach.
+4. **T23.** Dodać krótkie zgłoszenia usterek z akceptacją zbiorczą, pozostawiając wersjonowane pisma dla zmian infrastruktury. Adresata proponować z tabeli historycznej i potwierdzać ręcznie. Przed aktywacją progów ustalić definicję ciężkiego urazu, niezależności zgłoszeń i daty początku 12-miesięcznego okna. Przetestować granice progów i powtórzenie operacji.
+5. **Odbiór C6.** Zestawić potwierdzony punkt SOR i zgłoszenie dotyczące szyn z tej samej okolicy. Na jednej karcie przedstawić obie liczby, stan infrastruktury, odrzucone działanie i właściwy rodzaj pisma. Test ma przejść od importu po zatwierdzenie i pobranie.

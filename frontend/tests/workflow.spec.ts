@@ -63,3 +63,26 @@ test("portal demonstracyjny ukrywa małą grupę i przyjmuje zgłoszenie", async
   await page.getByRole("button", { name: "Sprawdź status" }).click();
   await expect(page.getByRole("status")).toContainText("Przyjęte");
 });
+
+test("analityk widzi reguły i dowody po przetworzeniu pliku", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Źródła i jakość", exact: true })
+    .click();
+  await page.getByLabel("Nazwa zbioru").fill("Reguły " + Date.now());
+  await page.getByLabel("Plik źródłowy").setInputFiles({
+    name: "synthetic.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "id_przypadku,tresc_notatki\nSYN-1,Upadek z roweru.\nSYN-2,Brak danych.\n",
+    ),
+  });
+  await page.getByRole("button", { name: "Sprawdź plik" }).click();
+  await page.getByRole("button", { name: "Importuj i przetwórz" }).click();
+  await expect(page.getByText(/Ekstrakcja zakończona/)).toBeVisible();
+  await expect(page.getByText(/reguły: 1 \(50.0%\)/)).toBeVisible();
+  await page.locator("summary").filter({ hasText: "do oceny" }).first().click();
+  await expect(page.getByText(/Źródło wyniku: reguły/).first()).toBeVisible();
+});

@@ -60,12 +60,14 @@ Kod, słownik i zbiory testowe: [prototypes/](../prototypes/README.md) (`python3
 | Notatki rozwiązane bez LLM | 89% (na 1 500 notatkach jednego generatora: 96%) |
 | Tryb / mechanizm / druga strona | 88% / 96% / 90% |
 | Przyczyny | precyzja 90%, czułość 82% |
-| Ulica / typ miejsca / kask / ciężkość | 83% / 82% / 100% / 97% |
+| Ulica / typ miejsca / kask / ciężkość | 83% / 82% / 100% / 74% |
 | Filtr transportowy zgłoszeń | trafność 96% (precyzja 100%, czułość 94%) |
 | Kod problemu w zgłoszeniu | 88% |
 | Zgłoszenia rozwiązane bez LLM | 92% |
 
 Zastrzeżenia: słownik strojono na tych samych zbiorach, więc wynik jest zawyżony. Najsłabszy styl to negacje bez nazwy pojazdu („nie był potrącony, upadł sam”): tryb 30%, ale te przypadki trafiają do LLM. Obowiązuje ocena na niezależnym gold secie (T15) przez istniejące `app.quality`.
+
+**Stan adaptera T19.** Prototyp mierzy pola transportowe dla pojedynczej notatki. Aplikacja używa szerszego kontraktu medycznego dla całego przypadku. Przepuszcza bez PCSS tylko obsługiwane konstrukcje z dowodami, a pozostałe kieruje do dalszej oceny. Po usunięciu domyślnej etykiety lekkiego urazu zgodność pola ciężkości wynosi 74% (wcześniej 97%). Brak wzorca daje brak danych. Ciężkość i kandydat na ulicę z prototypu nie trafiają automatycznie do faktów miejskich.
 
 **Szacunek kosztu:** pełna ekstrakcja LLM to ok. 830 tokenów na notatkę (instrukcja i schemat ok. 600, notatka ok. 80, odpowiedź ok. 150). Przy regułach do LLM trafia ok. 10% notatek, co daje ok. 9 razy mniej wywołań. Wysyłanie tylko brakujących pól daje ok. 15–20 razy mniej tokenów. Dalsze kroki do pomiaru: stały prompt systemowy (cache, jeśli PCSS go obsługuje), grupowanie kilku notatek w jednym wywołaniu. Liczby to szacunek do potwierdzenia pomiarem `usage` z PCSS.
 

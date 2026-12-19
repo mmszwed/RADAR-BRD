@@ -10,3 +10,8 @@
 !data/synthetic/**
 backend/.venv
 **/__pycache__
+!prototypes
+!prototypes/reguly
+!prototypes/reguly/silnik.py
+!prototypes/reguly/slownik.py
+!prototypes/reguly/nazwy_poznan.json

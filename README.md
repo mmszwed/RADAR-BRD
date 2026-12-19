@@ -90,13 +90,17 @@ npm run build
 
 Lokalne pytest bez RADAR_TEST_DB=1 pomija testy wymagające migrowanego PostGIS. Pełny odbiór wykonuje je na prawdziwej bazie. Do oceny na oznaczonych danych służy python -m app.quality GOLD.jsonl PREDICTIONS.jsonl uruchamiane w strefie ograniczonej. Każdy wiersz ma strukturę kontraktu, z tym samym case_ref w parze plików. Wynik zawiera TP, FP, FN, precision, recall, F1 i liczbę nieznanych wartości per pole, oddzielnie dla statusów urazu.
 
-## Kierunek v3 (plan, jeszcze bez kodu)
+## Kierunek v3 i stan integracji
 
 Kolejny etap łączy urazy z SOR ze zgłoszeniami mieszkańców ze Smart City Poznań. Elementy planu:
-- słownik i reguły rozwiązujące ok. 9 na 10 notatek bez LLM;
+- reguły przed PCSS, pomiar ich pokrycia i walidacja dowodów;
 - filtr spraw transportowych;
 - sprawdzanie na mapie, czy proponowany element już istnieje;
 - dwa strumienie spraw: usterka i wniosek o zmianę.
+
+Worker uruchamia reguły dla nowych ekstrakcji. Analityk w **Źródła i jakość** widzi pochodzenie wyniku, powody skierowania do dalszej oceny i cytaty. Starsze wyniki zachowują poprzednie wersje. Próbki mock mają osobny licznik. Przy niepełnym dopasowaniu tryb mock kieruje rekord do analityka, a tryb PCSS korzysta z pełnego kontraktu ekstrakcji. Ograniczony zestaw jednoznacznych konstrukcji może ominąć PCSS. Weryfikacja analityka pozostaje obowiązkowa dla wyników reguł i modelu.
+
+Uruchom `backend/.venv/bin/python scripts/evaluate_rules.py` z katalogu projektu, aby sprawdzić kwalifikację całych przypadków do PCSS bez wysyłania danych. Wyniki i kolejność prac zawiera [PROGRESS.md](PROGRESS.md). Dla nowej wersji wykonaj komendę startową z przebudową obrazów. Migracja 0009 zapisuje ślad reguł w strefie ograniczonej.
 
 Działający prototyp słownika i reguł ze zbiorami testowymi i danymi miejskimi jest w [prototypes/](prototypes/README.md) (`python3 -I prototypes/reguly/silnik.py ocen`, bez Dockera i klucza). Zakres i kryteria: F11–F16 w [PRD](docs/01_PRD.md), zadania T19–T24 w [TASKS.md](TASKS.md), decyzje v3 w [10_DECISIONS.md](docs/10_DECISIONS.md).
 

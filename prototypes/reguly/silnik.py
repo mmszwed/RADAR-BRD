@@ -13,8 +13,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import slownik as S  # noqa: E402
+if __package__:
+    from . import slownik as S
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import slownik as S
 
 TU = Path(__file__).resolve().parent
 DANE = TU / "testy"
@@ -212,7 +215,7 @@ def analizuj_notatke(tekst: str) -> dict:
     elif trafienia(LEK, n):
         w["ciezkosc"] = "lekki"
     else:
-        w["ciezkosc"] = "lekki"  # brak opisu urazu: przyjmujemy lekki (nie wołamy LLM – to nie zmienia decyzji o infrastrukturze)
+        w["ciezkosc"] = "brak"  # Brak opisu nie określa ciężkości urazu.
 
     if w["tryb"] == "brak":
         w["do_llm"].append("brak_trybu")

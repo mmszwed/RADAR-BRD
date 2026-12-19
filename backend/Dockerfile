@@ -3,6 +3,7 @@ WORKDIR /app
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ .
+COPY prototypes/reguly /app/prototypes/reguly
 COPY contracts /app/contracts
 COPY config /app/config
 COPY data/synthetic /app/data/synthetic

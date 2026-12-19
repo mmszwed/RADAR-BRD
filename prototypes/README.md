@@ -1,6 +1,6 @@
 # Prototypy v3: słownik reguł, dane miejskie, zbiory testowe
 
-Ten folder to **prototyp poza aplikacją**, bez zależności od backendu, bazy i klucza PCSS. Wymaga tylko Pythona 3.10+ i biblioteki standardowej. Nie jest objęty Ruffem ani pytestem backendu. Docelowo trafi do backendu w zadaniu T19 (moduł `rules`); opis w [docs/04_LLM.md](../docs/04_LLM.md), sekcja „Etap 0”.
+Ten folder to **prototyp poza aplikacją**, bez zależności od backendu, bazy i klucza PCSS. Wymaga tylko Pythona 3.10+ i biblioteki standardowej. Nie jest objęty Ruffem ani pytestem backendu. Worker importuje ten sam silnik przez adapter `backend/app/rules.py`; opis w [docs/04_LLM.md](../docs/04_LLM.md), sekcja „Etap 0”.
 
 Pomysł: najpierw słownik i reguły (darmowe, natychmiastowe i powtarzalne), a Bielik tylko dla przypadków, które reguły oznaczą jako niepewne.
 
@@ -76,7 +76,7 @@ Aby dodać nowe słowo, dopisz rdzeń do właściwej listy, uruchom `ocen` i spr
 | Notatki SOR rozwiązane bez LLM | **89%** |
 | tryb / mechanizm / druga strona | 88% / 96% / 90% |
 | przyczyny | precyzja 90%, czułość 82% |
-| ulica / typ miejsca / kask / ciężkość | 83% / 82% / 100% / 97% |
+| ulica / typ miejsca / kask / ciężkość | 83% / 82% / 100% / 74% |
 | Filtr transportowy zgłoszeń | trafność 96% (precyzja 100%, czułość 94%) |
 | Kod problemu w zgłoszeniu | 88% |
 | Zgłoszenia rozwiązane bez LLM | **92%** |

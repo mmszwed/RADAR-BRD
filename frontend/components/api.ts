@@ -101,7 +101,19 @@ export type CaseDetail = CaseRow & {
     actor: string;
   }[];
 };
+export type Coverage = {
+  total: number;
+  rules: number;
+  manual: number;
+  fixture: number;
+  pcss: number;
+  legacy: number;
+};
 export type Review = {
+  route: "fixture" | "rules" | "manual" | "pcss" | null;
+  ruleset_version: string | null;
+  llm_reasons: string[] | null;
+  proposal: Record<string, unknown> | null;
   id: string;
   case_id: string;
   result: Record<string, unknown>;

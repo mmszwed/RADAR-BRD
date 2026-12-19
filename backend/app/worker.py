@@ -8,7 +8,8 @@ from uuid import uuid4
 import httpx
 
 from app.core import MODE, MODEL, check_config, digest, engine, js, one, query
-from app.medical import PROMPT_VERSION, ProviderError, run_extraction
+from app.medical import PROMPT_VERSION, ProviderError
+from app.rules import extract_case
 
 
 def claim():
@@ -121,7 +122,7 @@ def process(job, client):
                 prompt=PROMPT_VERSION,
             ).first():
                 continue
-        result, errors = run_extraction(client, MODE, str(cid), notes)
+        result, errors, trace = extract_case(client, MODE, str(cid), notes)
         with engine.begin() as db:
             if not query(
                 db,
@@ -164,6 +165,16 @@ def process(job, client):
                 e=js(errors),
                 s="review" if review else "approved",
                 old=old.id if old else None,
+            )
+            query(
+                db,
+                """INSERT INTO restricted.rule_extractions(extraction_id,ruleset_version,route,llm_reasons,proposal)
+                  VALUES(:id,:version,:route,:reasons,CAST(:proposal AS jsonb))""",
+                id=ext["id"],
+                version=trace["version"],
+                route=trace["route"],
+                reasons=trace["llm_reasons"],
+                proposal=js(trace["proposal"]),
             )
             if review:
                 query(db, "DELETE FROM city.case_facts WHERE source_case_ref=:id", id=cid)

@@ -1,6 +1,6 @@
 # Analiza przyczyn wypadków i automatyzacja
 
-Stan: 19.12.2026. Analiza na danych publicznych opisanych w [11_ZRODLA_DANYCH.md](11_ZRODLA_DANYCH.md). Silnik reguł i słownik opisuje [04_LLM.md](04_LLM.md), sekcja „Etap 0”. Prototyp silnika i słownika jest w [prototypes/reguly/](../prototypes/README.md); do backendu trafi w zadaniu T19.
+Stan: 19.12.2026. Analiza na danych publicznych opisanych w [11_ZRODLA_DANYCH.md](11_ZRODLA_DANYCH.md). Silnik reguł i słownik opisuje [04_LLM.md](04_LLM.md), sekcja „Etap 0”. Prototyp silnika i słownika jest w [prototypes/reguly/](../prototypes/README.md); worker wykorzystuje pierwszą część T19.
 
 ## 1. Co mówią dane: główne wnioski
 
@@ -63,7 +63,7 @@ Kody przyczyn są te same co w słowniku reguł (T19). Docelowo tabela trafi do 
 | typ miejsca | 82% |
 | ulica | 83% |
 | kask | 100% |
-| ciężkość | 97% |
+| ciężkość | 74% |
 | **notatki rozwiązane bez AI** | **89%** (na 1 500 notatkach syntetycznych: 96%) |
 | filtr „transportowe czy nie” w zgłoszeniach | 96% (precyzja 100%, czułość 94%) |
 | kod problemu w zgłoszeniu | 88% |

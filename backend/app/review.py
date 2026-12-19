@@ -32,7 +32,10 @@ def queue(dataset_id: UUID, p=Depends(paging), user=Depends(roles("analyst"))):
         access(db, dataset_id, user)
         rows = query(
             db,
-            """SELECT e.id,e.case_id,e.result,e.errors,e.version,e.model FROM restricted.extractions e
+            """SELECT e.id,e.case_id,e.result,e.errors,e.version,e.model,
+                 r.route,r.ruleset_version,r.llm_reasons,r.proposal
+          FROM restricted.extractions e
+          LEFT JOIN restricted.rule_extractions r ON r.extraction_id=e.id
           JOIN restricted.cases c ON c.id=e.case_id WHERE c.dataset_id=:ds AND current AND e.status='review'
           ORDER BY e.created_at,e.id""",
             ds=dataset_id,
@@ -102,3 +105,21 @@ def decide(id: UUID, body: Decision, user=Depends(roles("analyst"))):
         )
         audit(db, id, user, "review_" + body.decision, {"version": ext.version + 1})
         return {"status": status, "version": ext.version + 1}
+
+
+@router.get("/review/coverage")
+def coverage(dataset_id: UUID, user=Depends(roles("analyst"))):
+    with engine.connect() as db:
+        access(db, dataset_id, user)
+        return one(
+            db,
+            """SELECT count(*) AS total,
+             count(*) FILTER(WHERE r.route='rules') AS rules,
+             count(*) FILTER(WHERE r.route='manual') AS manual,
+             count(*) FILTER(WHERE r.route='fixture') AS fixture,
+             count(*) FILTER(WHERE r.route='pcss') AS pcss,
+             count(*) FILTER(WHERE r.route IS NULL) AS legacy
+             FROM restricted.cases c JOIN restricted.extractions e ON e.case_id=c.id AND e.current
+             LEFT JOIN restricted.rule_extractions r ON r.extraction_id=e.id WHERE c.dataset_id=:ds""",
+            ds=dataset_id,
+        )
