@@ -79,3 +79,11 @@ W Chrome sprawdzono podkład OSM, trasy rowerowe i torowiska w zakładce Mapa dl
 - Frontend: zakładka „Zgłoszenia”, mapa z warstwami miejskimi, skupiskami i panelem sprawdzenia.
 - Dane demo: `scripts/load_sor_datasets.py` (zbiory SOR do aplikacji), `scripts/seed_demo_links.py` (69 syntetycznych przypadków z ulicą geokodowaną po zgłoszeniach — wyłącznie demo).
 - Ograniczenia: zgłoszenia publiczne nie mają treści (klasyfikacja po podkategorii); brak warstwy latarni; katalog działań niezatwierdzony.
+
+### C9 · automatyzacja pracy urzędnika T23 · 19.12.2026 (demo)
+
+- `city.inbox_items`, `city.inbox_history`, `city.workflow_settings` (0013); konfiguracja `config/workflow.json` (progi, adresaci, trzy horyzonty).
+- Skrzynka „Usterki” / „Wnioski” tworzona ze skupisk (`POST /inbox/rebuild`), progi edytowalne (`PUT /inbox/settings`), adresat z uzasadnieniem (usterka → dominujący podmiot obsługujący, wniosek → jednostka z konfiguracji).
+- Zatwierdzanie zbiorcze tylko usterek (`POST /inbox/approve-batch`); wnioski wymagają indywidualnej decyzji.
+- Paszport: lata, statusy, podmioty, SOR w pobliżu, liczniki rowerowe, źródła, historia; horyzonty doraźne / organizacyjne / infrastrukturalne z odrzuceniem nieuzasadnionych działań wg mapy.
+- Pismo z wielu źródeł: `GET /inbox/{id}/document` i `.docx`. Frontend: zakładka „Skrzynka”.

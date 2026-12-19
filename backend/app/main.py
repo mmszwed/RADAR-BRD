@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from app import analytics, city_map, city_reports, documents, geo, ingestion, residents, review
+from app import analytics, city_map, city_reports, documents, geo, inbox, ingestion, residents, review
 from app.core import MODE, actor, check_config, engine, query
 from app.limit import BodyLimit
 
@@ -78,6 +78,7 @@ app.include_router(geo.router, prefix=P)
 app.include_router(residents.router, prefix=P)
 app.include_router(city_reports.router, prefix=P)
 app.include_router(city_map.router, prefix=P)
+app.include_router(inbox.router, prefix=P)
 
 
 @app.get(P + "/session")

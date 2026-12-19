@@ -1,0 +1,535 @@
+"""Officer inbox (T23): report clusters become defects or requests by configurable thresholds.
+
+Each item names a proposed recipient with the reason, carries a problem passport built from several sources
+(Smart City reports, SOR cases, OSM infrastructure, bicycle counters) and three horizons of action. Defects can be
+approved in bulk; requests always need an individual decision.
+"""
+
+import json
+from collections import Counter
+from datetime import datetime
+from io import BytesIO
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+from docx import Document
+from fastapi import APIRouter, Depends, Query, Response
+from pydantic import BaseModel, Field
+
+from app.city_map import check_place
+from app.city_reports import LINK_METERS, PROBLEMS, READERS, SOURCE_URL, _case_locations
+from app.core import ROOT, access, city_engine, engine, fail, js, one, query, roles
+
+router = APIRouter()
+CONFIG = json.loads((ROOT / "config/workflow.json").read_text(encoding="utf-8"))
+DECIDERS = roles("officer", "manager")
+KIND = {"defect": "usterka", "request": "wniosek"}
+
+
+class DefectLimits(BaseModel):
+    min_reports: int = Field(ge=1, le=10000)
+
+
+class RequestLimits(DefectLimits):
+    min_sor_cases: int = Field(ge=0, le=10000)
+
+
+class Settings(BaseModel):
+    defect: DefectLimits
+    request: RequestLimits
+
+
+class Batch(BaseModel):
+    ids: list[UUID] = Field(min_length=1, max_length=500)
+    confirmed: bool
+
+
+class Decision(BaseModel):
+    status: str = Field(pattern="^(approved|rejected)$")
+    reason: str = Field(min_length=3, max_length=500)
+
+
+def thresholds(db):
+    row = query(
+        db, "SELECT value, updated_by, updated_at FROM city.workflow_settings WHERE key='thresholds'"
+    ).first()
+    return (
+        dict(row) if row else {"value": CONFIG["thresholds"], "updated_by": None, "updated_at": None}
+    ) | {"note": CONFIG["note"]}
+
+
+def log(db, item, user, action, reason):
+    query(
+        db,
+        "INSERT INTO city.inbox_history(item_id,actor,action,reason) VALUES(:i,:a,:act,:r)",
+        i=item,
+        a=user.name if user else "system",
+        act=action,
+        r=reason,
+    )
+
+
+@router.get("/inbox/settings")
+def get_settings(user=Depends(READERS)):
+    with city_engine.connect() as db:
+        s = thresholds(db)
+        return {
+            "thresholds": s["value"],
+            "updated_by": s["updated_by"],
+            "updated_at": s["updated_at"],
+            "note": s["note"],
+        }
+
+
+@router.put("/inbox/settings")
+def put_settings(body: Settings, user=Depends(DECIDERS)):
+    with city_engine.begin() as db:
+        query(
+            db,
+            """INSERT INTO city.workflow_settings(key,value,updated_by,updated_at) VALUES('thresholds',CAST(:v AS jsonb),:u,now())
+               ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value, updated_by=EXCLUDED.updated_by, updated_at=now()""",
+            v=js(body.model_dump()),
+            u=user.name,
+        )
+    return get_settings(user)
+
+
+def _recipient(kind, code, handlers):
+    total = sum(handlers.values()) or 1
+    top, count = handlers.most_common(1)[0] if handlers else ("ZDM", 0)
+    share = f"{count} z {total} zgłoszeń w skupisku obsługiwał: {top} (dane Smart City)"
+    if kind == "defect":
+        return CONFIG["recipients"].get(top, top), f"Usterka trafia do zarządcy — {share}."
+    name = CONFIG["request_recipient"].get(code, CONFIG["request_recipient"]["default"])
+    return (
+        name,
+        f"Wniosek o zmianę organizacji lub infrastruktury — właściwy wg konfiguracji: {name}; dotąd {share}.",
+    )
+
+
+@router.post("/inbox/rebuild")
+def rebuild(dataset_id: UUID | None = None, user=Depends(roles("analyst", "officer", "manager"))):
+    if dataset_id:
+        with engine.connect() as main:
+            access(main, dataset_id, user)
+    cases = (
+        _case_locations(None, dataset_id)
+        if dataset_id
+        else "SELECT NULL::geometry AS geometry_m WHERE false"
+    )
+    stats = Counter()
+    with city_engine.begin() as db:
+        limits = thresholds(db)["value"]
+        clusters = query(
+            db,
+            f"""SELECT c.id, c.problem_code, c.report_count, c.support_sum, c.first_at, c.last_at, c.address, c.district,
+                  round(ST_Y(c.centroid)::numeric,4) AS lat, round(ST_X(c.centroid)::numeric,4) AS lon,
+                  (SELECT count(*) FROM ({cases}) s WHERE ST_DWithin(s.geometry_m, c.centroid_m, c.radius_m+:link)) AS sor,
+                  (SELECT jsonb_object_agg(coalesce(h,'nieznany'), n) FROM (SELECT r.handler h, count(*) n
+                     FROM city.reports r WHERE r.cluster_id=c.id GROUP BY 1) x) AS handlers
+                FROM city.report_clusters c""",
+            link=LINK_METERS,
+        )
+        keep = []
+        for c in clusters:
+            kind = "defect" if PROBLEMS.get(c["problem_code"], ("",))[0] == "usterka" else "request"
+            label = PROBLEMS.get(c["problem_code"], ("", c["problem_code"]))[1]
+            if kind == "defect":
+                limit = limits["defect"]["min_reports"]
+                ok = c["report_count"] >= limit
+                why = f"{c['report_count']} unikalnych zgłoszeń w skupisku (próg usterki: {limit})."
+            else:
+                limit, sor_limit = limits["request"]["min_reports"], limits["request"]["min_sor_cases"]
+                by_reports = c["report_count"] >= limit
+                by_sor = bool(dataset_id) and sor_limit > 0 and c["sor"] >= sor_limit
+                ok = by_reports or by_sor
+                why = (
+                    " oraz ".join(
+                        [f"{c['report_count']} zgłoszeń (próg wniosku: {limit})"] * by_reports
+                        + [f"{c['sor']} przypadków SOR w pobliżu (próg: {sor_limit})"] * by_sor
+                    )
+                    + "."
+                    if ok
+                    else ""
+                )
+            if not ok:
+                stats["below_threshold"] += 1
+                continue
+            recipient, recipient_reason = _recipient(kind, c["problem_code"], Counter(c["handlers"] or {}))
+            key = f"{c['problem_code']}:{c['lat']}:{c['lon']}"
+            keep.append(key)
+            row = one(
+                db,
+                """INSERT INTO city.inbox_items(cluster_key,cluster_id,kind,problem_code,title,address,district,report_count,
+                     support_sum,sor_cases,dataset_id,recipient,recipient_reason,threshold_reason,first_at,last_at)
+                   VALUES(:key,:cid,:kind,:code,:title,:address,:district,:n,:support,:sor,:ds,:rec,:rr,:why,:first,:last)
+                   ON CONFLICT(cluster_key) DO UPDATE SET cluster_id=EXCLUDED.cluster_id, report_count=EXCLUDED.report_count,
+                     support_sum=EXCLUDED.support_sum, sor_cases=EXCLUDED.sor_cases, dataset_id=EXCLUDED.dataset_id,
+                     recipient=CASE WHEN city.inbox_items.status='new' THEN EXCLUDED.recipient ELSE city.inbox_items.recipient END,
+                     recipient_reason=CASE WHEN city.inbox_items.status='new' THEN EXCLUDED.recipient_reason
+                       ELSE city.inbox_items.recipient_reason END,
+                     threshold_reason=EXCLUDED.threshold_reason, last_at=EXCLUDED.last_at, updated_at=now()
+                   RETURNING id, (xmax = 0) AS created""",
+                key=key,
+                cid=c["id"],
+                kind=kind,
+                code=c["problem_code"],
+                title=f"{label[:1].upper()}{label[1:]} · {c['address'] or 'bez adresu'}",
+                address=c["address"],
+                district=c["district"],
+                n=c["report_count"],
+                support=c["support_sum"] or 0,
+                sor=c["sor"],
+                ds=dataset_id,
+                rec=recipient,
+                rr=recipient_reason,
+                why=why,
+                first=c["first_at"],
+                last=c["last_at"],
+            )
+            stats["created" if row["created"] else "updated"] += 1
+            if row["created"]:
+                log(db, row["id"], user, "utworzenie", why)
+        removed = query(
+            db,
+            "DELETE FROM city.inbox_items WHERE status='new' AND NOT (cluster_key = ANY(CAST(:k AS text[]))) RETURNING id",
+            k=keep,
+        ).all()
+        counts = {
+            r["kind"]: r["n"]
+            for r in query(db, "SELECT kind, count(*) AS n FROM city.inbox_items GROUP BY 1")
+        }
+    return {
+        "created": stats["created"],
+        "updated": stats["updated"],
+        "removed_below_threshold": len(removed),
+        "below_threshold": stats["below_threshold"],
+        "defects": counts.get("defect", 0),
+        "requests": counts.get("request", 0),
+    }
+
+
+LIST = """SELECT id, kind, status, problem_code, title, address, district, report_count, support_sum, sor_cases, recipient,
+            recipient_reason, threshold_reason, first_at, last_at, cluster_id, dataset_id, decided_by, decided_at
+          FROM city.inbox_items"""
+
+
+def _labelled(row):
+    return dict(row) | {"problem_label": PROBLEMS.get(row["problem_code"], ("", row["problem_code"]))[1]}
+
+
+@router.get("/inbox")
+def inbox(
+    kind: str = Query("defect", pattern="^(defect|request)$"),
+    status: str | None = Query(None, pattern="^(new|approved|rejected)$"),
+    user=Depends(READERS),
+):
+    with city_engine.connect() as db:
+        rows = query(
+            db,
+            LIST
+            + " WHERE kind=:kind AND (CAST(:status AS text) IS NULL OR status=CAST(:status AS text))"
+            + " ORDER BY (status='new') DESC, sor_cases DESC, report_count DESC",
+            kind=kind,
+            status=status,
+        )
+        items = [_labelled(r) for r in rows]
+        return {"items": items, "total": len(items)}
+
+
+def _horizons(db, item, lat, lon):
+    plan = CONFIG["horizons"].get(item["problem_code"], CONFIG["horizons"]["default"])
+    out = {
+        h: [x | {"status": "proposed"} for x in plan[h]]
+        for h in ("immediate", "organizational", "infrastructure")
+    }
+    checked = {}
+    for problem in [item["problem_code"]] + (["SOR"] if item["sor_cases"] else []):
+        for a in check_place(db, lat, lon, problem) if lat is not None else []:
+            checked.setdefault(a["code"], a)
+    out["infrastructure"] += [
+        {"title": a["title"], "unit": a["candidate_unit"], "status": a["status"], "reason": a["reason"]}
+        for a in checked.values()
+    ]
+    return out
+
+
+def passport_of(id, user):
+    with city_engine.connect() as db:
+        item = query(db, LIST + " WHERE id=:id", id=id).first()
+        if not item:
+            fail(404, "NOT_FOUND")
+        item = _labelled(item)
+        geo = (
+            one(
+                db,
+                """SELECT ST_Y(centroid) AS latitude, ST_X(centroid) AS longitude, round(radius_m) AS radius_m,
+                     centroid_m FROM city.report_clusters WHERE id=:id""",
+                id=item["cluster_id"],
+            )
+            if item["cluster_id"]
+            else {"latitude": None, "longitude": None, "radius_m": None}
+        )
+        reports = query(
+            db,
+            "SELECT reported_at, status, handler FROM city.reports WHERE cluster_id=:id",
+            id=item["cluster_id"],
+        ).all()
+        years = Counter(r["reported_at"].year for r in reports)
+        statuses = Counter(f"status {r['status']}" for r in reports)
+        handlers = Counter(r["handler"] or "nieznany" for r in reports)
+        examples, dataset = [], None
+        if item["dataset_id"] and item["cluster_id"]:
+            with engine.connect() as main:
+                dataset = access(main, item["dataset_id"], user)["name"]
+            examples = [
+                dict(r)
+                for r in query(
+                    db,
+                    f"""SELECT s.label, s.vehicle, s.mechanism, s.contact_date FROM ({_case_locations(None, item["dataset_id"])}) s,
+                          city.report_clusters c WHERE c.id=:id AND ST_DWithin(s.geometry_m, c.centroid_m, c.radius_m+:link)
+                        ORDER BY s.contact_date DESC NULLS LAST LIMIT 5""",
+                    id=item["cluster_id"],
+                    link=LINK_METERS,
+                )
+            ]
+        counters = (
+            [
+                dict(r)
+                for r in query(
+                    db,
+                    """SELECT name, (properties->>'daily_avg')::int AS daily_avg,
+                         round(ST_Distance(geometry_m, ST_Transform(ST_SetSRID(ST_MakePoint(:lon,:lat),4326),2180))) AS distance_m
+                       FROM city.map_features WHERE layer='counters'
+                         AND ST_DWithin(geometry_m, ST_Transform(ST_SetSRID(ST_MakePoint(:lon,:lat),4326),2180), 800)
+                       ORDER BY distance_m LIMIT 3""",
+                    lat=geo["latitude"],
+                    lon=geo["longitude"],
+                )
+            ]
+            if geo["latitude"] is not None
+            else []
+        )
+        source = query(
+            db,
+            "SELECT fetched_at, rows_imported FROM city.report_sources ORDER BY imported_at DESC LIMIT 1",
+        ).first()
+        sources = [
+            {
+                "name": "Zgłoszenia Smart City Poznań",
+                "detail": f"{item['report_count']} zgłoszeń w skupisku; plik pobrany {source['fetched_at'] if source else '—'}",
+                "url": SOURCE_URL,
+            },
+            {
+                "name": "OpenStreetMap",
+                "detail": "istniejąca infrastruktura w promieniu z katalogu działań (ODbL)",
+                "url": "https://www.openstreetmap.org/copyright",
+            },
+        ]
+        if counters:
+            sources.append(
+                {
+                    "name": "Liczniki rowerowe Miasta Poznań",
+                    "detail": f"{len(counters)} w promieniu 800 m",
+                    "url": None,
+                }
+            )
+        if dataset:
+            sources.append(
+                {
+                    "name": f"SOR · {dataset}",
+                    "detail": f"{item['sor_cases']} przypadków z potwierdzonym miejscem w pobliżu",
+                    "url": None,
+                }
+            )
+        history = [
+            dict(r)
+            for r in query(
+                db,
+                "SELECT at, actor, action, reason FROM city.inbox_history WHERE item_id=:id ORDER BY at",
+                id=id,
+            )
+        ]
+        return item | {
+            "latitude": geo["latitude"],
+            "longitude": geo["longitude"],
+            "radius_m": geo["radius_m"],
+            "years": [{"year": y, "count": n} for y, n in sorted(years.items())],
+            "statuses": [{"label": k, "count": n} for k, n in statuses.most_common()],
+            "handlers": [{"name": k, "count": n} for k, n in handlers.most_common()],
+            "sor": {"dataset": dataset, "cases": item["sor_cases"], "examples": examples},
+            "counters": counters,
+            "horizons": _horizons(db, item, geo["latitude"], geo["longitude"]),
+            "sources": sources,
+            "history": history,
+            "document": None,
+        }
+
+
+@router.get("/inbox/{id}")
+def passport(id: UUID, user=Depends(READERS)):
+    return passport_of(id, user)
+
+
+@router.post("/inbox/approve-batch")
+def approve_batch(body: Batch, user=Depends(DECIDERS)):
+    if not body.confirmed:
+        fail(422, "CONFIRMATION_REQUIRED")
+    approved, skipped = [], []
+    with city_engine.begin() as db:
+        for id in body.ids:
+            row = query(
+                db, "SELECT kind, status FROM city.inbox_items WHERE id=:id FOR UPDATE", id=id
+            ).first()
+            if not row:
+                skipped.append({"id": str(id), "reason": "Nie znaleziono sprawy."})
+            elif row["kind"] != "defect":
+                skipped.append({"id": str(id), "reason": "Wniosek wymaga indywidualnej decyzji."})
+            elif row["status"] != "new":
+                skipped.append({"id": str(id), "reason": "Sprawa ma już decyzję."})
+            else:
+                query(
+                    db,
+                    "UPDATE city.inbox_items SET status='approved', decided_by=:u, decided_at=now() WHERE id=:id",
+                    id=id,
+                    u=user.name,
+                )
+                log(
+                    db,
+                    id,
+                    user,
+                    "zatwierdzenie zbiorcze",
+                    f"Zatwierdzono w pakiecie {len(body.ids)} usterek.",
+                )
+                approved.append(str(id))
+    return {"approved": approved, "skipped": skipped}
+
+
+@router.post("/inbox/{id}/decision")
+def decide(id: UUID, body: Decision, user=Depends(DECIDERS)):
+    with city_engine.begin() as db:
+        row = query(db, "SELECT status FROM city.inbox_items WHERE id=:id FOR UPDATE", id=id).first()
+        if not row:
+            fail(404, "NOT_FOUND")
+        if row["status"] != "new":
+            fail(409, "ALREADY_DECIDED")
+        query(
+            db,
+            "UPDATE city.inbox_items SET status=:s, decided_by=:u, decided_at=now() WHERE id=:id",
+            id=id,
+            s=body.status,
+            u=user.name,
+        )
+        log(db, id, user, "zatwierdzenie" if body.status == "approved" else "odrzucenie", body.reason)
+    return passport_of(id, user)
+
+
+HORIZON = {"immediate": "Doraźne", "organizational": "Organizacyjne", "infrastructure": "Infrastrukturalne"}
+
+
+def compose(p):
+    kind = KIND[p["kind"]]
+    period = f"{p['first_at']:%Y-%m-%d} – {p['last_at']:%Y-%m-%d}" if p["first_at"] else "nieustalony"
+    body = [
+        f"Na podstawie zgłoszeń mieszkańców w aplikacji Smart City Poznań stwierdzono powtarzający się problem: "
+        f"{p['problem_label']} w rejonie {p['address'] or 'wskazanym na mapie'} ({p['district'] or 'osiedle nieustalone'}).",
+        f"W okresie {period} odnotowano {p['report_count']} unikalnych zgłoszeń (poparcie mieszkańców: {p['support_sum']}). "
+        + p["threshold_reason"],
+    ]
+    if p["sor"]["cases"]:
+        body.append(
+            f"W promieniu skupiska odnotowano {p['sor']['cases']} przypadków SOR z potwierdzonym miejscem zdarzenia "
+            f"(zbiór: {p['sor']['dataset']}). Powiązanie przestrzenne nie przesądza o przyczynie zdarzeń."
+        )
+    rejected = [a for a in p["horizons"]["infrastructure"] if a["status"] == "rejected"]
+    if rejected:
+        body.append(
+            "Nie wnioskujemy o: "
+            + "; ".join(f"{a['title'].lower()} ({a['reason']})" for a in rejected)
+            + "."
+        )
+    body.append(
+        f"Prosimy o weryfikację i podjęcie działań w zakresie właściwości adresata oraz informację zwrotną. {p['recipient_reason']}"
+    )
+    return {
+        "number": f"BRD/{'U' if p['kind'] == 'defect' else 'W'}/{str(p['id'])[:8].upper()}",
+        "date": datetime.now(ZoneInfo("Europe/Warsaw")).date().isoformat(),
+        "recipient": p["recipient"],
+        "subject": f"{kind.capitalize()} · {p['title']}",
+        "body": body,
+        "evidence": [
+            {"label": "Zgłoszenia w skupisku", "value": str(p["report_count"])},
+            {"label": "Poparcie mieszkańców", "value": str(p["support_sum"])},
+            {"label": "Okres", "value": period},
+            {"label": "Promień skupiska", "value": f"{p['radius_m'] or '—'} m"},
+            {
+                "label": "Przypadki SOR w pobliżu",
+                "value": str(p["sor"]["cases"]) if p["sor"]["dataset"] else "nie badano",
+            },
+        ]
+        + [
+            {
+                "label": f"Licznik rowerowy: {c['name']}",
+                "value": f"{c['daily_avg']} rowerów/dzień, {c['distance_m']} m",
+            }
+            for c in p["counters"]
+        ],
+        "horizons": [
+            {
+                "horizon": HORIZON[h],
+                "items": [
+                    f"{a['title']} — {a['unit']}" for a in p["horizons"][h] if a["status"] != "rejected"
+                ],
+            }
+            for h in HORIZON
+        ],
+        "sources": [
+            f"{s['name']}: {s['detail']}" + (f" ({s['url']})" if s["url"] else "") for s in p["sources"]
+        ],
+        "limitations": [
+            "Zgłoszenia publiczne nie zawierają treści — rodzaj problemu ustalono na podstawie kategorii aplikacji.",
+            "Progi, adresaci i katalog działań są demonstracyjne i wymagają zatwierdzenia przez wydział.",
+            "Dokument jest projektem; wymaga weryfikacji i podpisu osoby uprawnionej.",
+        ],
+        "status": p["status"],
+    }
+
+
+@router.get("/inbox/{id}/document")
+def document(id: UUID, user=Depends(READERS)):
+    return compose(passport_of(id, user))
+
+
+@router.get("/inbox/{id}/document.docx")
+def document_docx(id: UUID, user=Depends(READERS)):
+    c = compose(passport_of(id, user))
+    d = Document()
+    d.add_paragraph("ZATWIERDZONO" if c["status"] == "approved" else "PROJEKT")
+    d.add_heading(c["subject"], 0)
+    d.add_paragraph(f"{c['number']}   |   {c['date']}")
+    d.add_paragraph("Adresat: " + c["recipient"])
+    for paragraph in c["body"]:
+        d.add_paragraph(paragraph)
+    d.add_heading("Dowody", 2)
+    table = d.add_table(rows=0, cols=2)
+    table.style = "Table Grid"
+    for e in c["evidence"]:
+        a, b = table.add_row().cells
+        a.text, b.text = e["label"], e["value"]
+    d.add_heading("Proponowane działania", 2)
+    for h in c["horizons"]:
+        d.add_paragraph(h["horizon"] + ":")
+        for line in h["items"] or ["brak propozycji"]:
+            d.add_paragraph(line, style="List Bullet")
+    for title, lines in (("Źródła", c["sources"]), ("Ograniczenia", c["limitations"])):
+        d.add_heading(title, 2)
+        for line in lines:
+            d.add_paragraph(line, style="List Bullet")
+    d.add_paragraph("Data i podpis osoby uprawnionej: ________________________")
+    out = BytesIO()
+    d.save(out)
+    return Response(
+        out.getvalue(),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f'attachment; filename="{c["number"].replace("/", "-")}.docx"'},
+    )

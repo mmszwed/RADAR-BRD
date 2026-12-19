@@ -15,6 +15,7 @@ import {
   FileText,
   Filter,
   FlaskConical,
+  Inbox,
   LayoutDashboard,
   MapPinned,
   Megaphone,
@@ -41,6 +42,7 @@ import {
 import { Sources, ImportResult } from "../components/Source";
 import { CaseFile } from "../components/CaseFile";
 import { CityReports } from "../components/CityReports";
+import { InboxPanel } from "../components/Inbox";
 const MapPanel = dynamic(() => import("../components/MapPanel"), {
   ssr: false,
   loading: () => <p>Wczytywanie mapy…</p>,
@@ -49,6 +51,7 @@ const nav = [
   { id: "home", name: "Przegląd", icon: LayoutDashboard },
   { id: "problems", name: "Problemy", icon: ScanLine },
   { id: "cases", name: "Sprawy", icon: ClipboardList },
+  { id: "inbox", name: "Skrzynka", icon: Inbox },
   { id: "map", name: "Mapa", icon: MapPinned },
   { id: "reports", name: "Zgłoszenia", icon: Megaphone },
   { id: "sources", name: "Źródła i jakość", icon: Database },
@@ -61,6 +64,7 @@ const desc: Record<Tab, string> = {
   problems:
     "Okoliczności odnotowane w dokumentacji i działania z katalogu BRD.",
   cases: "Projekty pism, zatwierdzone wersje i historia przekazania.",
+  inbox: "Usterki i wnioski z progami, adresatem i zatwierdzaniem zbiorczym.",
   map: "Zweryfikowane miejsca i niezależne warstwy przestrzenne.",
   reports:
     "Publiczne zgłoszenia Smart City: filtr transportowy, skupiska i powiązanie z SOR.",
@@ -553,7 +557,14 @@ export default function Dashboard() {
             </div>
           )}
           {loading && <p role="status">Wczytywanie danych…</p>}
-          {tab === "reports" ? (
+          {tab === "inbox" ? (
+            <InboxPanel
+              api={api}
+              token={token}
+              ds={ds || null}
+              role={session?.role ?? ""}
+            />
+          ) : tab === "reports" ? (
             <CityReports
               api={api}
               ds={ds || null}
