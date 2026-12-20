@@ -46,14 +46,17 @@ test("skrzynka: paszport z rankingiem propozycji, pismo PDF i zatwierdzenie zbio
   await expect(page.getByText(/Zatwierdzono zbiorczo 2 usterek/)).toBeVisible();
 });
 
-test("inwestycje: ocena przed/po z grupą porównawczą i symulator", async ({
+test("RADAR Impact: ocena inwestycji z /effects i jawne oznaczenie danych syntetycznych", async ({
   page,
 }) => {
-  await page.goto("/");
-  await tab(page, "Inwestycje").click();
-  await expect(page.getByText("Analiza skuteczności inwestycji")).toBeVisible();
-  await expect(page.getByText("Zmiana liczby zgłoszeń w czasie")).toBeVisible();
-  await expect(page.getByText(/Symulator kolejnej inwestycji/)).toBeVisible();
+  await page.goto("/impact");
+  await expect(page.getByText("Ocenione inwestycje (Hauer)")).toBeVisible();
+  await page.getByRole("button", { name: /Historia inwestycji/ }).click();
+  await expect(page.getByLabel("Wybierz inwestycję")).toBeVisible();
+  await expect(
+    page.getByLabel("Wybierz inwestycję").locator("option").first(),
+  ).toHaveText(/\S/);
+  await expect(page.getByText("syntetyczne (demo)").first()).toBeVisible();
 });
 
 test("mieszkaniec wysyła zdjęcie, analityk widzi je w moderacji", async ({
