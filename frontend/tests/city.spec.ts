@@ -56,7 +56,10 @@ test("RADAR Impact: ocena inwestycji z /effects i jawne oznaczenie danych syntet
   await expect(
     page.getByLabel("Wybierz inwestycję").locator("option").first(),
   ).toHaveText(/\S/);
-  await expect(page.getByText("syntetyczne (demo)").first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Zakres danych" })).toContainText("syntetyczny rejestr inwestycji");
+  await expect(page.getByRole("banner")).not.toContainText(/prototyp|demo/i);
+  await page.getByRole("link", { name: "Panel BRD" }).click();
+  await expect(page.getByText("Urzędniczka · demo", { exact: true })).toBeVisible();
 });
 
 test("mieszkaniec wysyła zdjęcie, analityk widzi je w moderacji", async ({

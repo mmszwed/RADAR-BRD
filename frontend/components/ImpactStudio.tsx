@@ -148,7 +148,7 @@ const fmtPct = (v: number | null | undefined) =>
 const sorCount = (v: unknown) =>
   Array.isArray(v) ? v.length : typeof v === "number" ? v : 0;
 
-export function ImpactStudio() {
+export function ImpactStudio({ municipalLayout = false }: { municipalLayout?: boolean }) {
   const toast = useToast();
   const [token] = useState("demo-officer");
   const api = useMemo(() => client(token), [token]);
@@ -496,26 +496,35 @@ export function ImpactStudio() {
     }
   }
 
+  const syntheticSor = sets.find((dataset) => dataset.id === ds)?.mode === "synthetic";
+  const datasetLabel = (dataset: Dataset) => municipalLayout
+    ? dataset.name.replace(/\s*·\s*demo z miejscami\s*\(pitch\)/i, " · dane syntetyczne")
+      .replace(/\s*\(demo\)/ig, "")
+    : dataset.name;
+
   return (
-    <div className={`impShell ${highContrast ? "v2Contrast" : ""}`}>
+    <div className={`impShell ${municipalLayout ? "impactMunicipal" : ""} ${highContrast ? "v2Contrast" : ""}`}>
       {/* EXECUTIVE POZNAŃ TOP BAR */}
-      <header className="v2Topbar">
+      <header className={`v2Topbar ${municipalLayout ? "impactTopbar" : ""}`}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <Link href="/" className="v2BtnTop" style={{ textDecoration: "none" }}>
-            <ArrowLeft size={13} /> Panel operacyjny BRD
-          </Link>
+          {!municipalLayout && (
+            <Link href="/" className="v2BtnTop" style={{ textDecoration: "none" }}>
+              <ArrowLeft size={13} /> Panel operacyjny BRD
+            </Link>
+          )}
           <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
             <strong style={{ fontSize: "1.04rem", letterSpacing: "-0.02em" }}>
               POZnan<span style={{ color: "#ffd54f" }}>*</span>
             </strong>
-            <span style={{ fontSize: "0.82rem", fontWeight: 600 }}>RADAR Impact</span>
-            <span style={{ fontSize: "0.75rem", opacity: 0.8 }}>
-              · Moduł strategiczny
+            <span style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+              {municipalLayout ? "Smart City · RADAR Impact" : "RADAR Impact"}
             </span>
+            {!municipalLayout && <span style={{ fontSize: "0.75rem", opacity: 0.8 }}>· Moduł strategiczny</span>}
           </div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {!municipalLayout && (
           <span
             className="mono"
             style={{
@@ -529,6 +538,7 @@ export function ImpactStudio() {
           >
             PROTOTYP · DANE SYNTETYCZNE (DEMO)
           </span>
+          )}
           <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <Database size={13} color="rgba(255,255,255,0.8)" />
             <select
@@ -549,7 +559,7 @@ export function ImpactStudio() {
               {!sets.length && <option value="" style={{ color: "#0f253c" }}>Brak zbiorów</option>}
               {sets.map((d) => (
                 <option key={d.id} value={d.id} style={{ color: "#0f253c" }}>
-                  {d.name}
+                  {datasetLabel(d)}
                 </option>
               ))}
             </select>
@@ -561,12 +571,17 @@ export function ImpactStudio() {
           >
             <Contrast size={13} /> WCAG
           </button>
+          {municipalLayout && (
+            <Link href="/" className="v2BtnTop impactPanelLink">
+              <ArrowLeft size={13} /> Panel BRD
+            </Link>
+          )}
         </div>
       </header>
 
       {/* FULL-WIDTH 4-SECTION STRATEGIC NAV */}
       <nav className="impNavBar" aria-label="Sekcje RADAR Impact">
-        <div className="impNavInner">
+        <div className={municipalLayout ? "v2Tabs impactTabs" : "impNavInner"}>
           {[
             { id: "overview" as const, num: "01", name: "Przegląd strategiczny", icon: BarChart3 },
             { id: "history" as const, num: "02", name: "Historia inwestycji", icon: History },
@@ -576,13 +591,15 @@ export function ImpactStudio() {
             <button
               key={s.id}
               type="button"
-              className={`impNavBtn ${section === s.id ? "impNavBtnActive" : ""}`}
+              className={municipalLayout ? `v2Tab ${section === s.id ? "v2TabActive" : ""}` : `impNavBtn ${section === s.id ? "impNavBtnActive" : ""}`}
               onClick={() => setSection(s.id)}
             >
-              <span className="mono" style={{ fontSize: "0.74rem", opacity: 0.7 }}>
-                {s.num}
-              </span>
-              <s.icon size={15} />
+              {!municipalLayout && (
+                <>
+                  <span className="mono" style={{ fontSize: "0.74rem", opacity: 0.7 }}>{s.num}</span>
+                  <s.icon size={15} />
+                </>
+              )}
               <span>{s.name}</span>
             </button>
           ))}
@@ -592,6 +609,16 @@ export function ImpactStudio() {
       {/* FULL-WIDTH EXECUTIVE CANVAS */}
       <main className="impMain">
         {/* Transparent synthetic data & methodology banner */}
+        {municipalLayout ? (
+          <section className="impactDataNote" aria-label="Zakres danych">
+            <strong>Zakres danych</strong>
+            <p>
+              Publiczne zgłoszenia Smart City · syntetyczny rejestr inwestycji
+              {syntheticSor && " · syntetyczny zbiór SOR"}.
+              Wyniki symulacji mają charakter ilustracyjny.
+            </p>
+          </section>
+        ) : (
         <div className="impNoticeBar">
           <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
             <AlertTriangle size={15} />
@@ -604,6 +631,7 @@ export function ImpactStudio() {
             Źródło obliczeń: /api/v1/effects/*
           </span>
         </div>
+        )}
 
         {/* ============================================================
             SECTION 01 · PRZEGLĄD STRATEGICZNY
@@ -655,7 +683,7 @@ export function ImpactStudio() {
 
               <div className="impKpiCell">
                 <div style={{ fontSize: "0.78rem", color: "#5f7488", fontWeight: 600 }}>
-                  Obciążenie urazowe SOR (demo)
+                  {municipalLayout ? "Przypadki SOR" : "Obciążenie urazowe SOR (demo)"}
                 </div>
                 <div
                   className="mono"
@@ -1366,7 +1394,7 @@ export function ImpactStudio() {
                 <div>
                   <strong style={{ color: "var(--pzn-blue)" }}>URZĄD MIASTA POZNANIA · RADAR IMPACT</strong>
                   <div className="mono" style={{ fontSize: "0.76rem", color: "#5f7488", marginTop: 2 }}>
-                    RADAR-IMPACT/POZ/2026/01 · DANE SYNTETYCZNE (DEMO)
+                    RADAR-IMPACT/POZ/2026/01 · {municipalLayout ? "REJESTR SYNTETYCZNY" : "DANE SYNTETYCZNE (DEMO)"}
                   </div>
                 </div>
                 <div className="mono" style={{ color: "#5f7488" }}>
@@ -1471,7 +1499,7 @@ export function ImpactStudio() {
                   </li>
                   <li>
                     Rejestr 160 zmian infrastruktury oraz przypadki medyczne SOR są danymi{" "}
-                    <strong>syntetycznymi (demo)</strong> — wymagają podmiany na zweryfikowane
+                    <strong>{municipalLayout ? "syntetycznymi" : "syntetycznymi (demo)"}</strong> — wymagają podmiany na zweryfikowane
                     rejestry miejskie i szpitalne przed wdrożeniem produkcyjnym.
                   </li>
                   <li>
