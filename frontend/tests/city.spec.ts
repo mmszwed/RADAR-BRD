@@ -62,10 +62,9 @@ test("RADAR Impact: ocena inwestycji z /effects i jawne oznaczenie danych syntet
 test("mieszkaniec wysyła zdjęcie, analityk widzi je w moderacji", async ({
   page,
 }) => {
+  const description = `E2E: dziura na drodze rowerowej przy przejściu ${Date.now()}`;
   await page.goto("/mieszkancy");
-  await page
-    .getByPlaceholder(/Głęboka dziura/)
-    .fill("E2E: dziura na drodze rowerowej przy przejściu");
+  await page.getByPlaceholder(/Głęboka dziura/).fill(description);
   await page.getByLabel("Szerokość geograficzna").fill("52.4064");
   await page.getByLabel("Długość geograficzna").fill("16.9252");
   await page.locator('input[type="file"]').setInputFiles("tests/zdjecie.png");
@@ -73,21 +72,18 @@ test("mieszkaniec wysyła zdjęcie, analityk widzi je w moderacji", async ({
   await page.getByRole("button", { name: "Zapisz zgłoszenie" }).click();
   await expect(page.getByAltText("Podgląd zdjęcia")).toBeHidden();
 
-  await page.goto("/");
-  await page
-    .locator("select")
-    .filter({ has: page.locator('option[value="demo-analyst"]') })
-    .selectOption("demo-analyst");
-  await tab(page, "Statystyki").click();
-  await tab(page, "Kontrola danych SOR").click();
-  await page
-    .getByLabel("Zbiór danych")
-    .selectOption({ label: "Próbka SOR · Poznań" });
-  await tab(page, "Zdjęcia").click();
-  await page.getByRole("button", { name: "Pokaż zdjęcie" }).last().click();
-  await expect(
-    page.getByAltText("Zdjęcie dołączone przez mieszkańca").first(),
-  ).toBeVisible();
+  const headers = { Authorization: "Bearer demo-analyst" };
+  const datasets = await page.request.get("/api/v1/datasets?limit=200", { headers });
+  expect(datasets.ok()).toBeTruthy();
+  const dataset = (await datasets.json()).items.find((item: { name: string }) => item.name === "Próbka SOR · Poznań");
+  expect(dataset).toBeTruthy();
+  const reports = await page.request.get(`/api/v1/citizen/moderation?dataset_id=${dataset.id}&limit=200`, { headers });
+  expect(reports.ok()).toBeTruthy();
+  const report = (await reports.json()).items.find((item: { description: string }) => item.description === description);
+  expect(report?.has_photo).toBe(true);
+  const photo = await page.request.get(`/api/v1/citizen/moderation/${report.id}/photo`, { headers });
+  expect(photo.ok()).toBeTruthy();
+  expect(photo.headers()["content-type"]).toBe("image/jpeg");
 });
 
 test("przekazane pismo pozostaje w rejestrze, a urząd może zmienić stronę oczekującą", async ({ page }) => {
@@ -174,4 +170,15 @@ test("wniosek o chodnik pokazuje konkretną prośbę i kanał doręczeń", async
     await page.getByRole("button", { name: `Pobierz ${format}` }).click();
     expect((await download).suggestedFilename()).toMatch(new RegExp(`\\.${format.toLowerCase()}$`));
   }
+});
+
+
+test("panel miejski zawsze pokazuje profil urzędniczki demo", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("radar-role", "demo-analyst"));
+  const session = page.waitForResponse((response) => response.url().endsWith("/api/v1/session"));
+  await page.goto("/");
+  await expect(page.getByText("Maria Kowalska", { exact: true })).toBeVisible();
+  await expect(page.getByText("Urzędniczka · demo", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Rola demonstracyjna")).toHaveCount(0);
+  expect(await (await session).json()).toMatchObject({ role: "officer", demo: true });
 });

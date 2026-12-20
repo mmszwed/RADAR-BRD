@@ -2524,3 +2524,42 @@ input[type="checkbox"] {
     break-inside: avoid;
   }
 }
+
+.officerProfile {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  color: #fff;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.officerAvatar {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  font-size: 0.63rem;
+  font-weight: 700;
+}
+
+.officerProfile strong,
+.officerProfile small {
+  display: block;
+}
+
+.officerProfile strong {
+  font-size: 0.76rem;
+}
+
+.officerProfile small {
+  margin-top: 2px;
+  font-size: 0.65rem;
+  opacity: 0.9;
+}

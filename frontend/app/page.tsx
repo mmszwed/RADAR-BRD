@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -7,7 +7,6 @@ import {
   Check,
   ChevronDown,
   Contrast,
-  Database,
   Download,
   FileText,
   Printer,
@@ -34,14 +33,11 @@ import {
   request,
   type Dataset,
   type List,
-  type Review,
   type Summary,
 } from "../components/api";
 import type { InboxDoc, InboxItem, InboxPassport } from "../components/Inbox";
-import type { Effectiveness } from "../components/ExtractionStats";
 import { LetterPreview } from "../components/LetterPreview";
 import { DispatchRegister, demoDispatches, warsawDate, type Dispatch } from "../components/DispatchRegister";
-import { Moderation } from "../components/Moderation";
 import { Modal } from "../components/ui/Modal";
 import { useToast } from "../components/ui/ToastProvider";
 
@@ -79,37 +75,17 @@ const statusLabel: Record<string, string> = {
 const sorCount = (v: unknown) =>
   Array.isArray(v) ? v.length : typeof v === "number" ? v : 0;
 
-function highlightQuotes(text: string, quotes: string[]): ReactNode {
-  if (!quotes.length) return text;
-  const escaped = quotes
-    .filter((q) => q && q.length >= 4)
-    .map((q) => q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  if (!escaped.length) return text;
-  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
-  return text.split(regex).map((part, idx) =>
-    escaped.some((e) => new RegExp(`^${e}$`, "i").test(part)) ? (
-      <mark key={idx} className="hlQuote">
-        {part}
-      </mark>
-    ) : (
-      <span key={idx}>{part}</span>
-    ),
-  );
-}
+const token = "demo-officer";
+const api = client(token);
 
 export default function DashboardPage() {
   const toast = useToast();
-  const [token, setToken] = useState("demo-officer");
-  const api = useMemo(() => client(token), [token]);
-  const writable = token === "demo-officer" || token === "demo-manager";
-  const analyst = token === "demo-analyst" || token === "demo-manager";
 
   const [highContrast, setHighContrast] = useState(false);
   const [tab, setTab] = useState<Tab>("inbox");
   const [kind, setKind] = useState<"request" | "defect">("request");
 
   // Real datasets loaded from GET /datasets (UUID-safe for FastAPI!)
-  const [sets, setSets] = useState<Dataset[]>([]);
   const [ds, setDs] = useState("");
 
   const [items, setItems] = useState<InboxItem[]>([]);
@@ -129,7 +105,6 @@ export default function DashboardPage() {
   const [sentOn, setSentOn] = useState("");
   const [reference, setReference] = useState("");
   const [confirmed, setConfirmed] = useState(false);
-  const [showSorTools, setShowSorTools] = useState(false);
 
   const [picked, setPicked] = useState<string[]>([]);
   const [serial, setSerial] = useState(0);
@@ -144,8 +119,6 @@ export default function DashboardPage() {
   const [sorSummary, setSorSummary] = useState<Summary | null>(null);
   const [group, setGroup] = useState("vehicle");
   const [breakdown, setBreakdown] = useState<Breakdown[]>([]);
-  const [eff, setEff] = useState<Effectiveness | null>(null);
-  const [reviews, setReviews] = useState<Review[]>([]);
 
   const [focusTarget, setFocusTarget] = useState<{
     lat: number;
@@ -158,12 +131,6 @@ export default function DashboardPage() {
   const [reason, setReason] = useState("");
   const [thOpen, setThOpen] = useState(false);
   const [th, setTh] = useState({ dm: "10", rm: "25", rs: "1" });
-  const [sorSub, setSorSub] = useState<"ai" | "notes" | "moderation">("ai");
-
-  useEffect(() => {
-    const saved = sessionStorage.getItem("radar-role");
-    if (saved?.startsWith("demo-")) setToken(saved);
-  }, []);
 
   // 1. Load real datasets (UUIDs) + city summary + inbox counts
   useEffect(() => {
@@ -183,7 +150,6 @@ export default function DashboardPage() {
       }>("/inbox/settings").catch(() => null),
     ]).then(([dsList, cs, rc, dc, settings]) => {
       if (!active) return;
-      setSets(dsList.items);
       setDs((prev) =>
         dsList.items.some((x) => x.id === prev)
           ? prev
@@ -205,16 +171,14 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [api, serial]);
+  }, [serial]);
 
-  // 2. Load dataset-scoped SOR summary, breakdown, clusters, effectiveness & reviews ONLY when real UUID `ds` exists
+  // 2. Load dataset-scoped SOR summary and clusters
   useEffect(() => {
     let active = true;
     if (!ds) {
       setSorSummary(null);
       setBreakdown([]);
-      setEff(null);
-      setReviews([]);
       return;
     }
     const enc = encodeURIComponent(ds);
@@ -223,19 +187,15 @@ export default function DashboardPage() {
       api<{ items: CityCluster[] }>(`/city/clusters?dataset_id=${enc}&limit=10`).catch(() => ({
         items: [] as CityCluster[],
       })),
-      api<Effectiveness>(`/review/effectiveness?dataset_id=${enc}`).catch(() => null),
-      api<List<Review>>(`/review?dataset_id=${enc}`).catch(() => ({ items: [] as Review[] })),
-    ]).then(([ss, cl, ef, rv]) => {
+    ]).then(([ss, cl]) => {
       if (!active) return;
       setSorSummary(ss);
       setTopClusters(cl.items);
-      setEff(ef);
-      setReviews(rv.items);
     });
     return () => {
       active = false;
     };
-  }, [api, ds, serial]);
+  }, [ds, serial]);
 
   useEffect(() => {
     if (!ds) return;
@@ -248,7 +208,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [api, ds, group]);
+  }, [ds, group]);
 
   useEffect(() => {
     if (tab !== "letter" || !caseId) return;
@@ -260,7 +220,7 @@ export default function DashboardPage() {
       .catch(() => active && setDoc(null))
       .finally(() => active && setLoadingDoc(false));
     return () => { active = false; };
-  }, [api, tab, caseId, serial]);
+  }, [tab, caseId, serial]);
 
   useEffect(() => {
     let active = true;
@@ -275,7 +235,7 @@ export default function DashboardPage() {
       .catch(() => active && setDispatchError("Nie udało się pobrać rejestru przekazań."))
       .finally(() => active && setDispatchesLoading(false));
     return () => { active = false; };
-  }, [api, serial]);
+  }, [serial]);
 
   const selectCase = useCallback(
     async (id: string, fly = true, letter = false) => {
@@ -305,7 +265,7 @@ export default function DashboardPage() {
         toast.error("Błąd wczytywania sprawy", message);
       }
     },
-    [api, toast],
+    [toast],
   );
 
   useEffect(() => {
@@ -314,7 +274,7 @@ export default function DashboardPage() {
       .then((r) => { if (active) setItems(r.items); })
       .catch(() => undefined);
     return () => { active = false; };
-  }, [api, kind, serial]);
+  }, [kind, serial]);
 
   async function decide(status: "approved" | "rejected", text: string) {
     if (!passport) return;
@@ -567,7 +527,7 @@ export default function DashboardPage() {
         }}
       >
         <div style={{ display: "flex", gap: 6 }}>
-          {writable && passport.status === "new" && (
+          {passport.status === "new" && (
             <>
               <button
                 type="button"
@@ -636,42 +596,13 @@ export default function DashboardPage() {
           >
             <Contrast size={13} /> WCAG
           </button>
-          <select
-            aria-label="Rola demonstracyjna"
-            value={token}
-            style={{
-              height: 30,
-              padding: "0 8px",
-              borderRadius: 4,
-              fontSize: "0.78rem",
-              border: "1px solid rgba(255,255,255,0.35)",
-              background: "rgba(255,255,255,0.14)",
-              color: "#ffffff",
-            }}
-            onChange={(e) => {
-              const v = e.target.value;
-              ++selection.current;
-              setExpandedId(null);
-              setPassport(null);
-              setDoc(null);
-              setReviews([]);
-              setEff(null);
-              setToken(v);
-              sessionStorage.setItem("radar-role", v);
-              toast.info(
-                "Zmieniono uprawnienia",
-                v === "demo-officer"
-                  ? "Urzędnik"
-                  : v === "demo-manager"
-                    ? "Kierownik"
-                    : "Analityk",
-              );
-            }}
-          >
-            <option value="demo-officer" style={{ color: "#0f253c" }}>Urzędnik</option>
-            <option value="demo-analyst" style={{ color: "#0f253c" }}>Analityk</option>
-            <option value="demo-manager" style={{ color: "#0f253c" }}>Kierownik</option>
-          </select>
+          <div className="officerProfile">
+            <span className="officerAvatar" aria-hidden="true">MK</span>
+            <span>
+              <strong>Maria Kowalska</strong>
+              <small>Urzędniczka · demo</small>
+            </span>
+          </div>
           <Link href="/mieszkancy" className="v2BtnTop" style={{ textDecoration: "none" }}>
             Portal mieszkańca <ArrowUpRight size={13} />
           </Link>
@@ -763,7 +694,7 @@ export default function DashboardPage() {
                   </div>
 
                   <div style={{ display: "flex", gap: 6 }}>
-                    {kind === "defect" && writable && picked.length > 0 && (
+                    {kind === "defect" && picked.length > 0 && (
                       <button
                         type="button"
                         className="v2Btn v2BtnSolid"
@@ -804,7 +735,7 @@ export default function DashboardPage() {
                       return (
                         <div className="inboxEntry" key={it.id}>
                           <div className="inboxEntryHeader">
-                            {kind === "defect" && writable && it.status === "new" && (
+                            {kind === "defect" && it.status === "new" && (
                               <input
                                 type="checkbox"
                                 aria-label={`Zaznacz ${it.address || it.title}`}
@@ -862,20 +793,13 @@ export default function DashboardPage() {
             {tab === "sent" && (
               <DispatchRegister
                 items={dispatches} showDemo={demoSession} loading={dispatchesLoading} error={dispatchError}
-                api={api} writable={writable}
+                api={api} writable
                 onChange={(updated) => setDispatches((prev) => prev.map((item) => item.item_id === updated.item_id ? updated : item))}
                 onOpen={(id) => void selectCase(id, false, true)}
               />
             )}
 
-            {tab === "stats" && analyst && (
-              <div className="statsTools">
-                <button className="v2Btn" type="button" onClick={() => setShowSorTools((open) => !open)}>
-                  {showSorTools ? "Wróć do statystyk" : "Kontrola danych SOR"}
-                </button>
-              </div>
-            )}
-            {tab === "stats" && (!showSorTools || !analyst) && (
+            {tab === "stats" && (
               <div style={{ padding: 18, display: "grid", gap: 18 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                   <strong style={{ fontSize: "0.92rem" }}>Struktura zdarzeń SOR</strong>
@@ -1014,7 +938,7 @@ export default function DashboardPage() {
 
                     {dispatched ? (
                       <p className="dispatchHint">Przekazanie odnotowane. Zobacz status w zakładce „Wysłane wnioski”.</p>
-                    ) : writable && passport.status === "approved" && doc && (
+                    ) : passport.status === "approved" && doc && (
                       <div className="dispatchHint">
                         <button className="v2Btn" type="button" onClick={() => {
                           setSentOn(warsawDate.format(new Date()));
@@ -1044,151 +968,7 @@ export default function DashboardPage() {
             )}
 
             {/* TAB 4: STREFA SOR (REAL DATASET SWITCHER + AI + NOTES + PHOTO MODERATION) */}
-            {tab === "stats" && showSorTools && analyst && (
-              <div style={{ padding: 18, display: "grid", gap: 16 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <Database size={14} color="var(--pzn-blue)" />
-                    <select
-                      aria-label="Zbiór danych"
-                      value={ds}
-                      style={{ height: 30, fontSize: "0.78rem", maxWidth: 220 }}
-                      onChange={(e) => setDs(e.target.value)}
-                    >
-                      {!sets.length && <option value="">Brak zbiorów</option>}
-                      {sets.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
 
-                  <div style={{ display: "flex", gap: 4 }}>
-                    {[
-                      ["ai", "Jakość AI"],
-                      ["notes", `Notatki (${reviews.length})`],
-                      ["moderation", "Zdjęcia"],
-                    ].map(([k, n]) => (
-                      <button
-                        key={k}
-                        type="button"
-                        className={`v2Btn ${sorSub === k ? "v2BtnSolid" : ""}`}
-                        style={{ height: 28, padding: "0 9px", fontSize: "0.74rem" }}
-                        onClick={() => setSorSub(k as "ai" | "notes" | "moderation")}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {sorSub === "ai" && (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", border: "1px solid var(--pzn-border)", borderRadius: 4 }}>
-                    <div style={{ padding: 12, borderRight: "1px solid var(--pzn-border)" }}>
-                      <div className="mono" style={{ fontSize: "0.66rem", color: "#5f7488" }}>BEZ PEŁNEGO LLM</div>
-                      <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--pzn-blue)" }}>
-                        {eff?.pcss_avoided_pct != null ? `${eff.pcss_avoided_pct.toFixed(0)}%` : "—"}
-                      </div>
-                    </div>
-                    <div style={{ padding: 12, borderRight: "1px solid var(--pzn-border)" }}>
-                      <div className="mono" style={{ fontSize: "0.66rem", color: "#5f7488" }}>TOKENY / PRZYP.</div>
-                      <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700 }}>
-                        {fmt(eff?.tokens?.avg_per_case)}
-                      </div>
-                    </div>
-                    <div style={{ padding: 12 }}>
-                      <div className="mono" style={{ fontSize: "0.66rem", color: "#5f7488" }}>ŚR. CZAS</div>
-                      <div className="mono" style={{ fontSize: "1.35rem", fontWeight: 700 }}>
-                        {eff?.latency_ms?.avg != null
-                          ? `${(eff.latency_ms.avg / 1000).toFixed(1)} s`
-                          : "—"}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {sorSub === "notes" && (
-                  <div style={{ display: "grid", gap: 10 }}>
-                    {reviews.length === 0 ? (
-                      <p style={{ color: "#5f7488", fontSize: "0.84rem" }}>
-                        Brak notatek oczekujących na weryfikację w tym zbiorze.
-                      </p>
-                    ) : (
-                      reviews.map((r) => {
-                        const res = r.result as Record<string, unknown>;
-                        const quotes = Array.isArray(res.evidence_quotes)
-                          ? (res.evidence_quotes as string[])
-                          : [];
-                        return (
-                          <div
-                            key={r.id}
-                            style={{
-                              border: "1px solid var(--pzn-border)",
-                              borderRadius: 4,
-                              padding: 12,
-                              fontSize: "0.81rem",
-                            }}
-                          >
-                            <div className="mono" style={{ fontSize: "0.7rem", color: "#5f7488", marginBottom: 6 }}>
-                              {r.notes[0]?.source_ref} · {r.ruleset_version ?? r.route}
-                            </div>
-                            <p style={{ lineHeight: 1.55 }}>
-                              {highlightQuotes(r.notes[0]?.text ?? "", quotes)}
-                            </p>
-                            {analyst && (
-                              <div style={{ display: "flex", gap: 6, marginTop: 10 }}>
-                                <button
-                                  type="button"
-                                  className="v2Btn v2BtnSolid"
-                                  onClick={() =>
-                                    void runTask(async () => {
-                                      await api(`/review/${r.id}`, "PATCH", {
-                                        decision: "approve",
-                                        reason: "Zgodne z notatką SOR",
-                                        expected_version: r.version,
-                                      });
-                                      toast.success("Zatwierdzono notatkę SOR");
-                                      setSerial((s) => s + 1);
-                                    })
-                                  }
-                                >
-                                  <Check size={13} /> Akceptuj
-                                </button>
-                                <button
-                                  type="button"
-                                  className="v2Btn v2BtnDanger"
-                                  onClick={() =>
-                                    void runTask(async () => {
-                                      await api(`/review/${r.id}`, "PATCH", {
-                                        decision: "reject",
-                                        reason: "Niezgodne z notatką",
-                                        expected_version: r.version,
-                                      });
-                                      toast.info("Odrzucono wynik ekstrakcji");
-                                      setSerial((s) => s + 1);
-                                    })
-                                  }
-                                >
-                                  <XCircle size={13} /> Odrzuć
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                )}
-
-                {sorSub === "moderation" &&
-                  (ds ? (
-                    <Moderation api={api} token={token} ds={ds} run={runTask} />
-                  ) : (
-                    <p style={{ color: "#5f7488", fontSize: "0.84rem" }}>Wybierz zbiór SOR.</p>
-                  ))}
-              </div>
-            )}
           </div>
         </aside>
       </div>
@@ -1263,7 +1043,7 @@ export default function DashboardPage() {
             <button type="button" className="v2Btn" onClick={() => setThOpen(false)}>
               Anuluj
             </button>
-            {writable && (
+            {(
               <button
                 type="button"
                 className="v2Btn v2BtnSolid"
@@ -1279,15 +1059,15 @@ export default function DashboardPage() {
         <div style={{ display: "grid", gap: 12 }}>
           <label style={{ display: "grid", gap: 5, fontSize: "0.84rem", fontWeight: 600 }}>
             Usterka: min. zgłoszeń
-            <input type="number" min={0} value={th.dm} disabled={!writable} onChange={(e) => setTh({ ...th, dm: e.target.value })} />
+            <input type="number" min={0} value={th.dm} onChange={(e) => setTh({ ...th, dm: e.target.value })} />
           </label>
           <label style={{ display: "grid", gap: 5, fontSize: "0.84rem", fontWeight: 600 }}>
             Wniosek: min. zgłoszeń
-            <input type="number" min={0} value={th.rm} disabled={!writable} onChange={(e) => setTh({ ...th, rm: e.target.value })} />
+            <input type="number" min={0} value={th.rm} onChange={(e) => setTh({ ...th, rm: e.target.value })} />
           </label>
           <label style={{ display: "grid", gap: 5, fontSize: "0.84rem", fontWeight: 600 }}>
             Wniosek: min. przypadków SOR
-            <input type="number" min={0} value={th.rs} disabled={!writable} onChange={(e) => setTh({ ...th, rs: e.target.value })} />
+            <input type="number" min={0} value={th.rs} onChange={(e) => setTh({ ...th, rs: e.target.value })} />
           </label>
         </div>
       </Modal>
