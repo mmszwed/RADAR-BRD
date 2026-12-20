@@ -133,14 +133,14 @@ test("przekazane pismo pozostaje w rejestrze, a urząd może zmienić stronę oc
   await expect(page.getByText(/Przekazanie odnotowane/)).toBeVisible();
 });
 
-test("zmiana zakładki zamyka szczegóły mapy, a rejestr pokazuje przykłady demo", async ({ page }) => {
+test("sprawa z listy nie dubluje propozycji w panelu mapy, a rejestr pokazuje przykłady demo", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Panel roboczy" });
   await page.getByRole("button", { name: /pojazd na chodniku lub drodze/i }).first().click();
   const inspector = page.getByRole("region", { name: "Szczegóły miejsca" });
-  await expect(inspector).toBeVisible();
-  await page.getByRole("region", { name: "Szczegóły sprawy" }).getByRole("button", { name: /Pismo A4/ }).click();
+  await expect(page.getByRole("region", { name: "Szczegóły sprawy" })).toBeVisible();
   await expect(inspector).toBeHidden();
+  await page.getByRole("region", { name: "Szczegóły sprawy" }).getByRole("button", { name: /Pismo A4/ }).click();
   await expect(page.getByRole("button", { name: "Pobierz PDF" })).toBeEnabled();
 
   await nav.getByRole("button", { name: /Wysłane wnioski/ }).click();

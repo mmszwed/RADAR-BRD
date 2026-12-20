@@ -501,14 +501,11 @@ export default function V2SpatialMap({
 
   useEffect(() => {
     if (!map || !focusTarget) return;
-    inspectPoint(
-      map,
-      focusTarget.lon,
-      focusTarget.lat,
-      focusTarget.problem ?? "DZIURA",
-      focusTarget.label,
-      true,
-    );
+    // a case picked from the list: its proposals are already in the list, so only show the place on the map
+    ++seqRef.current;
+    setGisPanel(null);
+    map.getSource<maplibregl.GeoJSONSource>("v2-ring")?.setData(makeCircle(focusTarget.lon, focusTarget.lat, 100));
+    map.flyTo({ center: [focusTarget.lon, focusTarget.lat], zoom: 15.5, duration: 550 });
   }, [map, focusTarget]);
 
   const fillLeft = startPct;
