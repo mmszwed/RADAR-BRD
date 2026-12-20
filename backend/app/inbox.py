@@ -7,6 +7,7 @@ approved in bulk; requests always need an individual decision.
 
 import json
 import math
+import re
 from collections import Counter
 from datetime import date, datetime
 from io import BytesIO
@@ -35,6 +36,7 @@ router = APIRouter()
 CONFIG = json.loads((ROOT / "config/workflow.json").read_text(encoding="utf-8"))
 DECIDERS = roles("officer", "manager")
 KIND = {"defect": "usterka", "request": "wniosek"}
+LETTER_HORIZON = {"immediate": "Doraźnie", "organizational": "Organizacyjnie", "infrastructure": "Docelowo"}
 RULES = CONFIG.get("request_rules", {})
 INJURY = CONFIG["injury_requests"]
 
@@ -639,26 +641,30 @@ def compose(p):
         )
     else:
         subject = f"{kind.capitalize()} · {p['title']}"
-        action_titles = [a["title"] for h in HORIZON for a in p["horizons"][h] if a["status"] != "rejected"]
+        # a letter asks for one site visit and the best solution of each horizon (at most three), not the whole catalog
+        best = [
+            (LETTER_HORIZON[h], first["title"])
+            for h in HORIZON
+            if (first := next((a for a in p["horizons"][h] if a["status"] != "rejected"), None))
+        ]
+        what = p["title"].split(" · ")[0].lower() if injury else f"„{p['problem_label']}”"
         requested_actions = [
             (
-                f"Przeprowadzić wizję lokalną w miejscu urazów ({p['problem_label']}) w lokalizacji {place}."
+                f"Przeprowadzić wizję lokalną przy {place}, gdzie {p['sor_cases']} osób trafiło na SOR po urazie "
+                f"(najczęściej: {what})."
                 if injury
-                else f"Zweryfikować w terenie zgłoszenia dotyczące problemu „{p['problem_label']}” w lokalizacji {place}."
+                else f"Sprawdzić w terenie problem {what} przy {place}."
             ),
-            *[
-                f"Ocenić możliwość realizacji działania „{title}”."
-                for title in dict.fromkeys(action_titles)
-            ],
+            *[f"{when}: {title}." for when, title in best],
         ]
         requested_reply = (
-            "Prosimy wskazać wynik weryfikacji, działanie przyjęte do realizacji i przewidywany termin. "
-            "Jeśli działanie nie może zostać wykonane, prosimy podać powód oraz możliwy następny krok."
+            "Prosimy o wynik wizji lokalnej oraz informację, które z powyższych działań zostaną wykonane "
+            "i w jakim terminie. Jeśli żadne — prosimy o uzasadnienie."
         )
     body = (
         [
-            f"W rejonie {place} ({p['district'] or 'osiedle nieustalone'}) w okresie {period} "
-            f"{p['sor']['cases']} osób trafiło na SOR po urazie w ruchu drogowym. {p['threshold_reason']}"
+            f"W rejonie {place} ({p['district'] or 'osiedle nieustalone'}) w okresie {period}: "
+            + re.sub(r"; próg: \d+", "", p["threshold_reason"])
         ]
         if injury
         else []
@@ -673,17 +679,16 @@ def compose(p):
     dataset = p["sor"]["dataset"]
     if p["sor"]["cases"]:
         body.append(
-            f"W pobliżu odnotowano {p['sor']['cases']} przypadków w zbiorze SOR „{dataset}”. "
+            (
+                f"Dane SOR: zbiór „{dataset}”. "
+                if injury
+                else f"W pobliżu odnotowano {p['sor']['cases']} przypadków w zbiorze SOR „{dataset}”. "
+            )
             + (
                 "To syntetyczny materiał demonstracyjny, bez wartości dowodowej w piśmie do urzędu."
                 if p["sor"].get("mode") == "synthetic"
                 else "Dane są kontekstem przestrzennym i nie potwierdzają związku przyczynowego ze zgłoszeniami."
             )
-        )
-    excluded = [a["title"] for h in HORIZON for a in p["horizons"][h] if a["status"] == "rejected"]
-    if excluded:
-        body.append(
-            "Po sprawdzeniu warunków odrzucono warianty: " + ", ".join(dict.fromkeys(excluded)) + "."
         )
     return {
         "number": f"BRD/{'U' if p['kind'] == 'defect' else 'W'}/{str(p['id'])[:8].upper()}",
