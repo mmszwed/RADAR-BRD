@@ -24,68 +24,6 @@
     "ZASTAWIONY_CHODNIK": "Miejski Inżynier Ruchu"
   },
   "horizons": {
-    "DZIURA": {
-      "immediate": [
-        {
-          "title": "Zabezpieczenie i oznakowanie ubytku",
-          "unit": "ZDM",
-          "reason": "Zmniejsza ryzyko upadku do czasu naprawy."
-        }
-      ],
-      "organizational": [
-        {
-          "title": "Przegląd całego odcinka w harmonogramie kontroli",
-          "unit": "ZDM",
-          "reason": "Powtarzające się zgłoszenia w jednym miejscu wskazują na odcinek, nie pojedynczy ubytek."
-        },
-        {
-          "title": "Szybka ścieżka napraw dla skupisk zgłoszeń",
-          "unit": "ZDM",
-          "reason": "Skraca czas od zgłoszenia do naprawy w miejscach z nawrotami."
-        }
-      ],
-      "infrastructure": [
-        {
-          "title": "Przebudowa nawierzchni odcinka",
-          "unit": "ZDM",
-          "reason": "Rozważyć, gdy kontrola potwierdzi zużycie podbudowy."
-        }
-      ]
-    },
-    "ZNAK": {
-      "immediate": [
-        {
-          "title": "Naprawa lub wymiana uszkodzonego znaku albo sygnalizatora",
-          "unit": "ZDM",
-          "reason": "Przywraca czytelność organizacji ruchu."
-        }
-      ],
-      "organizational": [
-        {
-          "title": "Inwentaryzacja oznakowania na skrzyżowaniu i dojazdach",
-          "unit": "Miejski Inżynier Ruchu",
-          "reason": "Skupisko zgłoszeń sugeruje problem systemowy, nie pojedynczy znak."
-        }
-      ],
-      "infrastructure": []
-    },
-    "ZASTAWIONY_CHODNIK": {
-      "immediate": [
-        {
-          "title": "Kontrole Straży Miejskiej w godzinach najczęstszych zgłoszeń",
-          "unit": "Straż Miejska Miasta Poznania",
-          "reason": "Doraźnie przywraca przejście dla pieszych."
-        }
-      ],
-      "organizational": [
-        {
-          "title": "Analiza organizacji parkowania (strefa, miejsca postojowe, dostawy)",
-          "unit": "Miejski Inżynier Ruchu",
-          "reason": "Stałe parkowanie na chodniku wskazuje na brak alternatywy dla kierowców."
-        }
-      ],
-      "infrastructure": []
-    },
     "default": {
       "immediate": [],
       "organizational": [

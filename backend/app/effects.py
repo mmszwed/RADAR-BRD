@@ -194,7 +194,7 @@ def evaluate_all(db):
     results = []
     for c in items:
         action = ACTIONS[c["typ"]]
-        codes = action["measure"]
+        codes = action.get("measure")
         start, end = month(c["start"]), month(c["end"])
         size, reason = window(start, end, data_start, data_end)
         row = {
@@ -299,9 +299,120 @@ def library(evaluated):
 
 # ---------- ranking for a place ----------
 
+HORIZONS = {
+    "immediate": "doraźne",
+    "organizational": "organizacyjne",
+    "infrastructure": "infrastrukturalne",
+}
+EVIDENCE = {
+    "A": "wiele badań lub metaanaliza",
+    "B": "pojedyncze badania lub wartość FHWA",
+    "C": "dane opisowe, bez grupy kontrolnej",
+    "E": "ocena ekspercka — brak zmierzonego efektu",
+}
+COST_WEIGHT = {"mały": 1, "średni": 3, "duży": 10}
+VULNERABLE = {"bicycle", "e_bicycle", "e_scooter", "scooter"}
+PEDESTRIAN_PROBLEMS = {"ZASTAWIONY_CHODNIK", "WIDOCZNOSC", "DZIURA", "OSWIETLENIE", "PRZYSTANEK"}
+URGENCY = CONFIG["urgency"]
 
-def _matches(pairs, vehicle, mechanism):
-    return any(v in ("*", vehicle) and m == mechanism for v, m in pairs)
+
+def _matches(patterns, fact):
+    """SOR pattern [vehicle, mechanism, circumstance?]; '*' matches anything."""
+    return any(
+        p[0] in ("*", fact["vehicle"])
+        and p[1] in ("*", fact["mechanism"])
+        and (len(p) < 3 or p[2] in fact["circumstances"])
+        for p in patterns
+    )
+
+
+def is_candidate(action, problem, sor_hits):
+    """A solution belongs to the case's problem. Nearby SOR cases open solutions only for a SOR case.
+
+    For a resident report (e.g. cars on the pavement) nearby injuries raise urgency but never bring solutions for
+    another problem (e.g. speed humps).
+    """
+    if problem == "SOR":
+        return sor_hits > 0
+    return problem in action.get("problems", [])
+
+
+def urgency(facts, reports_12m, reports_prev, street, maxspeed, problem):
+    """Case urgency 0–100 from five parts (weights in config/effects.json). Pure: tested without a database."""
+    w, pts = URGENCY["weights"], URGENCY["severity_points"]
+    severity = reports_12m * pts["report"]
+    for f in facts:
+        severity += (
+            pts["surgery"]
+            if f.get("surgery") == "yes"
+            else pts["hospitalization"]
+            if f.get("hospitalization") == "yes"
+            else pts["injury"]
+        )
+    vru = sum(1 for f in facts if f["vehicle"] in VULNERABLE or f["mechanism"] == "pedestrian_collision")
+    children = sum(1 for f in facts if f.get("age_band") == "0-17")
+    seniors = sum(1 for f in facts if f.get("age_band") == "65+")
+    vulnerable = 1.5 * vru + 2 * children + 1.5 * seniors + (3 if problem in PEDESTRIAN_PROBLEMS else 0)
+    events = reports_12m + len(facts)
+    growth = (reports_12m - reports_prev) / max(reports_prev, 5)
+    traffic = {"arteria": 1.0, "zbiorcza": 0.6, "osiedlowa": 0.3}.get(street, 0.5)
+    if maxspeed and maxspeed >= 60:
+        traffic = 1.0
+    shares = {
+        "severity": min(1.0, math.log1p(severity) / math.log1p(60)),
+        "vulnerable": min(1.0, vulnerable / 15),
+        "frequency": min(1.0, math.log1p(events) / math.log1p(150)),
+        "trend": max(0.0, min(1.0, growth)),
+        "traffic": traffic,
+    }
+    details = {
+        "severity": f"{len(facts)} przypadków SOR w pobliżu "
+        f"({sum(1 for f in facts if f.get('hospitalization') == 'yes')} z hospitalizacją), "
+        f"{reports_12m} zgłoszeń w 12 mies.",
+        "vulnerable": f"piesi, rowery, hulajnogi: {vru}; dzieci: {children}; seniorzy 65+: {seniors}"
+        + ("; problem dotyczy pieszych" if problem in PEDESTRIAN_PROBLEMS else ""),
+        "frequency": f"{events} zdarzeń i zgłoszeń",
+        "trend": f"{reports_12m} zgłoszeń w ostatnich 12 mies. wobec {reports_prev} rok wcześniej",
+        "traffic": f"typ ulicy: {TYPES.get(street, 'nieustalony')}"
+        + (f", limit {maxspeed:g} km/h" if maxspeed else ""),
+    }
+    names = {
+        "severity": "Ciężkość",
+        "vulnerable": "Narażeni",
+        "frequency": "Częstość",
+        "trend": "Trend",
+        "traffic": "Prędkość i ruch",
+    }
+    parts = [
+        {
+            "key": k,
+            "name": names[k],
+            "points": round(w[k] * shares[k], 1),
+            "max": w[k],
+            "detail": details[k],
+        }
+        for k in w
+    ]
+    score = round(sum(p["points"] for p in parts))
+    level = next(name for limit, name in URGENCY["levels"] if score >= limit)
+    return {"score": score, "level": level, "parts": parts, "note": URGENCY["note"]}
+
+
+def order(proposals):
+    """Fast and cheap first, then the largest expected reduction per unit of cost; the first one is most urgent."""
+    rank_h = {h: i for i, h in enumerate(HORIZONS)}
+    proposals.sort(
+        key=lambda p: (
+            rank_h[p["horizon"]],
+            -(p["expected_reduction"] / COST_WEIGHT[p["cost"]])
+            if p["expected_reduction"] is not None
+            else 1,
+            COST_WEIGHT[p["cost"]],
+        )
+    )
+    for i, p in enumerate(proposals):
+        p["most_urgent"] = i == 0
+    return proposals
 
 
 def readable_datasets(user):
@@ -326,23 +437,28 @@ def readable_datasets(user):
     return out
 
 
-def rank(db, lat, lon, problem, dataset_ids=(), radius=None):
-    """Proposals for a place: cause must match, street type must fit, existing infrastructure rules out.
+def _near(db, point, lat, lon, layer, radius):
+    return query(
+        db,
+        f"SELECT round(ST_Distance(geometry_m, {point})) AS d FROM city.map_features WHERE layer=:layer "
+        f"AND ST_DWithin(geometry_m, {point}, :r) ORDER BY 1 LIMIT 1",
+        lat=lat,
+        lon=lon,
+        layer=layer,
+        r=radius,
+    ).first()
+
+
+def rank(db, lat, lon, problem, dataset_ids=(), radius=None, street_name=None):
+    """Solutions for a case: chosen by the case's problem, filtered by the place's conditions, urgency at the end.
 
     dataset_ids must already be access-checked by the caller.
     """
     radius = radius or SETTINGS["radius_m"]
-    place = profile(lat, lon)
+    place = profile(lat, lon, name=street_name)
     point = "ST_Transform(ST_SetSRID(ST_MakePoint(:lon,:lat),4326),2180)"
-    tram = bool(
-        query(
-            db,
-            f"SELECT 1 FROM city.map_features WHERE layer='tram' AND ST_DWithin(geometry_m, {point}, 20) LIMIT 1",
-            lat=lat,
-            lon=lon,
-        ).first()
-    )
-    sor, years = Counter(), 1.0
+    tram = bool(_near(db, point, lat, lon, "tram", 20))
+    facts, years = [], 1.0
     ids = [str(d) for d in dataset_ids or () if d]
     if ids:
         span = one(
@@ -353,17 +469,20 @@ def rank(db, lat, lon, problem, dataset_ids=(), radius=None):
         )
         if span["a"]:
             years = max(1.0, (span["b"] - span["a"]).days / 365.25)
-        for r in query(
-            db,
-            f"""SELECT f.vehicle, f.mechanism FROM city.case_facts f JOIN city.locations l ON l.id=f.location_id
-                WHERE f.dataset_id = ANY(CAST(:ds AS uuid[])) AND l.verified
-                  AND ST_DWithin(ST_Transform(l.geometry,2180), {point}, :radius)""",
-            ds=ids,
-            lat=lat,
-            lon=lon,
-            radius=radius,
-        ):
-            sor[(r["vehicle"], r["mechanism"])] += 1
+        facts = [
+            dict(r) | {"circumstances": tuple(r["circumstances"] or ())}
+            for r in query(
+                db,
+                f"""SELECT f.vehicle, f.mechanism, f.circumstances, f.age_band, f.hospitalization, f.surgery
+                    FROM city.case_facts f JOIN city.locations l ON l.id=f.location_id
+                    WHERE f.dataset_id = ANY(CAST(:ds AS uuid[])) AND l.verified
+                      AND ST_DWithin(ST_Transform(l.geometry,2180), {point}, :radius)""",
+                ds=ids,
+                lat=lat,
+                lon=lon,
+                radius=radius,
+            )
+        ]
     reports = Counter(
         {
             r["problem_code"]: r["n"]
@@ -378,64 +497,93 @@ def rank(db, lat, lon, problem, dataset_ids=(), radius=None):
             )
         }
     )
+    prev = one(
+        db,
+        f"""SELECT count(*) AS n FROM city.reports WHERE transport='transport' AND duplicate_of IS NULL
+              AND reported_at <= now() - interval '12 months' AND reported_at > now() - interval '24 months'
+              AND ST_DWithin(geometry_m, {point}, :radius)""",
+        lat=lat,
+        lon=lon,
+        radius=radius,
+    )["n"]
     lib = {(x["action"], x["street_type"]): x for x in library(evaluate_all(db)["items"])}
     street = place["type"] if place else None
     proposals, rejected = [], []
     for code, action in ACTIONS.items():
-        causes = action["causes"]
-        sor_hits = sum(n for (v, m), n in sor.items() if _matches(causes["sor"], v, m))
-        report_hits = sum(reports[p] for p in causes["problems"])
-        base = {"action": code, "title": action["title"], "cost": action["cost"]}
-        why = None
-        if (
-            not sor_hits
-            and report_hits < SETTINGS["min_cause_reports"]
-            and problem not in causes["problems"]
-        ):
-            wanted = [f"{v if v != '*' else 'dowolny pojazd'}: {m}" for v, m in causes["sor"]] + [
-                PROBLEMS[p][1] for p in causes["problems"]
-            ]
-            why = (
-                "Brak pasującej przyczyny w tym miejscu. Działanie odpowiada na: " + "; ".join(wanted) + "."
-            )
-        elif street is None:
+        sor_hits = sum(1 for f in facts if _matches(action["sor"], f))
+        if not is_candidate(action, problem, sor_hits):
+            continue
+        report_hits = sum(reports[p] for p in action.get("problems", []))
+        base = {
+            "action": code,
+            "title": action["title"],
+            "cost": action["cost"],
+            "unit": action.get("unit"),
+            "horizon": action["horizon"],
+            "horizon_label": HORIZONS[action["horizon"]],
+            "evidence_grade": action["evidence"],
+            "evidence_label": EVIDENCE[action["evidence"]],
+        }
+        any_street = set(action["streets"]) >= set(TYPES)
+        passed, why = [], None
+        if street is None and not any_street:
             why = "Nie rozpoznano ulicy w promieniu 40 m — nie da się ocenić wykonalności."
-        elif street not in action["streets"]:
+        elif street is not None and street not in action["streets"]:
             why = f"Nie pasuje do typu ulicy: {TYPES[street]} ({place['street']})."
-        elif (place.get("lanes") or 0) < action.get("min_lanes", 0):
+        elif (place and place.get("lanes") or 0) < action.get("min_lanes", 0):
             why = f"Wymaga co najmniej {action['min_lanes']} pasów, a OSM podaje {place.get('lanes') or 'brak danych'}."
         elif tram and action.get("block_tram"):
             why = action["block_tram"]
         elif (
-            action.get("skip_if") and (place.get("maxspeed") or 99) <= action["skip_if"]["maxspeed_at_most"]
+            action.get("skip_if")
+            and place
+            and (place.get("maxspeed") or 99) <= action["skip_if"]["maxspeed_at_most"]
         ):
             why = action["skip_if"]["reason"]
-        elif action.get("skip_if_lit") and place.get("lit") == "yes":
+        elif action.get("skip_if_lit") and place and place.get("lit") == "yes":
             why = action["skip_if_lit"]
-        elif action.get("check"):
+        elif action.get("min_reports") and not sor_hits and report_hits < action["min_reports"]:
+            why = (
+                f"Działanie dla powtarzającego się problemu: potrzeba co najmniej {action['min_reports']} "
+                f"zgłoszeń w 12 mies., jest {report_hits}."
+            )
+        if not why and street and not any_street:
+            passed.append(f"typ ulicy: {TYPES[street]} ({place['street']})")
+        if not why and action.get("block_tram"):
+            passed.append("brak torowiska w 20 m")
+        if not why and action.get("check"):
             rule = action["check"]
-            found = query(
-                db,
-                f"SELECT round(ST_Distance(geometry_m, {point})) AS d FROM city.map_features WHERE layer=:layer "
-                f"AND ST_DWithin(geometry_m, {point}, :r) ORDER BY 1 LIMIT 1",
-                lat=lat,
-                lon=lon,
-                layer=rule["layer"],
-                r=rule["radius_m"],
-            ).first()
+            found = _near(db, point, lat, lon, rule["layer"], rule["radius_m"])
             if found:
                 why = f"{rule['reason']} Najbliższy obiekt {found['d']:g} m (OSM)."
+            else:
+                passed.append(f"brak obiektu z warstwy „{rule['layer']}” w {rule['radius_m']} m (OSM)")
+        if not why and action.get("require"):
+            rule = action["require"]
+            found = _near(db, point, lat, lon, rule["layer"], rule["radius_m"])
+            if not found:
+                why = rule["reason"]
+            else:
+                passed.append(f"{ONE_OBJECT.get(rule['layer'], rule['layer'])} {found['d']:g} m stąd (OSM)")
         if why:
             rejected.append(base | {"reason": why})
             continue
-        effect = lib[(code, street)]
+        effect = lib[(code, street if street in action["streets"] else action["streets"][0])]
         events = round(sor_hits / years + report_hits, 1)
         result = effect["result"]
+        cause = []
+        if problem != "SOR":
+            cause.append(f"problem sprawy: {PROBLEMS.get(problem, ('', problem))[1]}")
+        if sor_hits:
+            cause.append(f"pasujące przypadki SOR: {sor_hits} (dane z {years:.1f} r.)")
+        if report_hits:
+            cause.append(f"pasujące zgłoszenia z 12 mies.: {report_hits}")
         proposals.append(
             base
             | {
-                "cause": f"pasujące przypadki SOR: {sor_hits} (dane z {years:.1f} r.), "
-                f"pasujące zgłoszenia z ostatnich 12 mies.: {report_hits}",
+                "cause": "; ".join(cause),
+                "conditions": passed,
+                "field_check": action.get("field_check"),
                 "events_per_year": events,
                 "cmf": result["cmf"] if result else None,
                 "effect_pct": round((result["cmf"] - 1) * 100) if result else None,
@@ -452,50 +600,84 @@ def rank(db, lat, lon, problem, dataset_ids=(), radius=None):
                 "evidence": (effect["prior"] or {}).get("source"),
             }
         )
-    cost = {"mały": 0, "średni": 1, "duży": 2}
-    proposals.sort(
-        key=lambda p: (
-            -(p["expected_reduction"] if p["expected_reduction"] is not None else -math.inf),
-            cost[p["cost"]],
-        )
-    )
+    order(proposals)
+    opened = [ACTIONS[p["action"]]["sor"] for p in proposals] + [
+        ACTIONS[r["action"]]["sor"] for r in rejected
+    ]
+    other_sor = [f for f in facts if problem != "SOR" and not any(_matches(s, f) for s in opened)]
     return {
         "place": place,
         "tram": tram,
+        "problem": problem,
+        "urgency": urgency(
+            facts,
+            sum(reports.values()),
+            prev,
+            street,
+            place.get("maxspeed") if place else None,
+            problem,
+        ),
         "causes": {
-            "sor": [{"vehicle": v, "mechanism": m, "count": n} for (v, m), n in sor.most_common()],
+            "sor": [
+                {"vehicle": v, "mechanism": m, "count": n}
+                for (v, m), n in Counter((f["vehicle"], f["mechanism"]) for f in facts).most_common()
+            ],
             "reports_12m": [
                 {"problem": p, "label": PROBLEMS[p][1], "count": n} for p, n in reports.most_common()
             ],
         },
+        "nearby_note": f"W pobliżu odnotowano też {len(other_sor)} przypadków SOR. Podnoszą pilność sprawy, ale "
+        "nie dodają rozwiązań z innego problemu — zalecana osobna analiza."
+        if other_sor
+        else None,
         "ranking": proposals,
         "rejected": rejected,
-        "note": "Szacunek: zdarzenia rocznie × (1 − współczynnik skuteczności). Współczynnik z biblioteki efektów: "
-        "lokalne oceny zmian w Poznaniu łączone z badaniami zagranicznymi. Rejestr zmian jest syntetyczny (demo).",
+        "note": "Rozwiązania dobrane do problemu sprawy, sprawdzone z warunkami miejsca (OSM), uszeregowane od "
+        "szybkich i tanich do inwestycji. Szacunek: zdarzenia rocznie × (1 − współczynnik skuteczności). "
+        "Rejestr zmian jest syntetyczny (demo).",
     }
+
+
+ONE_OBJECT = {
+    "crossing": "przejście dla pieszych",
+    "signal": "sygnalizacja",
+    "tram": "torowisko",
+    "cycleway": "droga rowerowa",
+    "calming": "element uspokojenia ruchu",
+}
 
 
 def as_checks(result, unit="ZDM / Miejski Inżynier Ruchu (do potwierdzenia)"):
     """The ranking in the shape of map-check items (passport horizons, letter and map panel).
 
-    Actions rejected only because no cause matches are marked cause_missing: they are noise, not a decision.
+    Status 'justified' is shown as „spełnia warunki”: the solution fits the case's problem and the place.
     """
     items = []
     for p in result["ranking"]:
-        estimate_text = (
-            f" Szacunek: −{p['expected_reduction']:g} zdarzeń/rok "
-            f"(zakres {p['reduction_range'][0]:g}…{p['reduction_range'][1]:g}), podstawa: {p['basis']}."
-            if p["expected_reduction"] is not None
-            else " Brak wiarygodnego współczynnika skuteczności — wymaga oceny eksperta."
-        )
-        street = result["place"]["type_label"] if result["place"] else "nieustalony typ ulicy"
+        if p["expected_reduction"] is not None:
+            estimate_text = (
+                f" Szacunek: −{p['expected_reduction']:g} zdarzeń/rok "
+                f"(zakres {p['reduction_range'][0]:g}…{p['reduction_range'][1]:g}), podstawa: {p['basis']}"
+                + (f" ({p['evidence']})" if p["evidence"] else "")
+                + "."
+            )
+        else:
+            estimate_text = f" Dowód: {p['evidence_label']}."
+        conditions = ", ".join(p["conditions"])
         items.append(
             {
                 "code": p["action"],
                 "title": p["title"],
-                "candidate_unit": unit,
+                "candidate_unit": p["unit"] or unit,
                 "status": "justified",
-                "reason": f"Przyczyna: {p['cause']}; pasuje do typu ulicy ({street}).{estimate_text}",
+                "horizon": p["horizon"],
+                "evidence_grade": p["evidence_grade"],
+                "most_urgent": p["most_urgent"],
+                "reason": f"Spełnia warunki — {p['cause']}"
+                + (f"; {conditions}" if conditions else "")
+                + "."
+                + estimate_text
+                + (f" {p['field_check']}" if p["field_check"] else ""),
                 "check": None,
                 "found": None,
                 "cause_missing": False,
@@ -506,12 +688,15 @@ def as_checks(result, unit="ZDM / Miejski Inżynier Ruchu (do potwierdzenia)"):
             {
                 "code": r["action"],
                 "title": r["title"],
-                "candidate_unit": unit,
+                "candidate_unit": r["unit"] or unit,
                 "status": "rejected",
-                "reason": r["reason"],
+                "horizon": r["horizon"],
+                "evidence_grade": r["evidence_grade"],
+                "most_urgent": False,
+                "reason": "Nie spełnia warunków: " + r["reason"],
                 "check": None,
                 "found": None,
-                "cause_missing": r["reason"].startswith("Brak pasującej przyczyny"),
+                "cause_missing": False,
             }
         )
     return items
@@ -545,7 +730,7 @@ def change_detail(change_id: str, user=Depends(READERS)):
         fail(404, "NOT_FOUND")
     series = []
     if row["eligible"]:
-        codes = ACTIONS[row["type"]]["measure"]
+        codes = ACTIONS[row["type"]].get("measure")
         start, end, size = (
             month(date.fromisoformat(row["started"])),
             month(date.fromisoformat(row["finished"])),
@@ -574,9 +759,10 @@ def effects_library(user=Depends(READERS)):
 def street_profile(
     lat: float = Query(..., ge=52.2, le=52.6),
     lon: float = Query(..., ge=16.6, le=17.2),
+    street: str | None = Query(None, max_length=200),
     user=Depends(READERS),
 ):
-    return {"profile": profile(lat, lon)}
+    return {"profile": profile(lat, lon, name=street)}
 
 
 @router.get("/effects/rank")
@@ -585,6 +771,7 @@ def rank_place(
     lon: float = Query(..., ge=16.6, le=17.2),
     problem: str = "SOR",
     dataset_id: UUID | None = None,
+    street: str | None = Query(None, max_length=200),
     user=Depends(READERS),
 ):
     if dataset_id:
@@ -592,4 +779,4 @@ def rank_place(
             access(main, dataset_id, user)
     ids = [dataset_id] if dataset_id else readable_datasets(user)
     with city_engine.connect() as db:
-        return rank(db, lat, lon, problem, ids)
+        return rank(db, lat, lon, problem, ids, street_name=street)

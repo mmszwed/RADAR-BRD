@@ -107,34 +107,7 @@
       "title": "Kontrola stanu nawierzchni",
       "candidate_unit": "ZDM (do potwierdzenia)",
       "rationale": "Sprawdza zgłoszony ubytek przed zleceniem naprawy; nie wymaga warunku infrastrukturalnego."
-    },
-    {
-      "code": "LIGHTING_AUDIT",
-      "problem_codes": [
-        "OSWIETLENIE"
-      ],
-      "title": "Kontrola oświetlenia drogowego",
-      "candidate_unit": "ZDM / Enea Oświetlenie (do potwierdzenia)",
-      "rationale": "Zgłoszenia dotyczą oświetlenia; brak warstwy latarni do sprawdzenia."
-    },
-    {
-      "code": "PARKING_ENFORCEMENT",
-      "problem_codes": [
-        "ZASTAWIONY_CHODNIK"
-      ],
-      "title": "Kontrole Straży Miejskiej i słupki blokujące parkowanie",
-      "candidate_unit": "Straż Miejska / ZDM (do potwierdzenia)",
-      "rationale": "Powtarzające się parkowanie na chodniku w tym samym miejscu."
-    },
-    {
-      "code": "STOP_AUDIT",
-      "problem_codes": [
-        "PRZYSTANEK"
-      ],
-      "title": "Przegląd przystanku i informacji pasażerskiej",
-      "candidate_unit": "ZTM (do potwierdzenia)",
-      "rationale": "Zgłoszenia dotyczą przystanku, torów lub tablic."
     }
   ],
-  "map_actions_note": "Nowa infrastruktura (droga rowerowa, przejście, sygnalizacja, uspokojenie ruchu itd.) jest proponowana przez ranking w config/effects.json: wymaga pasującej przyczyny i typu ulicy, a nie tylko braku obiektu na mapie. Tu zostają kontrole i audyty istniejącej infrastruktury."
+  "map_actions_note": "Rozwiązania (doraźne, organizacyjne i infrastrukturalne) są w katalogu config/effects.json i są dobierane do problemu sprawy. Tu zostają kontrole i audyty istniejących obiektów."
 }

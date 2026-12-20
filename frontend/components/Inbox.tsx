@@ -51,6 +51,8 @@ export type Horizon = {
   unit: string;
   status: "justified" | "rejected" | "no_check" | "proposed";
   reason: string;
+  most_urgent?: boolean;
+  evidence_grade?: "A" | "B" | "C" | "E";
 };
 
 export type InboxDoc = {
@@ -92,6 +94,7 @@ export type InboxPassport = InboxItem & {
     organizational: Horizon[];
     infrastructure: Horizon[];
   };
+  urgency?: { score: number; level: string; parts: { key: string; name: string; points: number; max: number; detail: string }[] } | null;
   sources: { name: string; detail: string | null; url: string | null }[];
   history: {
     at: string;
@@ -757,6 +760,15 @@ export function InboxPanel({
             <div style={{ marginTop: 18 }}>
               <div style={{ fontSize: "0.82rem", fontWeight: 700, marginBottom: 10 }}>
                 Rekomendowane działania
+                {passport.urgency && (
+                  <span
+                    className="urgentStamp"
+                    style={{ marginLeft: 10 }}
+                    title={passport.urgency.parts.map((p) => `${p.name}: ${p.points}/${p.max} — ${p.detail}`).join("\n")}
+                  >
+                    Pilność {passport.urgency.score}/100 · {passport.urgency.level}
+                  </span>
+                )}
               </div>
               <div className="horizonGrid">
                 {horizonCols.map((h) => (
@@ -775,11 +787,15 @@ export function InboxPanel({
                           >
                             {isRej ? (
                               <span className="rejectedStamp">
-                                <Ban size={10} /> ODRZUCONE
+                                <Ban size={10} /> NIE SPEŁNIA WARUNKÓW
                               </span>
                             ) : isJust ? (
-                              <span className="justifiedStamp">
-                                <CheckCircle2 size={10} /> ZASADNE
+                              <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                                <span className="justifiedStamp">
+                                  <CheckCircle2 size={10} /> SPEŁNIA WARUNKI
+                                </span>
+                                {x.most_urgent && <span className="urgentStamp">NAJPILNIEJSZE</span>}
+                                {x.evidence_grade === "E" && <span className="metaTag">ocena ekspercka</span>}
                               </span>
                             ) : null}
                             <div

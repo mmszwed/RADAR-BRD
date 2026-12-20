@@ -6,6 +6,8 @@ demo: arterial (multi-lane, main roads), collector (district streets) and local 
 
 import json
 import math
+import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -92,16 +94,53 @@ def _distance(px, py, points):
     return best
 
 
-def profile(lat, lon, radius=40.0):
-    """Nearest street within radius and its type; None when the point is not on a mapped street."""
+PREFIXES = {"ul", "ulica", "al", "aleja", "aleje", "os", "osiedle", "pl", "plac", "rondo", "most"}
+
+
+def _plain(text):
+    text = text.lower().replace("ł", "l")
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+
+
+def street_of(address):
+    """Street part of an address: 'ul. Święty Marcin 33/2' -> 'swiety marcin'. None when nothing is left."""
+    if not address:
+        return None
+    words = re.findall(r"[a-z]+", _plain(re.split(r"\d", address, maxsplit=1)[0]))
+    words = [w for w in words if w not in PREFIXES]
+    name = " ".join(words)
+    return name if len(name) >= 4 else None
+
+
+def same_street(osm_name, wanted):
+    if not osm_name or not wanted:
+        return False
+    osm = " ".join(re.findall(r"[a-z]+", _plain(osm_name)))
+    return osm == wanted or wanted in osm or (len(osm) >= 4 and osm in wanted)
+
+
+def profile(lat, lon, radius=40.0, name=None, name_radius=150.0):
+    """Street of a point and its type; None when the point is not on a mapped street.
+
+    With an address (name) the segment of that street within name_radius wins: a case on Święty Marcin should not
+    take the type of a living street that happens to be 20 m closer. Without a match: the nearest segment in radius.
+    """
     items, grid = segments()
     px, py = _xy(lon, lat)
     cx, cy = int(px // CELL), int(py // CELL)
-    best, found = radius, None
-    for i in {i for dx in (-1, 0, 1) for dy in (-1, 0, 1) for i in grid.get((cx + dx, cy + dy), ())}:
+    wanted = street_of(name)
+    best, found, named, named_d = radius, None, None, name_radius
+    reach = math.ceil(max(radius, name_radius if wanted else 0) / CELL)
+    span = range(-reach, reach + 1)
+    for i in {i for dx in span for dy in span for i in grid.get((cx + dx, cy + dy), ())}:
         d = _distance(px, py, items[i][0])
         if d <= best:
             best, found = d, items[i][1]
+        if wanted and d <= named_d and same_street(items[i][1].get("name"), wanted):
+            named_d, named = d, items[i][1]
+    matched = "najbliższy odcinek"
+    if named:
+        best, found, matched = named_d, named, "ulica z adresu"
     if not found:
         return None
     kind = street_type(found)
@@ -116,5 +155,6 @@ def profile(lat, lon, radius=40.0):
         "surface": found.get("surface"),
         "osm_id": found.get("osm_id"),
         "distance_m": round(best),
+        "matched_by": matched,
         "source": "OpenStreetMap (ODbL), ulice.geojson",
     }

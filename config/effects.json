@@ -1,6 +1,6 @@
 {
-  "version": "effects-1",
-  "note": "Wartości startowe (CMF: mnożnik liczby wypadków po zmianie; 0,6 = −40%) z opublikowanych badań zagranicznych. Mierzą wypadki z ofiarami, a lokalna ocena mierzy zgłoszenia Smart City — to inna miara, dlatego im więcej lokalnych pomiarów, tym mniej waży wartość zagraniczna. Wartości z verified=false są niepewne (z wtórnych źródeł lub bez badania bazowego).",
+  "version": "effects-2",
+  "note": "Katalog: problem sprawy → rozwiązania (doraźne, organizacyjne, infrastrukturalne). Rozwiązanie jest kandydatem tylko dla problemów z pola 'problems' (zgłoszenia) albo dla pasujących przypadków SOR (pole 'sor', gdy sprawa dotyczy SOR). Wartości startowe CMF (mnożnik liczby wypadków po zmianie; 0,6 = −40%) pochodzą z opublikowanych badań zagranicznych; verified=false to wartości niepewne lub z wtórnych źródeł. 'evidence': A wiele badań / metaanaliza, B pojedyncze badania lub wartość FHWA, C dane opisowe, E brak CMF — ocena ekspercka. Opis i źródła: KATALOG_przyczyny_rozwiazania.md.",
   "evaluation": {
     "radius_m": 100,
     "comparison_exclusion_m": 300,
@@ -16,30 +16,280 @@
     "min_before_events": 100,
     "reason": "Co najmniej 3 ocenione zmiany i 100 zdarzeń przed zmianą w Poznaniu — wartość zagraniczna pominięta."
   },
+  "urgency": {
+    "weights": {"severity": 35, "vulnerable": 20, "frequency": 20, "trend": 15, "traffic": 10},
+    "severity_points": {"surgery": 8, "hospitalization": 5, "injury": 2, "report": 0.1},
+    "levels": [[60, "wysoka"], [35, "średnia"], [0, "niska"]],
+    "note": "Wagi to propozycja projektowa (nie wynik badań) — do zatwierdzenia przez wydział."
+  },
   "actions": {
-    "CYCLEWAY_NEW": {
-      "title": "Wydzielona droga lub pas rowerowy",
-      "cost": "duży",
-      "streets": ["arteria", "zbiorcza"],
-      "causes": {"sor": [["bicycle", "collision_motor_vehicle"], ["e_scooter", "collision_motor_vehicle"], ["e_bicycle", "collision_motor_vehicle"]], "problems": []},
-      "check": {"layer": "cycleway", "radius_m": 25, "reason": "Droga rowerowa już istnieje."},
+    "PARKING_ENFORCEMENT": {
+      "title": "Kontrole Straży Miejskiej w godzinach najczęstszych zgłoszeń",
+      "unit": "Straż Miejska Miasta Poznania",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["ZASTAWIONY_CHODNIK"], "sor": [],
+      "measure": ["ZASTAWIONY_CHODNIK"], "prior": null
+    },
+    "BOLLARDS": {
+      "title": "Słupki lub stojaki blokujące wjazd na chodnik",
+      "unit": "ZDM",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["ZASTAWIONY_CHODNIK"], "sor": [],
+      "field_check": "Do sprawdzenia w terenie: po montażu zostaje co najmniej 1,5 m wolnego chodnika.",
+      "measure": ["ZASTAWIONY_CHODNIK"], "prior": null
+    },
+    "DAYLIGHTING": {
+      "title": "Zakaz parkowania 10 m przed przejściem, zabezpieczony słupkami",
+      "unit": "Miejski Inżynier Ruchu / ZDM",
+      "horizon": "immediate", "evidence": "C", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["ZASTAWIONY_CHODNIK", "WIDOCZNOSC"], "sor": [["*", "pedestrian_collision"]],
+      "require": {"layer": "crossing", "radius_m": 40, "reason": "W promieniu 40 m nie ma przejścia dla pieszych."},
       "measure": null,
-      "prior": {"cmf": 0.5, "low": 0.28, "high": 0.6, "outcome": "wypadki rowerzysta–pojazd na odcinkach", "source": "FHWA Proven Safety Countermeasures: Bicycle Lanes", "url": "https://highways.dot.gov/safety/proven-safety-countermeasures/bicycle-lanes", "country": "USA", "verified": true}
+      "prior": {"cmf": 0.7, "outcome": "wypadki z pieszymi (zakaz parkowania na podejściu do przejścia)", "source": "FHWA STEP; badanie NYC DOT 2025 sporne — działa wersja ze słupkami", "url": "https://highways.dot.gov/safety/pedestrian-bicyclist/safety-tools/toolbox-pedestrian-countermeasures-and-their-potential", "country": "USA", "verified": false}
+    },
+    "PARKING_ORGANISATION": {
+      "title": "Zmiana organizacji parkowania (miejsca postojowe, strefa płatna, dostawy)",
+      "unit": "Miejski Inżynier Ruchu",
+      "horizon": "organizational", "evidence": "E", "cost": "średni",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["ZASTAWIONY_CHODNIK"], "sor": [],
+      "measure": ["ZASTAWIONY_CHODNIK"], "prior": null
+    },
+    "SIDEWALK_WIDENING": {
+      "title": "Wyniesione krawężniki i poszerzenie chodnika",
+      "unit": "ZDM",
+      "horizon": "infrastructure", "evidence": "E", "cost": "średni",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["ZASTAWIONY_CHODNIK"], "sor": [],
+      "measure": ["ZASTAWIONY_CHODNIK"], "prior": null
+    },
+    "SURFACE_REPAIR": {
+      "title": "Zabezpieczenie i naprawa ubytku nawierzchni",
+      "unit": "ZDM",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["DZIURA"], "sor": [["*", "fall", "surface_defect"]],
+      "measure": ["DZIURA"], "prior": null
+    },
+    "SEGMENT_REVIEW": {
+      "title": "Przegląd całego odcinka i szybka ścieżka napraw",
+      "unit": "ZDM",
+      "horizon": "organizational", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["DZIURA"], "sor": [],
+      "min_reports": 5,
+      "measure": ["DZIURA"], "prior": null
+    },
+    "SURFACE_RENEWAL": {
+      "title": "Wymiana nawierzchni odcinka",
+      "unit": "ZDM",
+      "horizon": "infrastructure", "evidence": "C", "cost": "duży",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["DZIURA"], "sor": [["bicycle", "fall", "surface_defect"], ["e_scooter", "fall", "surface_defect"], ["e_bicycle", "fall", "surface_defect"]],
+      "min_reports": 5,
+      "measure": ["DZIURA"], "prior": null
+    },
+    "SIGN_REPAIR": {
+      "title": "Naprawa lub wymiana znaku, odnowienie oznakowania poziomego",
+      "unit": "ZDM",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["ZNAK"], "sor": [],
+      "measure": ["ZNAK"], "prior": null
+    },
+    "SIGN_INVENTORY": {
+      "title": "Inwentaryzacja oznakowania skrzyżowania i dojazdów",
+      "unit": "Miejski Inżynier Ruchu",
+      "horizon": "organizational", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["ZNAK"], "sor": [],
+      "min_reports": 5,
+      "measure": ["ZNAK"], "prior": null
+    },
+    "SIGNAL_REPAIR": {
+      "title": "Naprawa sygnalizacji i sprawdzenie programu",
+      "unit": "ZDM",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["SYGNALIZACJA_AWARIA"], "sor": [],
+      "measure": ["SYGNALIZACJA_AWARIA"], "prior": null
+    },
+    "BACKPLATES": {
+      "title": "Tarcze kontrastowe z odblaskiem na sygnalizatorach",
+      "unit": "ZDM",
+      "horizon": "immediate", "evidence": "B", "cost": "mały",
+      "streets": ["arteria", "zbiorcza"],
+      "problems": ["ZNAK", "SYGNALIZACJA_AWARIA"], "sor": [["*", "collision_motor_vehicle"]],
+      "require": {"layer": "signal", "radius_m": 30, "reason": "W promieniu 30 m nie ma sygnalizacji."},
+      "measure": null,
+      "prior": {"cmf": 0.85, "outcome": "wypadki ogółem na skrzyżowaniach z sygnalizacją", "source": "Sayed i in. 2005 (CMF Clearinghouse ID 1410)", "url": "https://cmfclearinghouse.fhwa.dot.gov/detail.php?facid=1410", "country": "Kanada", "verified": false}
+    },
+    "SIGNAL_MONITORING": {
+      "title": "Zdalny monitoring i zasilanie awaryjne sygnalizacji",
+      "unit": "ZDM",
+      "horizon": "organizational", "evidence": "E", "cost": "średni",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["SYGNALIZACJA_AWARIA"], "sor": [],
+      "min_reports": 5,
+      "measure": ["SYGNALIZACJA_AWARIA"], "prior": null
+    },
+    "LPI": {
+      "title": "Zielone dla pieszych kilka sekund przed pojazdami (LPI)",
+      "unit": "Miejski Inżynier Ruchu",
+      "horizon": "organizational", "evidence": "B", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["*", "pedestrian_collision"]],
+      "require": {"layer": "signal", "radius_m": 30, "reason": "W promieniu 30 m nie ma sygnalizacji."},
+      "measure": null,
+      "prior": {"cmf": 0.87, "outcome": "wypadki z pieszymi na skrzyżowaniach z sygnalizacją", "source": "FHWA-HRT-18-060: Leading Pedestrian Interval", "url": "https://www.fhwa.dot.gov/publications/research/safety/18060/18060.pdf", "country": "USA", "verified": false}
+    },
+    "LIGHTING_REPAIR": {
+      "title": "Naprawa oświetlenia (zgłoszenie do zarządcy)",
+      "unit": "ZDM / Enea Oświetlenie",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["OSWIETLENIE"], "sor": [],
+      "measure": ["OSWIETLENIE"], "prior": null
+    },
+    "CROSSING_LIGHTING": {
+      "title": "Doświetlenie przejścia dla pieszych",
+      "unit": "ZDM",
+      "horizon": "infrastructure", "evidence": "B", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["OSWIETLENIE"], "sor": [["*", "pedestrian_collision"]],
+      "require": {"layer": "crossing", "radius_m": 40, "reason": "W promieniu 40 m nie ma przejścia dla pieszych."},
+      "measure": ["OSWIETLENIE"],
+      "prior": {"cmf": 0.68, "low": 0.61, "high": 0.77, "outcome": "wypadki z obrażeniami (oświetlenie drogi, nie samego przejścia)", "source": "Beyer & Ker, Cochrane CD004728 (2009)", "url": "https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD004728.pub2/", "country": "przegląd międzynarodowy", "verified": false}
+    },
+    "LIGHTING": {
+      "title": "Nowe lub wzmocnione oświetlenie ulicy",
+      "unit": "ZDM",
+      "horizon": "infrastructure", "evidence": "A", "cost": "średni",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["OSWIETLENIE"], "sor": [],
+      "skip_if_lit": "OSM: ulica oznaczona jako oświetlona — najpierw naprawa istniejącego oświetlenia.",
+      "measure": ["OSWIETLENIE"],
+      "prior": {"cmf": 0.68, "low": 0.61, "high": 0.77, "outcome": "wypadki z obrażeniami", "source": "Beyer & Ker, Cochrane CD004728 (2009)", "url": "https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD004728.pub2/", "country": "przegląd międzynarodowy", "verified": true}
+    },
+    "VEGETATION_TRIM": {
+      "title": "Przycięcie zieleni zasłaniającej znak, sygnalizator lub przejście",
+      "unit": "ZDM / Zarząd Zieleni Miejskiej",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["WIDOCZNOSC"], "sor": [],
+      "measure": ["WIDOCZNOSC"], "prior": null
+    },
+    "SIGHTLINES": {
+      "title": "Poprawa widoczności we wlotach skrzyżowania (zieleń, parkowanie)",
+      "unit": "Miejski Inżynier Ruchu",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["WIDOCZNOSC"], "sor": [["*", "collision_motor_vehicle"]],
+      "measure": null, "prior": null
+    },
+    "VEGETATION_SCHEDULE": {
+      "title": "Stały harmonogram przycinki zieleni dla skupiska zgłoszeń",
+      "unit": "Zarząd Zieleni Miejskiej",
+      "horizon": "organizational", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["WIDOCZNOSC"], "sor": [],
+      "min_reports": 5,
+      "measure": ["WIDOCZNOSC"], "prior": null
+    },
+    "STOP_REPAIR": {
+      "title": "Przegląd i naprawa przystanku (peron, wiata, oświetlenie, informacja pasażerska)",
+      "unit": "ZTM",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["PRZYSTANEK"], "sor": [],
+      "measure": ["PRZYSTANEK"], "prior": null
+    },
+    "STOP_BOARDER": {
+      "title": "Przystanek wiedeński lub wysepka przystankowa",
+      "unit": "ZDM / ZTM",
+      "horizon": "infrastructure", "evidence": "E", "cost": "średni",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["PRZYSTANEK"], "sor": [],
+      "require": {"layer": "tram", "radius_m": 20, "reason": "W pobliżu nie ma torowiska — przystanek wiedeński dotyczy linii tramwajowych."},
+      "measure": ["PRZYSTANEK"], "prior": null
+    },
+    "PROPOSAL_REVIEW": {
+      "title": "Ocena propozycji mieszkańców przez inżyniera ruchu",
+      "unit": "Miejski Inżynier Ruchu",
+      "horizon": "organizational", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": ["PROPOZYCJA"], "sor": [],
+      "measure": ["PROPOZYCJA"], "prior": null
+    },
+    "OBSTACLE_REMOVAL": {
+      "title": "Usunięcie przeszkody, zgłoszenie operatorowi hulajnóg",
+      "unit": "ZDM / Straż Miejska",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["*", "*", "obstacle"]],
+      "measure": null, "prior": null
+    },
+    "SCOOTER_PARKING": {
+      "title": "Wyznaczone strefy parkowania hulajnóg (geofencing)",
+      "unit": "Miasto Poznań / operatorzy hulajnóg",
+      "horizon": "organizational", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["*", "*", "obstacle"]],
+      "measure": null, "prior": null
+    },
+    "WINTER_MAINTENANCE": {
+      "title": "Pierwszeństwo odśnieżania i sprzątania liści na drodze rowerowej i chodniku",
+      "unit": "ZDM",
+      "horizon": "organizational", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["*", "fall", "slip"]],
+      "measure": null, "prior": null
+    },
+    "SPEED_DISPLAY": {
+      "title": "Tablica „Twoja prędkość” i kontrole prędkości",
+      "unit": "ZDM / Policja",
+      "horizon": "immediate", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["*", "collision_motor_vehicle"], ["*", "pedestrian_collision"]],
+      "measure": null, "prior": null
+    },
+    "SOR_REVIEW": {
+      "title": "Analiza przypadków SOR z inżynierem ruchu i wizja lokalna",
+      "unit": "Miejski Inżynier Ruchu",
+      "horizon": "organizational", "evidence": "E", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["*", "*"]],
+      "measure": null, "prior": null
+    },
+    "SPEED_CAMERA": {
+      "title": "Fotoradar lub odcinkowy pomiar prędkości",
+      "unit": "Policja / CANARD (do uzgodnienia)",
+      "horizon": "organizational", "evidence": "A", "cost": "średni",
+      "streets": ["arteria", "zbiorcza"],
+      "problems": [], "sor": [["*", "collision_motor_vehicle"], ["*", "pedestrian_collision"]],
+      "skip_if": {"maxspeed_at_most": 30, "reason": "Na ulicy obowiązuje 30 km/h lub mniej — najpierw uspokojenie ruchu."},
+      "measure": null,
+      "prior": {"cmf": 0.75, "low": 0.51, "high": 0.92, "outcome": "wypadki w pobliżu fotoradarów (zakres z 35 badań)", "source": "Wilson i in., Cochrane CD004607 (2010)", "url": "https://pubmed.ncbi.nlm.nih.gov/20927736/", "country": "przegląd międzynarodowy", "verified": false}
     },
     "SPEED_LIMIT_30": {
       "title": "Obniżenie prędkości do 30 km/h (strefa 30)",
-      "cost": "mały",
+      "unit": "Miejski Inżynier Ruchu",
+      "horizon": "organizational", "evidence": "A", "cost": "mały",
       "streets": ["zbiorcza", "osiedlowa"],
-      "causes": {"sor": [["*", "collision_motor_vehicle"], ["*", "pedestrian_collision"]], "problems": []},
+      "problems": [], "sor": [["*", "collision_motor_vehicle"], ["*", "pedestrian_collision"]],
       "measure": null,
       "skip_if": {"maxspeed_at_most": 30, "reason": "Na ulicy już obowiązuje 30 km/h lub mniej."},
       "prior": {"cmf": 0.581, "low": 0.522, "high": 0.64, "outcome": "ofiary wypadków po korekcie trendu (strefy 20 mph)", "source": "Grundy et al., BMJ 2009;339:b4469", "url": "https://pubmed.ncbi.nlm.nih.gov/20007666/", "country": "Wielka Brytania", "verified": true}
     },
     "SPEED_HUMPS": {
       "title": "Progi zwalniające / uspokojenie ruchu",
-      "cost": "mały",
+      "unit": "Miejski Inżynier Ruchu / ZDM",
+      "horizon": "infrastructure", "evidence": "A", "cost": "mały",
       "streets": ["osiedlowa"],
-      "causes": {"sor": [["*", "collision_motor_vehicle"], ["*", "pedestrian_collision"]], "problems": []},
+      "problems": [], "sor": [["*", "collision_motor_vehicle"], ["*", "pedestrian_collision"]],
       "check": {"layer": "calming", "radius_m": 50, "reason": "W pobliżu są już elementy uspokojenia ruchu."},
       "block_tram": "Progi na ulicy z torowiskiem są niedopuszczalne.",
       "measure": null,
@@ -47,64 +297,109 @@
     },
     "REFUGE_ISLAND": {
       "title": "Azyl dla pieszych na przejściu",
-      "cost": "średni",
+      "unit": "ZDM",
+      "horizon": "infrastructure", "evidence": "B", "cost": "średni",
       "streets": ["arteria", "zbiorcza"],
-      "causes": {"sor": [["*", "pedestrian_collision"]], "problems": []},
+      "problems": [], "sor": [["*", "pedestrian_collision"]],
       "measure": null,
       "prior": {"cmf": 0.54, "outcome": "wypadki z pieszymi na przejściach oznakowanych", "source": "FHWA-SA-12-011: Medians and Pedestrian Refuge Islands", "url": "https://highways.dot.gov/sites/fhwa.dot.gov/files/2022-08/16_Medians%20and%20Pedestrian%20Refuge%20Islands_508.pdf", "country": "USA", "verified": true}
     },
     "RAISED_CROSSING": {
       "title": "Wyniesione przejście dla pieszych",
-      "cost": "mały",
+      "unit": "ZDM",
+      "horizon": "infrastructure", "evidence": "B", "cost": "mały",
       "streets": ["zbiorcza", "osiedlowa"],
-      "causes": {"sor": [["*", "pedestrian_collision"]], "problems": []},
+      "problems": [], "sor": [["*", "pedestrian_collision"]],
       "block_tram": "Wyniesione przejście przez torowisko jest niedopuszczalne.",
       "measure": null,
       "prior": {"cmf": 0.55, "outcome": "wypadki z pieszymi", "source": "FHWA STEP (wartość bez badania bazowego)", "url": "https://highways.dot.gov/sites/fhwa.dot.gov/files/2022-06/Revised_STEP_Poster_Jan2020_revised_508compliant.pdf", "country": "USA", "verified": false}
     },
     "SIGNAL_NEW": {
       "title": "Sygnalizacja dla pieszych (przyciskowa)",
-      "cost": "średni",
+      "unit": "ZDM",
+      "horizon": "infrastructure", "evidence": "B", "cost": "średni",
       "streets": ["arteria", "zbiorcza"],
-      "causes": {"sor": [["*", "pedestrian_collision"]], "problems": []},
+      "problems": [], "sor": [["*", "pedestrian_collision"]],
       "check": {"layer": "signal", "radius_m": 30, "reason": "Sygnalizacja już istnieje w pobliżu."},
       "measure": null,
       "prior": {"cmf": 0.45, "outcome": "wypadki z pieszymi (PHB, CMF ID 9020)", "source": "FHWA-SA-21-045: Pedestrian Hybrid Beacons", "url": "https://highways.dot.gov/sites/fhwa.dot.gov/files/Pedestrian%20Hybrid%20Beacons_508.pdf", "country": "USA", "verified": true}
     },
+    "CYCLEWAY_NEW": {
+      "title": "Wydzielona droga lub pas rowerowy",
+      "unit": "ZDM / Poznańskie Inwestycje Miejskie",
+      "horizon": "infrastructure", "evidence": "A", "cost": "duży",
+      "streets": ["arteria", "zbiorcza"],
+      "problems": [], "sor": [["bicycle", "collision_motor_vehicle"], ["e_scooter", "collision_motor_vehicle"], ["e_bicycle", "collision_motor_vehicle"]],
+      "check": {"layer": "cycleway", "radius_m": 25, "reason": "Droga rowerowa już istnieje."},
+      "measure": null,
+      "prior": {"cmf": 0.5, "low": 0.28, "high": 0.6, "outcome": "wypadki rowerzysta–pojazd na odcinkach", "source": "FHWA Proven Safety Countermeasures: Bicycle Lanes", "url": "https://highways.dot.gov/safety/proven-safety-countermeasures/bicycle-lanes", "country": "USA", "verified": true}
+    },
+    "CYCLE_CROSSING_RAISED": {
+      "title": "Wyniesiony przejazd rowerowy odsunięty od jezdni",
+      "unit": "ZDM",
+      "horizon": "infrastructure", "evidence": "E", "cost": "średni",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["bicycle", "collision_motor_vehicle"], ["e_scooter", "collision_motor_vehicle"], ["e_bicycle", "collision_motor_vehicle"]],
+      "require": {"layer": "cycleway", "radius_m": 25, "reason": "W pobliżu nie ma drogi rowerowej, więc nie ma przejazdu do przebudowy."},
+      "block_tram": "Wyniesiony przejazd przez torowisko jest niedopuszczalny.",
+      "measure": null, "prior": null
+    },
+    "BIKE_BOX": {
+      "title": "Śluza rowerowa przed linią zatrzymania",
+      "unit": "Miejski Inżynier Ruchu",
+      "horizon": "infrastructure", "evidence": "C", "cost": "mały",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["bicycle", "collision_motor_vehicle"], ["e_scooter", "collision_motor_vehicle"], ["e_bicycle", "collision_motor_vehicle"]],
+      "require": {"layer": "signal", "radius_m": 30, "reason": "W promieniu 30 m nie ma sygnalizacji."},
+      "measure": null,
+      "prior": {"cmf": 0.65, "outcome": "wypadki rower–pojazd (dane z 2004 r., bez oceny jakości)", "source": "CMF Clearinghouse ID 1718", "url": "https://cmfclearinghouse.fhwa.dot.gov/detail.php?facid=1718", "country": "USA", "verified": false}
+    },
+    "TRAM_CROSSING_REBUILD": {
+      "title": "Przebudowa przejazdu: przecięcie torów pod kątem prostym",
+      "unit": "ZDM / MPK",
+      "horizon": "infrastructure", "evidence": "C", "cost": "średni",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["*", "fall", "tram_tracks"]],
+      "require": {"layer": "tram", "radius_m": 20, "reason": "W pobliżu nie ma torowiska."},
+      "measure": null, "prior": null
+    },
+    "TRAM_FLANGE_FILLER": {
+      "title": "Wypełnienie rowków szyn na przejeździe (wkładki)",
+      "unit": "MPK",
+      "horizon": "infrastructure", "evidence": "E", "cost": "średni",
+      "streets": ["arteria", "zbiorcza", "osiedlowa"],
+      "problems": [], "sor": [["*", "fall", "tram_tracks"]],
+      "require": {"layer": "tram", "radius_m": 20, "reason": "W pobliżu nie ma torowiska."},
+      "measure": null, "prior": null
+    },
+    "TRAM_SEPARATION": {
+      "title": "Oddzielenie ruchu rowerowego od torowiska",
+      "unit": "ZDM / Poznańskie Inwestycje Miejskie",
+      "horizon": "infrastructure", "evidence": "C", "cost": "duży",
+      "streets": ["arteria", "zbiorcza"],
+      "problems": [], "sor": [["*", "fall", "tram_tracks"]],
+      "require": {"layer": "tram", "radius_m": 20, "reason": "W pobliżu nie ma torowiska."},
+      "measure": null, "prior": null
+    },
     "ROUNDABOUT": {
       "title": "Rondo zamiast skrzyżowania z sygnalizacją",
-      "cost": "duży",
+      "unit": "ZDM / Poznańskie Inwestycje Miejskie",
+      "horizon": "infrastructure", "evidence": "A", "cost": "duży",
       "streets": ["arteria", "zbiorcza"],
-      "causes": {"sor": [["*", "collision_motor_vehicle"]], "problems": []},
+      "problems": [], "sor": [["*", "collision_motor_vehicle"]],
       "measure": null,
       "prior": {"cmf": 0.22, "outcome": "wypadki ze śmiertelnymi i ciężko rannymi (KSI)", "source": "FHWA Every Day Counts, 2024", "url": "https://www.fhwa.dot.gov/innovation/everydaycounts/edcnews/20241121.cfm", "country": "USA", "verified": true}
     },
     "ROAD_DIET": {
       "title": "Road diet: 4 pasy → 2 + pas do skrętu",
-      "cost": "średni",
+      "unit": "Miejski Inżynier Ruchu / ZDM",
+      "horizon": "infrastructure", "evidence": "B", "cost": "średni",
       "streets": ["arteria"],
       "min_lanes": 4,
-      "causes": {"sor": [["*", "collision_motor_vehicle"], ["*", "pedestrian_collision"]], "problems": []},
+      "problems": [], "sor": [["*", "collision_motor_vehicle"], ["*", "pedestrian_collision"]],
       "block_tram": "Ulica z torowiskiem — zmiana pasów wymaga osobnego projektu.",
       "measure": null,
       "prior": {"cmf": 0.56, "low": 0.53, "high": 0.81, "outcome": "wypadki ogółem (EB)", "source": "FHWA-HRT-10-053: Evaluation of Lane Reduction Road Diet", "url": "https://www.fhwa.dot.gov/publications/research/safety/10053/10053.pdf", "country": "USA", "verified": true}
-    },
-    "LIGHTING": {
-      "title": "Nowe lub wzmocnione oświetlenie",
-      "cost": "średni",
-      "streets": ["arteria", "zbiorcza", "osiedlowa"],
-      "causes": {"sor": [], "problems": ["OSWIETLENIE"]},
-      "skip_if_lit": "OSM: ulica oznaczona jako oświetlona — najpierw naprawa istniejącego oświetlenia.",
-      "measure": ["OSWIETLENIE"],
-      "prior": {"cmf": 0.68, "low": 0.61, "high": 0.77, "outcome": "wypadki z obrażeniami", "source": "Beyer & Ker, Cochrane CD004728 (2009)", "url": "https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD004728.pub2/", "country": "przegląd międzynarodowy", "verified": true}
-    },
-    "SURFACE_RENEWAL": {
-      "title": "Wymiana nawierzchni",
-      "cost": "duży",
-      "streets": ["arteria", "zbiorcza", "osiedlowa"],
-      "causes": {"sor": [["bicycle", "fall"], ["e_scooter", "fall"], ["e_bicycle", "fall"]], "problems": ["DZIURA"]},
-      "measure": ["DZIURA"],
-      "prior": null
     }
   }
 }

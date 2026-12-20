@@ -67,3 +67,89 @@ def test_street_types():
     assert street_type({"highway": "tertiary", "maxspeed": "50"}) == "zbiorcza"
     assert street_type({"highway": "residential"}) == "osiedlowa"
     assert street_type({"highway": "tertiary", "maxspeed": "30"}) == "osiedlowa"
+
+
+# ---------- catalog: problem -> solutions, conditions, urgency ----------
+
+from app.city_map import LAYERS  # noqa: E402
+from app.city_reports import PROBLEMS  # noqa: E402
+from app.effects import EVIDENCE, HORIZONS, _matches, is_candidate, order, urgency  # noqa: E402
+from app.streets import profile, same_street, street_of  # noqa: E402
+
+
+def test_catalog_is_consistent():
+    for code, a in ACTIONS.items():
+        assert a["horizon"] in HORIZONS and a["evidence"] in EVIDENCE, code
+        assert a["cost"] in ("mały", "średni", "duży") and a["streets"], code
+        assert all(p in PROBLEMS for p in a["problems"]), code
+        for key in ("check", "require"):
+            if key in a:
+                assert a[key]["layer"] in LAYERS and a[key]["radius_m"] > 0, code
+        assert (a["prior"] is None) == (a["evidence"] == "E") or a["evidence"] == "C", code
+
+
+def test_every_problem_has_a_fast_solution():
+    for problem in PROBLEMS:
+        if problem == "INNE":
+            continue
+        fast = [
+            c
+            for c, a in ACTIONS.items()
+            if is_candidate(a, problem, 0) and a["horizon"] in ("immediate", "organizational")
+        ]
+        assert fast, problem
+
+
+def test_cars_on_pavement_never_get_speed_humps():
+    # injuries nearby must not open solutions for another problem
+    assert not is_candidate(ACTIONS["SPEED_HUMPS"], "ZASTAWIONY_CHODNIK", sor_hits=7)
+    assert is_candidate(ACTIONS["BOLLARDS"], "ZASTAWIONY_CHODNIK", sor_hits=0)
+    assert is_candidate(ACTIONS["SPEED_HUMPS"], "SOR", sor_hits=2)  # a SOR case still gets them
+    assert not is_candidate(ACTIONS["SPEED_HUMPS"], "SOR", sor_hits=0)
+
+
+def test_sor_patterns_use_circumstances():
+    tram_fall = {"vehicle": "bicycle", "mechanism": "fall", "circumstances": ("tram_tracks",)}
+    hole_fall = {"vehicle": "bicycle", "mechanism": "fall", "circumstances": ("surface_defect",)}
+    assert _matches(ACTIONS["TRAM_CROSSING_REBUILD"]["sor"], tram_fall)
+    assert not _matches(ACTIONS["TRAM_CROSSING_REBUILD"]["sor"], hole_fall)
+    assert _matches(ACTIONS["SURFACE_RENEWAL"]["sor"], hole_fall)
+
+
+def test_order_puts_fast_first_and_marks_one_most_urgent():
+    items = order(
+        [
+            {"horizon": "infrastructure", "cost": "duży", "expected_reduction": 5.0},
+            {"horizon": "immediate", "cost": "mały", "expected_reduction": None},
+            {"horizon": "infrastructure", "cost": "mały", "expected_reduction": 2.0},
+            {"horizon": "infrastructure", "cost": "mały", "expected_reduction": None},
+        ]
+    )
+    assert items[0]["horizon"] == "immediate" and items[0]["most_urgent"]
+    assert [i["expected_reduction"] for i in items[1:]] == [2.0, 5.0, None]  # 2/1 > 5/10, expert last
+    assert sum(i["most_urgent"] for i in items) == 1
+
+
+def test_urgency_grows_with_severity_and_vulnerable_users():
+    calm = urgency([], 3, 3, "osiedlowa", 30, "ZNAK")
+    child = {
+        "vehicle": "bicycle",
+        "mechanism": "collision_motor_vehicle",
+        "age_band": "0-17",
+        "hospitalization": "yes",
+        "surgery": "yes",
+        "circumstances": (),
+    }
+    hot = urgency([child] * 5, 60, 20, "arteria", 50, "ZASTAWIONY_CHODNIK")
+    assert 0 <= calm["score"] < hot["score"] <= 100
+    assert hot["level"] in ("wysoka", "średnia") and calm["level"] == "niska"
+    assert sum(p["max"] for p in hot["parts"]) == 100
+
+
+def test_street_from_address_wins_over_nearest_segment():
+    assert street_of("ul. Głogowska 12/3") == "glogowska" and street_of("67") is None
+    assert same_street("Święty Marcin", "swiety marcin")
+    near = profile(52.4077, 16.9234)
+    named = profile(52.4077, 16.9234, name="Święty Marcin 33")
+    assert near["street"] != "Święty Marcin" and near["matched_by"] == "najbliższy odcinek"
+    assert named["street"] == "Święty Marcin" and named["matched_by"] == "ulica z adresu"

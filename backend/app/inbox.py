@@ -280,22 +280,33 @@ def inbox(
 
 
 def _horizons(db, item, lat, lon, ranking):
-    plan = CONFIG["horizons"].get(item["problem_code"], CONFIG["horizons"]["default"])
-    out = {
-        h: [x | {"status": "proposed"} for x in plan[h]]
-        for h in ("immediate", "organizational", "infrastructure")
-    }
-    checked = {}
-    for problem in [item["problem_code"]] + (["SOR"] if item["sor_cases"] else []):
-        for a in check_place(db, lat, lon, problem) if lat is not None else []:
-            checked.setdefault(a["code"], a)
-    # audits rejected because the object is absent are not decisions; new infrastructure comes from the ranking
-    found = [a for a in checked.values() if a["status"] != "rejected"]
-    found += [a for a in as_checks(ranking) if not a["cause_missing"]] if ranking else []
-    out["infrastructure"] += [
+    """Solutions from the catalog (config/effects.json) in their horizons, plus audits of existing objects.
+
+    Every solution is chosen for the case's problem; nearby SOR cases only raise urgency. The workflow plan is a
+    fallback for problems the catalog does not cover.
+    """
+    out = {h: [] for h in HORIZON}
+    for a in as_checks(ranking) if ranking else []:
+        out[a["horizon"]].append(
+            {
+                "title": a["title"],
+                "unit": a["candidate_unit"],
+                "status": a["status"],
+                "reason": a["reason"],
+                "most_urgent": a["most_urgent"],
+                "evidence_grade": a["evidence_grade"],
+            }
+        )
+    # audits of existing objects for the same problem; rejected because the object is absent are not decisions
+    out["immediate"] += [
         {"title": a["title"], "unit": a["candidate_unit"], "status": a["status"], "reason": a["reason"]}
-        for a in found
+        for a in (check_place(db, lat, lon, item["problem_code"]) if lat is not None else [])
+        if a["status"] != "rejected"
     ]
+    if not any(a["status"] != "rejected" for h in out.values() for a in h):
+        plan = CONFIG["horizons"].get(item["problem_code"], CONFIG["horizons"]["default"])
+        for h in HORIZON:
+            out[h] += [x | {"status": "proposed"} for x in plan[h]]
     return out
 
 
@@ -396,6 +407,7 @@ def passport_of(id, user):
                 item["problem_code"],
                 [item["dataset_id"]] if item["dataset_id"] else [],
                 float(geo["radius_m"] or 0) + LINK_METERS,
+                street_name=item["address"],
             )
             if geo["latitude"] is not None
             else None
@@ -419,6 +431,7 @@ def passport_of(id, user):
             "counters": counters,
             "horizons": _horizons(db, item, geo["latitude"], geo["longitude"], ranking),
             "ranking": ranking,
+            "urgency": ranking["urgency"] if ranking else None,
             "sources": sources,
             "history": history,
             "document": None,
@@ -500,11 +513,23 @@ def compose(p):
             f"W promieniu skupiska odnotowano {p['sor']['cases']} przypadków SOR z potwierdzonym miejscem zdarzenia "
             f"(zbiór: {p['sor']['dataset']}). Powiązanie przestrzenne nie przesądza o przyczynie zdarzeń."
         )
-    rejected = [a for a in p["horizons"]["infrastructure"] if a["status"] == "rejected"]
+    if p.get("urgency"):
+        u = p["urgency"]
+        body.append(
+            f"Pilność sprawy: {u['score']}/100 ({u['level']}). "
+            + "; ".join(f"{x['name'].lower()} {x['points']:g}/{x['max']}" for x in u["parts"])
+            + "."
+        )
+    if p.get("ranking") and p["ranking"].get("nearby_note"):
+        body.append(p["ranking"]["nearby_note"])
+    rejected = [a for h in HORIZON for a in p["horizons"][h] if a["status"] == "rejected"]
     if rejected:
         body.append(
             "Nie wnioskujemy o: "
-            + "; ".join(f"{a['title'].lower()} ({a['reason']})" for a in rejected)
+            + "; ".join(
+                f"{a['title'].lower()} ({a['reason'].removeprefix('Nie spełnia warunków: ')})"
+                for a in rejected
+            )
             + "."
         )
     body.append(
@@ -537,7 +562,9 @@ def compose(p):
             {
                 "horizon": HORIZON[h],
                 "items": [
-                    f"{a['title']} — {a['unit']}" for a in p["horizons"][h] if a["status"] != "rejected"
+                    f"{a['title']} — {a['unit']}" + (" (najpilniejsze)" if a.get("most_urgent") else "")
+                    for a in p["horizons"][h]
+                    if a["status"] != "rejected"
                 ],
             }
             for h in HORIZON

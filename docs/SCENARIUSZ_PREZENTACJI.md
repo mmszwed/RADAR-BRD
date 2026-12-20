@@ -60,7 +60,7 @@ Przełącz rolę na **Urzędnik · demo**, zakładka **Skrzynka**.
    - „Dlaczego sprawa powstała”: 212 zgłoszeń + 7 przypadków SOR w pobliżu.
    - Tabela lat: od 3 zgłoszeń w 2020 do 68 w 2025 — problem rośnie.
    - Adresat z uzasadnieniem: Miejski Inżynier Ruchu (dotąd zgłoszenia trafiały do Straży Miejskiej — gasiła objawy).
-   - **Trzy horyzonty**: doraźnie kontrole SM, organizacyjnie analiza parkowania, infrastrukturalnie — przejście **odrzucone**, bo istnieje 31 m dalej.
+   - **Trzy horyzonty, pilność 73/100**: doraźnie zakaz parkowania przy przejściu (**najpilniejsze**), kontrole SM i słupki (ocena ekspercka); organizacyjnie zmiana organizacji parkowania; infrastrukturalnie poszerzenie chodnika. Wszystkie **spełniają warunki**. Progów nie ma, bo problemem jest parkowanie, a nie prędkość.
 4. **Podgląd pisma** → **Pobierz PDF** — gotowe pismo łączące 4 źródła, z akapitem „o co NIE wnioskujemy i dlaczego”.
 5. Wróć do **Usterki** → zaznacz kilka → **Zatwierdź zaznaczone** — „rutynowe usterki jednym kliknięciem; wnioski zawsze indywidualnie”.
 

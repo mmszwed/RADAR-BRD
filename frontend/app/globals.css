@@ -1966,3 +1966,57 @@ input[type="checkbox"] {
   border: 1px solid var(--rule-strong) !important;
   box-shadow: 0 4px 12px rgba(17, 21, 28, 0.1) !important;
 }
+
+/* Katalog rozwiązań: najpilniejsze, ocena ekspercka, pilność sprawy */
+.urgentStamp {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #fff1e6;
+  color: #b83a17;
+  border: 1px solid #f5c3a3;
+  align-self: flex-start;
+}
+
+.metaTag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.65rem;
+  padding: 3px 7px;
+  border-radius: 4px;
+  color: var(--ink-secondary);
+  border: 1px solid var(--rule);
+  align-self: flex-start;
+}
+
+.v2TagUrgent {
+  border-color: #f5c3a3;
+  color: #b83a17;
+  background: #fff1e6;
+}
+
+.urgencyBox {
+  font-size: 0.8rem;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  background: #fff7f0;
+  border: 1px solid #f5c3a3;
+  color: #7a2a10;
+}
+
+.urgencyParts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+}

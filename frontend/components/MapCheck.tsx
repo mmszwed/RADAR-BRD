@@ -6,6 +6,9 @@ export type CheckItem = {
   title: string;
   candidate_unit: string;
   status: "justified" | "rejected" | "no_check";
+  horizon?: "immediate" | "organizational" | "infrastructure";
+  evidence_grade?: "A" | "B" | "C" | "E";
+  most_urgent?: boolean;
   reason: string;
   check: {
     layer: string;
@@ -16,11 +19,26 @@ export type CheckItem = {
   found: { name: string; distance_m: number } | null;
 };
 
+export type Urgency = {
+  score: number;
+  level: string;
+  parts: { key: string; name: string; points: number; max: number; detail: string }[];
+  note: string;
+};
+
 export type CheckResult = {
   problem: string;
   catalog_version: string;
   radius_note: string;
+  urgency?: Urgency;
+  nearby_note?: string | null;
   items: CheckItem[];
+};
+
+export const HORIZON_LABEL: Record<string, string> = {
+  immediate: "doraźne",
+  organizational: "organizacyjne",
+  infrastructure: "infrastruktura",
 };
 
 export type CheckState = {
@@ -95,9 +113,29 @@ export default function MapCheck({
         {result && (
           <>
             <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-              <span className="pill pillVermilion mono">{rejected} odrzucone</span>
-              <span className="pill pillEmerald mono">{justified} zasadne</span>
+              <span className="pill pillEmerald mono">{justified} spełnia warunki</span>
+              <span className="pill pillVermilion mono">{rejected} nie spełnia</span>
             </div>
+            {result.urgency && (
+              <div
+                className="urgencyBox"
+                title={result.urgency.parts.map((p) => `${p.name}: ${p.points}/${p.max} — ${p.detail}`).join("\n")}
+              >
+                <strong>Pilność {result.urgency.score}/100</strong> · {result.urgency.level}
+                <div className="urgencyParts">
+                  {result.urgency.parts.map((p) => (
+                    <span key={p.key}>
+                      {p.name} {p.points}/{p.max}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {result.nearby_note && (
+              <div style={{ fontSize: "0.76rem", color: "var(--ink-secondary)", marginBottom: 12 }}>
+                {result.nearby_note}
+              </div>
+            )}
 
             <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
               {result.items.map((item) => {
@@ -118,11 +156,16 @@ export default function MapCheck({
                     >
                       {isRej ? (
                         <span className="rejectedStamp">
-                          <Ban size={11} /> ODRZUCONE
+                          <Ban size={11} /> NIE SPEŁNIA WARUNKÓW
                         </span>
                       ) : isJust ? (
-                        <span className="justifiedStamp">
-                          <CheckCircle2 size={11} /> ZASADNE
+                        <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <span className="justifiedStamp">
+                            <CheckCircle2 size={11} /> SPEŁNIA WARUNKI
+                          </span>
+                          {item.most_urgent && <span className="urgentStamp">NAJPILNIEJSZE</span>}
+                          {item.horizon && <span className="metaTag">{HORIZON_LABEL[item.horizon]}</span>}
+                          {item.evidence_grade === "E" && <span className="metaTag">ocena ekspercka</span>}
                         </span>
                       ) : (
                         <span className="pill pillAmber" style={{ fontSize: "0.68rem", padding: "2px 8px" }}>

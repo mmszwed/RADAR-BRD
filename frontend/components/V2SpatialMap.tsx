@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { Api } from "./api";
-import type { CheckResult } from "./MapCheck";
+import { HORIZON_LABEL, type CheckResult } from "./MapCheck";
 
 const POZNAN = { center: [16.925, 52.407] as [number, number], zoom: 12.6 };
 const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
@@ -223,7 +223,8 @@ export default function V2SpatialMap({
     setGisPanel({ title, loading: true, result: null });
     apiRef
       .current<CheckResult>(
-        `/city/map/check?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&problem=${encodeURIComponent(problem)}`,
+        `/city/map/check?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&problem=${encodeURIComponent(problem)}` +
+          (title.startsWith("Punkt ") ? "" : `&street=${encodeURIComponent(title)}`),
       )
       .then((result) => {
         if (seq === seqRef.current) setGisPanel({ title, loading: false, result });
@@ -382,7 +383,7 @@ export default function V2SpatialMap({
           m,
           e.lngLat.lng,
           e.lngLat.lat,
-          String(top?.problem_code ?? "DZIURA"),
+          hits[0]?.layer.id === "v2-sor-pts" ? "SOR" : String(top?.problem_code ?? "DZIURA"),
           label,
         );
         if (top?.address || top?.label) onInspectRef.current?.(label);
@@ -638,7 +639,16 @@ export default function V2SpatialMap({
                 Sprawdzanie warstw OSM…
               </div>
             ) : (
-              gisPanel.result?.items.map((item) => {
+              <>
+              {gisPanel.result?.urgency && (
+                <div
+                  style={{ fontSize: "0.76rem", padding: "6px 0", borderBottom: "1px solid var(--pzn-border)" }}
+                  title={gisPanel.result.urgency.parts.map((p) => `${p.name}: ${p.points}/${p.max} — ${p.detail}`).join("\n")}
+                >
+                  <strong>Pilność {gisPanel.result.urgency.score}/100</strong> · {gisPanel.result.urgency.level}
+                </div>
+              )}
+              {gisPanel.result?.items.map((item) => {
                 const isRej = item.status === "rejected";
                 return (
                   <div
@@ -650,8 +660,13 @@ export default function V2SpatialMap({
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                      <span className={`v2Tag ${isRej ? "v2TagRed" : ""}`}>
-                        {isRej ? "ODRZUCONE" : item.status === "justified" ? "ZASADNE" : "KONTROLA"}
+                      <span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                        <span className={`v2Tag ${isRej ? "v2TagRed" : ""}`}>
+                          {isRej ? "NIE SPEŁNIA WARUNKÓW" : item.status === "justified" ? "SPEŁNIA WARUNKI" : "KONTROLA"}
+                        </span>
+                        {item.most_urgent && <span className="v2Tag v2TagUrgent">NAJPILNIEJSZE</span>}
+                        {!isRej && item.horizon && <span className="v2Tag">{HORIZON_LABEL[item.horizon]}</span>}
+                        {!isRej && item.evidence_grade === "E" && <span className="v2Tag">ocena ekspercka</span>}
                       </span>
                       {item.found && (
                         <span className="mono" style={{ fontWeight: 700, color: "var(--pzn-red)" }}>
@@ -671,7 +686,8 @@ export default function V2SpatialMap({
                     </div>
                   </div>
                 );
-              })
+              })}
+              </>
             )}
           </div>
         </div>
