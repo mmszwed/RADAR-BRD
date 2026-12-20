@@ -38,7 +38,6 @@ import {
 } from "../components/api";
 import type { InboxDoc, InboxItem, InboxPassport } from "../components/Inbox";
 import type { Effectiveness } from "../components/ExtractionStats";
-import { EffectsLab } from "../components/EffectsLab";
 import { Moderation } from "../components/Moderation";
 import { Modal } from "../components/ui/Modal";
 import { useToast } from "../components/ui/ToastProvider";
@@ -52,7 +51,7 @@ const V2SpatialMap = dynamic(() => import("../components/V2SpatialMap"), {
   ),
 });
 
-type Tab = "inbox" | "effects" | "stats" | "letter" | "sor";
+type Tab = "inbox" | "stats" | "letter" | "sor";
 type Breakdown = { key: string; count: number; assertion?: string };
 type CityCluster = {
   id: string;
@@ -514,7 +513,6 @@ export default function DashboardPage() {
           <nav className="v2Tabs" aria-label="Panel roboczy">
             {[
               ["inbox", `Skrzynka (${counts.request + counts.defect})`],
-              ["effects", "Inwestycje"],
               ["stats", "Statystyki"],
               ["letter", "Pismo A4"],
               ["sor", "Strefa SOR"],
@@ -829,15 +827,7 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* TAB 2: INWESTYCJE (LABORATORIUM ZMIAN — PONIOLI EFFECTS ENGINE) */}
-            {tab === "effects" && (
-              <EffectsLab
-                api={api}
-                onFocusMap={(t) => setFocusTarget(t)}
-              />
-            )}
-
-            {/* TAB 3: STATYSTYKI */}
+            {/* TAB 2: STATYSTYKI */}
             {tab === "stats" && (
               <div style={{ padding: 18, display: "grid", gap: 18 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
