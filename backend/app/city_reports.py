@@ -51,6 +51,7 @@ PROBLEMS = {
     "PRZYSTANEK": ("usterka", "przystanek, tory, pętla lub informacja pasażerska"),
     "PROPOZYCJA": ("propozycja", "propozycja mieszkańców dotycząca dróg i chodników"),
     "INNE": ("inne", "poza zakresem bezpieczeństwa ruchu"),
+    "SOR": ("uraz", "miejsce urazów leczonych na SOR"),
 }
 # (category, subcategory) -> (decision, problem code, reason). Anything missing is 'uncertain'.
 CATEGORIES = {

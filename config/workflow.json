@@ -12,6 +12,36 @@
       "min_sor_cases": 1
     }
   },
+  "request_rules": {
+    "note": "Zasady dla pojedynczych problemów. Parkowanie: wniosek dopiero przy dużej liczbie zgłoszeń; przypadki SOR w pobliżu podnoszą pilność, ale same nie otwierają wniosku o parkowanie.",
+    "ZASTAWIONY_CHODNIK": {
+      "min_reports": 20,
+      "sor_opens": false
+    }
+  },
+  "injury_requests": {
+    "note": "Miejsce, w którym co najmniej min_sor_cases osób z potwierdzoną lokalizacją trafiło na SOR (w promieniu radius_m), samo otwiera wniosek — niezależnie od zgłoszeń mieszkańców. Takie wnioski są na górze listy.",
+    "radius_m": 150,
+    "min_sor_cases": 2,
+    "types": {
+      "pedestrian_collision": [
+        "PIESZY",
+        "Potrącenia pieszych"
+      ],
+      "collision_motor_vehicle": [
+        "AUTO",
+        "Zderzenia z samochodem"
+      ],
+      "fall": [
+        "UPADEK",
+        "Upadki rowerzystów i hulajnogistów"
+      ],
+      "other": [
+        "KOLIZJA",
+        "Kolizje rowerów i hulajnóg"
+      ]
+    }
+  },
   "recipients": {
     "ZDM": "Zarząd Dróg Miejskich w Poznaniu",
     "Straż Miejska": "Straż Miejska Miasta Poznania",

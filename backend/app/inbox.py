@@ -35,6 +35,34 @@ router = APIRouter()
 CONFIG = json.loads((ROOT / "config/workflow.json").read_text(encoding="utf-8"))
 DECIDERS = roles("officer", "manager")
 KIND = {"defect": "usterka", "request": "wniosek"}
+RULES = CONFIG.get("request_rules", {})
+INJURY = CONFIG["injury_requests"]
+
+
+def _injury_type(mechanism):
+    return INJURY["types"].get(mechanism, INJURY["types"]["other"])
+
+
+def _injury_places(db, cases):
+    """Places where at least min_sor_cases injured people (confirmed SOR locations) lie within radius_m of each other."""
+    return query(
+        db,
+        f"""WITH s AS (SELECT x.*, ST_ClusterDBSCAN(x.geometry_m, eps => :eps, minpoints => :min) OVER () AS k
+                       FROM ({cases}) x),
+                 g AS (SELECT k, count(*) AS n, array_agg(mechanism) AS mechanisms,
+                         mode() WITHIN GROUP (ORDER BY label) AS label,
+                         min(contact_date) AS first_at, max(contact_date) AS last_at,
+                         ST_Centroid(ST_Collect(geometry_m)) AS c FROM s WHERE k IS NOT NULL GROUP BY k)
+            SELECT n, mechanisms, label, first_at, last_at,
+              round(ST_Y(ST_Transform(c,4326))::numeric,4) AS lat, round(ST_X(ST_Transform(c,4326))::numeric,4) AS lon,
+              (SELECT count(*) FROM city.reports r WHERE r.transport='transport' AND r.duplicate_of IS NULL
+                 AND r.reported_at > now() - make_interval(months => :window) AND ST_DWithin(r.geometry_m, g.c, :eps)) AS recent,
+              (SELECT district FROM city.report_clusters ORDER BY centroid_m <-> g.c LIMIT 1) AS district
+            FROM g ORDER BY n DESC""",
+        eps=INJURY["radius_m"],
+        min=INJURY["min_sor_cases"],
+        window=WINDOW,
+    ).all()
 
 
 class DefectLimits(BaseModel):
@@ -160,6 +188,20 @@ def rebuild(dataset_id: UUID | None = None, user=Depends(roles("analyst", "offic
         ]
         used = set()
         keep = []
+
+        def key_for(code, lat, lon):
+            key = f"{code}:{lat}:{lon}"
+            near = sorted(
+                (_meters(float(lat), float(lon), la, lo), k)
+                for k, c, la, lo in earlier
+                if c == code and k not in used
+            )
+            if near and near[0][0] <= SAME_PLACE_M:
+                key = near[0][1]
+            used.add(key)
+            keep.append(key)
+            return key
+
         for c in clusters:
             kind = "defect" if PROBLEMS.get(c["problem_code"], ("",))[0] == "usterka" else "request"
             label = PROBLEMS.get(c["problem_code"], ("", c["problem_code"]))[1]
@@ -170,7 +212,9 @@ def rebuild(dataset_id: UUID | None = None, user=Depends(roles("analyst", "offic
                 ok = recent >= limit
                 why = f"{recent} unikalnych zgłoszeń {since} ({total}; próg usterki: {limit})."
             else:
-                limit, sor_limit = limits["request"]["min_reports"], limits["request"]["min_sor_cases"]
+                rule = RULES.get(c["problem_code"], {})
+                limit = max(limits["request"]["min_reports"], rule.get("min_reports", 0))
+                sor_limit = limits["request"]["min_sor_cases"] if rule.get("sor_opens", True) else 0
                 by_reports = recent >= limit
                 # SOR alone opens a request only where the problem is still reported
                 by_sor = bool(dataset_id) and sor_limit > 0 and c["sor"] >= sor_limit and recent > 0
@@ -191,28 +235,10 @@ def rebuild(dataset_id: UUID | None = None, user=Depends(roles("analyst", "offic
                 stats["below_threshold"] += 1
                 continue
             recipient, recipient_reason = _recipient(kind, c["problem_code"], Counter(c["handlers"] or {}))
-            key = f"{c['problem_code']}:{c['lat']}:{c['lon']}"
-            near = sorted(
-                (_meters(float(c["lat"]), float(c["lon"]), la, lo), k)
-                for k, code, la, lo in earlier
-                if code == c["problem_code"] and k not in used
-            )
-            if near and near[0][0] <= SAME_PLACE_M:
-                key = near[0][1]
-            used.add(key)
-            keep.append(key)
+            key = key_for(c["problem_code"], c["lat"], c["lon"])
             row = one(
                 db,
-                """INSERT INTO city.inbox_items(cluster_key,cluster_id,kind,problem_code,title,address,district,report_count,
-                     support_sum,sor_cases,dataset_id,recipient,recipient_reason,threshold_reason,first_at,last_at)
-                   VALUES(:key,:cid,:kind,:code,:title,:address,:district,:n,:support,:sor,:ds,:rec,:rr,:why,:first,:last)
-                   ON CONFLICT(cluster_key) DO UPDATE SET cluster_id=EXCLUDED.cluster_id, report_count=EXCLUDED.report_count,
-                     support_sum=EXCLUDED.support_sum, sor_cases=EXCLUDED.sor_cases, dataset_id=EXCLUDED.dataset_id,
-                     recipient=CASE WHEN city.inbox_items.status='new' THEN EXCLUDED.recipient ELSE city.inbox_items.recipient END,
-                     recipient_reason=CASE WHEN city.inbox_items.status='new' THEN EXCLUDED.recipient_reason
-                       ELSE city.inbox_items.recipient_reason END,
-                     threshold_reason=EXCLUDED.threshold_reason, last_at=EXCLUDED.last_at, updated_at=now()
-                   RETURNING id, (xmax = 0) AS created""",
+                UPSERT,
                 key=key,
                 cid=c["id"],
                 kind=kind,
@@ -229,6 +255,43 @@ def rebuild(dataset_id: UUID | None = None, user=Depends(roles("analyst", "offic
                 why=why,
                 first=c["first_at"],
                 last=c["last_at"],
+            )
+            stats["created" if row["created"] else "updated"] += 1
+            if row["created"]:
+                log(db, row["id"], user, "utworzenie", why)
+        # places where people were injured (SOR) open a request on their own, whatever residents report there
+        for h in _injury_places(db, cases) if dataset_id else []:
+            key = key_for("SOR", h["lat"], h["lon"])
+            kinds = Counter(_injury_type(m)[0] for m in h["mechanisms"])
+            order = [t[0] for t in INJURY["types"].values()]
+            top = min(kinds, key=lambda t: (-kinds[t], order.index(t)))
+            names = {t[0]: t[1] for t in INJURY["types"].values()}
+            mix = ", ".join(f"{names[t].lower()}: {n}" for t, n in kinds.most_common())
+            why = (
+                f"{h['n']} osób leczonych na SOR po urazie w promieniu {INJURY['radius_m']} m ({mix}; "
+                f"próg: {INJURY['min_sor_cases']}). Zgłoszenia mieszkańców w pobliżu w ostatnich {WINDOW} mies.: "
+                f"{h['recent']}."
+            )
+            recipient = CONFIG["request_recipient"].get("SOR", CONFIG["request_recipient"]["default"])
+            row = one(
+                db,
+                UPSERT,
+                key=key,
+                cid=None,
+                kind="request",
+                code="SOR",
+                title=f"{names[top]} · {h['label'] or 'bez adresu'}",
+                address=h["label"],
+                district=h["district"],
+                n=h["recent"],
+                support=0,
+                sor=h["n"],
+                ds=dataset_id,
+                rec=recipient,
+                rr=f"Wniosek wynika z urazów leczonych na SOR — właściwy wg konfiguracji: {recipient}.",
+                why=why,
+                first=h["first_at"],
+                last=h["last_at"],
             )
             stats["created" if row["created"] else "updated"] += 1
             if row["created"]:
@@ -252,13 +315,28 @@ def rebuild(dataset_id: UUID | None = None, user=Depends(roles("analyst", "offic
     }
 
 
-LIST = """SELECT id, kind, status, problem_code, title, address, district, report_count, support_sum, sor_cases, recipient,
+UPSERT = """INSERT INTO city.inbox_items(cluster_key,cluster_id,kind,problem_code,title,address,district,report_count,
+         support_sum,sor_cases,dataset_id,recipient,recipient_reason,threshold_reason,first_at,last_at)
+       VALUES(:key,:cid,:kind,:code,:title,:address,:district,:n,:support,:sor,:ds,:rec,:rr,:why,:first,:last)
+       ON CONFLICT(cluster_key) DO UPDATE SET cluster_id=EXCLUDED.cluster_id, report_count=EXCLUDED.report_count,
+         support_sum=EXCLUDED.support_sum, sor_cases=EXCLUDED.sor_cases, dataset_id=EXCLUDED.dataset_id,
+         recipient=CASE WHEN city.inbox_items.status='new' THEN EXCLUDED.recipient ELSE city.inbox_items.recipient END,
+         recipient_reason=CASE WHEN city.inbox_items.status='new' THEN EXCLUDED.recipient_reason
+           ELSE city.inbox_items.recipient_reason END,
+         threshold_reason=EXCLUDED.threshold_reason, last_at=EXCLUDED.last_at, updated_at=now()
+       RETURNING id, (xmax = 0) AS created"""
+
+
+LIST = """SELECT id, cluster_key, kind, status, problem_code, title, address, district, report_count, support_sum, sor_cases, recipient,
             recipient_reason, threshold_reason, first_at, last_at, cluster_id, dataset_id, decided_by, decided_at
           FROM city.inbox_items"""
 
 
 def _labelled(row):
-    return dict(row) | {"problem_label": PROBLEMS.get(row["problem_code"], ("", row["problem_code"]))[1]}
+    label = PROBLEMS.get(row["problem_code"], ("", row["problem_code"]))[1]
+    if row["problem_code"] == "SOR":  # an injury place: its kind of injuries is in the title
+        label = row["title"].split(" · ")[0].lower() + " (SOR)"
+    return dict(row) | {"problem_label": label}
 
 
 @router.get("/inbox")
@@ -272,7 +350,7 @@ def inbox(
             db,
             LIST
             + " WHERE kind=:kind AND (CAST(:status AS text) IS NULL OR status=CAST(:status AS text))"
-            + " ORDER BY (status='new') DESC, sor_cases DESC, report_count DESC",
+            + " ORDER BY (status='new') DESC, (problem_code='SOR') DESC, sor_cases DESC, report_count DESC",
             kind=kind,
             status=status,
         )
@@ -311,6 +389,14 @@ def _horizons(db, item, lat, lon, ranking):
     return out
 
 
+def _point_of(item):
+    """Point of a case without a report cluster (an injury place): from its key; otherwise unknown."""
+    if item["problem_code"] != "SOR":
+        return {"latitude": None, "longitude": None, "radius_m": None}
+    _, lat, lon = item["cluster_key"].rsplit(":", 2)
+    return {"latitude": float(lat), "longitude": float(lon), "radius_m": INJURY["radius_m"]}
+
+
 def passport_of(id, user):
     with city_engine.connect() as db:
         item = query(db, LIST + " WHERE id=:id", id=id).first()
@@ -325,7 +411,7 @@ def passport_of(id, user):
                 id=item["cluster_id"],
             )
             if item["cluster_id"]
-            else {"latitude": None, "longitude": None, "radius_m": None}
+            else _point_of(item)
         )
         reports = query(
             db,
@@ -340,6 +426,19 @@ def passport_of(id, user):
             with engine.connect() as main:
                 source_dataset = access(main, item["dataset_id"], user)
                 dataset, dataset_mode = source_dataset["name"], source_dataset["mode"]
+        if item["dataset_id"] and not item["cluster_id"] and geo["latitude"] is not None:
+            examples = [
+                dict(r)
+                for r in query(
+                    db,
+                    f"""SELECT s.label, s.vehicle, s.mechanism, s.contact_date FROM ({_case_locations(None, item["dataset_id"])}) s
+                        WHERE ST_DWithin(s.geometry_m, ST_Transform(ST_SetSRID(ST_MakePoint(:lon,:lat),4326),2180), :r)
+                        ORDER BY s.contact_date DESC NULLS LAST LIMIT 5""",
+                    lat=geo["latitude"],
+                    lon=geo["longitude"],
+                    r=INJURY["radius_m"],
+                )
+            ]
         if item["dataset_id"] and item["cluster_id"]:
             examples = [
                 dict(r)
@@ -376,7 +475,9 @@ def passport_of(id, user):
         sources = [
             {
                 "name": "Zgłoszenia Smart City Poznań",
-                "detail": f"{item['report_count']} zgłoszeń w skupisku; plik pobrany {source['fetched_at'] if source else '—'}",
+                "detail": f"{item['report_count']} zgłoszeń "
+                + ("w pobliżu miejsca urazów (12 mies.)" if item["problem_code"] == "SOR" else "w skupisku")
+                + f"; plik pobrany {source['fetched_at'] if source else '—'}",
                 "url": SOURCE_URL,
             },
             {
@@ -519,6 +620,7 @@ def compose(p):
     kind = KIND[p["kind"]]
     period = f"{p['first_at']:%Y-%m-%d} – {p['last_at']:%Y-%m-%d}" if p["first_at"] else "nieustalony"
     place = p["address"] or "lokalizacja zaznaczona na mapie sprawy"
+    injury = p["problem_code"] == "SOR"
     if p["kind"] == "request" and p["problem_code"] == "ZASTAWIONY_CHODNIK":
         subject = f"Wniosek o poprawę dostępności chodnika · {place}"
         requested_actions = [
@@ -539,7 +641,11 @@ def compose(p):
         subject = f"{kind.capitalize()} · {p['title']}"
         action_titles = [a["title"] for h in HORIZON for a in p["horizons"][h] if a["status"] != "rejected"]
         requested_actions = [
-            f"Zweryfikować w terenie zgłoszenia dotyczące problemu „{p['problem_label']}” w lokalizacji {place}.",
+            (
+                f"Przeprowadzić wizję lokalną w miejscu urazów ({p['problem_label']}) w lokalizacji {place}."
+                if injury
+                else f"Zweryfikować w terenie zgłoszenia dotyczące problemu „{p['problem_label']}” w lokalizacji {place}."
+            ),
             *[
                 f"Ocenić możliwość realizacji działania „{title}”."
                 for title in dict.fromkeys(action_titles)
@@ -549,12 +655,21 @@ def compose(p):
             "Prosimy wskazać wynik weryfikacji, działanie przyjęte do realizacji i przewidywany termin. "
             "Jeśli działanie nie może zostać wykonane, prosimy podać powód oraz możliwy następny krok."
         )
-    body = [
+    body = (
+        [
+            f"W rejonie {place} ({p['district'] or 'osiedle nieustalone'}) w okresie {period} "
+            f"{p['sor']['cases']} osób trafiło na SOR po urazie w ruchu drogowym. {p['threshold_reason']}"
+        ]
+        if injury
+        else []
+    ) + [
         f"Zgłoszenia Smart City Poznań wskazują na powtarzający się problem "
         f"„{p['problem_label']}” w rejonie {place} ({p['district'] or 'osiedle nieustalone'}). "
         f"W okresie {period} odnotowano {p['report_count']} unikalnych zgłoszeń "
         f"i {p['support_sum']} wskazań poparcia.",
     ]
+    if injury:
+        body.pop()
     dataset = p["sor"]["dataset"]
     if p["sor"]["cases"]:
         body.append(
@@ -580,7 +695,10 @@ def compose(p):
         "requested_reply": requested_reply,
         "body": body,
         "evidence": [
-            {"label": "Zgłoszenia w skupisku", "value": str(p["report_count"])},
+            {
+                "label": "Zgłoszenia w pobliżu (12 mies.)" if injury else "Zgłoszenia w skupisku",
+                "value": str(p["report_count"]),
+            },
             {"label": "Poparcie mieszkańców", "value": str(p["support_sum"])},
             {"label": "Okres", "value": period},
             {"label": "Promień skupiska", "value": f"{p['radius_m'] or '—'} m"},

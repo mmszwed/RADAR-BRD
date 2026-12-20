@@ -95,7 +95,9 @@ def test_every_problem_has_a_fast_solution():
         fast = [
             c
             for c, a in ACTIONS.items()
-            if is_candidate(a, problem, 0) and a["horizon"] in ("immediate", "organizational")
+            # an injury place (SOR) gets solutions from its injuries, a report cluster from its problem
+            if is_candidate(a, problem, 1 if problem == "SOR" else 0)
+            and a["horizon"] in ("immediate", "organizational")
         ]
         assert fast, problem
 
