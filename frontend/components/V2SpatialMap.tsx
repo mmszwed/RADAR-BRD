@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection } from "geojson";
@@ -65,10 +65,12 @@ export default function V2SpatialMap({
   api,
   datasetId,
   focusTarget,
+  inspectionScope,
   onPointInspect,
 }: {
   api: Api;
   datasetId: string;
+  inspectionScope: string;
   focusTarget: { lat: number; lon: number; label: string; problem?: string } | null;
   onPointInspect?: (label: string) => void;
 }) {
@@ -488,6 +490,16 @@ export default function V2SpatialMap({
     }
   }, [map, viewMode, showSor, enabledLines]);
 
+  const closeInspection = useCallback(() => {
+    ++seqRef.current;
+    setGisPanel(null);
+    map?.getSource<maplibregl.GeoJSONSource>("v2-ring")?.setData(empty);
+  }, [map]);
+
+  useEffect(() => {
+    closeInspection();
+  }, [closeInspection, inspectionScope]);
+
   useEffect(() => {
     if (!map || !focusTarget) return;
     inspectPoint(
@@ -603,7 +615,7 @@ export default function V2SpatialMap({
 
       {/* GIS verification inspector */}
       {gisPanel && (
-        <div className="v2GisFloating">
+        <section className="v2GisFloating" aria-label="Szczegóły miejsca">
           <div
             style={{
               padding: "10px 12px",
@@ -624,10 +636,7 @@ export default function V2SpatialMap({
             <button
               type="button"
               style={{ background: "none", border: 0, color: "#ffffff", padding: 4 }}
-              onClick={() => {
-                setGisPanel(null);
-                map?.getSource<maplibregl.GeoJSONSource>("v2-ring")?.setData(empty);
-              }}
+              onClick={closeInspection}
               aria-label="Zamknij"
             >
               <X size={15} />
@@ -690,7 +699,7 @@ export default function V2SpatialMap({
               </>
             )}
           </div>
-        </div>
+        </section>
       )}
 
       {/* DUAL-THUMB INTERACTIVE RANGE SLIDER (Od <-> Do in both directions) + SMOOTH PLAY */}

@@ -113,3 +113,7 @@ Działający prototyp słownika i reguł ze zbiorami testowymi i danymi miejskim
 [PRD](docs/01_PRD.md) · [Architektura](docs/02_ARCHITECTURE.md) · [Dane](docs/03_DATA_MODEL.md) · [LLM](docs/04_LLM.md) · [API](docs/05_API.md) · [UX](docs/06_UX_WORKFLOW.md) · [Implementacja](docs/07_IMPLEMENTATION.md) · [Bezpieczeństwo](docs/08_SECURITY_QUALITY.md) · [Roadmapa](docs/09_ROADMAP.md)
 
 MVP obejmuje lokalny obieg pisma do eksportu i ręcznego odnotowania przekazania. Rzeczywisty podpis elektroniczny, EZD, automatyczna wysyłka, zewnętrzne źródła miejskie i integracje medyczne wymagają odrębnego wdrożenia. Dokumentacja SOR w tym zakresie nie daje mianownika ekspozycji ani pełnej liczby wypadków w mieście. Przed pilotażem pozostają uzgodnienia z dostawcami i IOD, procedury dostępu i retencji, backup i odtwarzanie, katalog zatwierdzony przez specjalistę oraz ocena ekstrakcji na niezależnych danych.
+
+### Rejestr korespondencji w panelu miejskim
+
+Rozwiń sprawę w skrzynce i otwórz **Pismo A4**. Po zatwierdzeniu i faktycznym przekazaniu pisma poza RADAR wybierz **Odnotuj przekazanie**. W zakładce **Wysłane wnioski** znajdziesz adresata, działania z pisma, czas od przekazania oraz aktualny stan odpowiedzi. Aplikacja nie wysyła pism do jednostek miejskich. Przy aktualizacji istniejącej bazy Compose uruchamia migrację 0015.

@@ -1,10 +1,11 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowUpRight,
   Check,
+  ChevronDown,
   Contrast,
   Database,
   Download,
@@ -38,6 +39,8 @@ import {
 } from "../components/api";
 import type { InboxDoc, InboxItem, InboxPassport } from "../components/Inbox";
 import type { Effectiveness } from "../components/ExtractionStats";
+import { LetterPreview } from "../components/LetterPreview";
+import { DispatchRegister, demoDispatches, warsawDate, type Dispatch } from "../components/DispatchRegister";
 import { Moderation } from "../components/Moderation";
 import { Modal } from "../components/ui/Modal";
 import { useToast } from "../components/ui/ToastProvider";
@@ -51,7 +54,7 @@ const V2SpatialMap = dynamic(() => import("../components/V2SpatialMap"), {
   ),
 });
 
-type Tab = "inbox" | "stats" | "letter" | "sor";
+type Tab = "inbox" | "letter" | "sent" | "stats";
 type Breakdown = { key: string; count: number; assertion?: string };
 type CityCluster = {
   id: string;
@@ -114,6 +117,19 @@ export default function DashboardPage() {
   const [passport, setPassport] = useState<InboxPassport | null>(null);
   const [doc, setDoc] = useState<InboxDoc | null>(null);
   const [loadingDoc, setLoadingDoc] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [caseError, setCaseError] = useState("");
+  const selection = useRef(0);
+  const caseId = passport?.id;
+  const [demoSession, setDemoSession] = useState(false);
+  const [dispatches, setDispatches] = useState<Dispatch[]>([]);
+  const [dispatchesLoading, setDispatchesLoading] = useState(true);
+  const [dispatchError, setDispatchError] = useState("");
+  const [dispatchOpen, setDispatchOpen] = useState(false);
+  const [sentOn, setSentOn] = useState("");
+  const [reference, setReference] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [showSorTools, setShowSorTools] = useState(false);
 
   const [picked, setPicked] = useState<string[]>([]);
   const [serial, setSerial] = useState(0);
@@ -234,32 +250,46 @@ export default function DashboardPage() {
     };
   }, [api, ds, group]);
 
-  // 3. Load document from dedicated GET /inbox/{id}/document endpoint (required by real FastAPI!)
-  const loadDocument = useCallback(
-    async (id: string, embedded?: InboxDoc | null) => {
-      if (embedded) {
-        setDoc(embedded);
-        return;
-      }
-      setLoadingDoc(true);
-      try {
-        const fetched = await api<InboxDoc>(`/inbox/${id}/document`);
-        setDoc(fetched);
-      } catch {
-        setDoc(null);
-      } finally {
-        setLoadingDoc(false);
-      }
-    },
-    [api],
-  );
+  useEffect(() => {
+    if (tab !== "letter" || !caseId) return;
+    let active = true;
+    setDoc(null);
+    setLoadingDoc(true);
+    api<InboxDoc>(`/inbox/${caseId}/document`)
+      .then((result) => active && setDoc(result))
+      .catch(() => active && setDoc(null))
+      .finally(() => active && setLoadingDoc(false));
+    return () => { active = false; };
+  }, [api, tab, caseId, serial]);
+
+  useEffect(() => {
+    let active = true;
+    setDispatchesLoading(true);
+    setDispatchError("");
+    setDemoSession(false);
+    api<{ demo: boolean }>("/session")
+      .then((session) => active && setDemoSession(session.demo))
+      .catch(() => undefined);
+    api<{ items: Dispatch[] }>("/inbox/dispatches")
+      .then((result) => active && setDispatches(result.items))
+      .catch(() => active && setDispatchError("Nie udało się pobrać rejestru przekazań."))
+      .finally(() => active && setDispatchesLoading(false));
+    return () => { active = false; };
+  }, [api, serial]);
 
   const selectCase = useCallback(
-    async (id: string, fly = true) => {
+    async (id: string, fly = true, letter = false) => {
+      const seq = ++selection.current;
+      setExpandedId(letter ? null : id);
+      setCaseError("");
+      setPassport(null);
+      setDoc(null);
       try {
         const p = await api<InboxPassport>("/inbox/" + id);
+        if (seq !== selection.current) return;
         setPassport(p);
-        void loadDocument(p.id, p.document);
+        if (letter) setTab("letter");
+        else setTab("inbox");
         if (fly && p.latitude && p.longitude) {
           setFocusTarget({
             lat: p.latitude,
@@ -269,34 +299,22 @@ export default function DashboardPage() {
           });
         }
       } catch (e) {
-        toast.error("Błąd wczytywania sprawy", e instanceof Error ? e.message : "");
+        if (seq !== selection.current) return;
+        const message = e instanceof Error ? e.message : "Nie udało się pobrać sprawy.";
+        setCaseError(message);
+        toast.error("Błąd wczytywania sprawy", message);
       }
     },
-    [api, toast, loadDocument],
+    [api, toast],
   );
 
   useEffect(() => {
     let active = true;
     api<{ items: InboxItem[] }>("/inbox?kind=" + kind)
-      .then((r) => {
-        if (!active) return;
-        setItems(r.items);
-        if (r.items.length > 0) {
-          setPassport((curr) => {
-            if (curr && r.items.some((x) => x.id === curr.id)) return curr;
-            void selectCase(r.items[0].id, false);
-            return curr;
-          });
-        } else {
-          setPassport(null);
-          setDoc(null);
-        }
-      })
+      .then((r) => { if (active) setItems(r.items); })
       .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [api, kind, serial, selectCase]);
+    return () => { active = false; };
+  }, [api, kind, serial]);
 
   async function decide(status: "approved" | "rejected", text: string) {
     if (!passport) return;
@@ -306,8 +324,7 @@ export default function DashboardPage() {
         status,
         reason: text,
       });
-      setPassport(updated);
-      void loadDocument(updated.id, updated.document);
+      setPassport((current) => current?.id === updated.id ? updated : current);
       setItems((prev) =>
         prev.map((x) => (x.id === updated.id ? { ...x, status: updated.status } : x)),
       );
@@ -416,7 +433,168 @@ export default function DashboardPage() {
     }
   }
 
-  const notReq = doc?.body.find((p) => p.toLowerCase().includes("nie wnioskujemy"));
+  const dispatched = dispatches.find((item) => item.item_id === caseId);
+
+  async function registerDispatch() {
+    if (!caseId || !confirmed || !sentOn) return;
+    await runTask(async () => {
+      const row = await api<Dispatch>(`/inbox/${caseId}/dispatch`, "POST", {
+        confirmed, sent_on: sentOn, reference,
+      });
+      setDispatches((prev) => [row, ...prev]);
+      setDispatchOpen(false);
+      setTab("sent");
+      toast.success("Odnotowano przekazanie", row.recipient);
+    });
+  }
+
+  const selectedDetails = passport ? (
+    <section className="inboxExpanded" aria-label="Szczegóły sprawy">
+      <div className="inboxDetailsHeading">
+        <div>
+          <div style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--pzn-blue)" }}>
+            Adresat: {passport.recipient}
+          </div>
+          <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 3 }}>
+            {passport.title}
+          </h2>
+        </div>
+        <button type="button" className="v2Btn v2BtnSolid" onClick={() => setTab("letter")}>
+          <FileText size={13} /> Pismo A4 →
+        </button>
+      </div>
+      <div style={{ display: "flex", gap: 12, marginTop: 6, fontSize: "0.78rem", color: "#4f6478", flexWrap: "wrap" }}>
+        <span className="mono">
+          <strong>{passport.report_count}</strong> zgłoszeń
+        </span>
+        <span className="mono" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--pzn-blue)" }}>
+          <ThumbsUp size={12} /> {passport.support_sum ?? 0} poparcia
+        </span>
+        {(passport.sor_cases ?? 0) > 0 && (
+          <span className="mono" style={{ color: "var(--pzn-red)", fontWeight: 700 }}>
+            {passport.sor_cases} SOR
+          </span>
+        )}
+      </div>
+
+      <div className="v2StepBar">
+        <div className="v2StepDot v2StepDotDone">1. Zgłoszenia</div>
+        <div className="v2StepDot v2StepDotDone">2. Weryfikacja OSM</div>
+        <div className={`v2StepDot ${passport.status !== "new" ? "v2StepDotDone" : ""}`}>
+          3.{" "}
+          {passport.status === "approved"
+            ? "Zatwierdzono"
+            : passport.status === "rejected"
+              ? "Odrzucono"
+              : "Decyzja"}
+        </div>
+        <div className={`v2StepDot ${passport.status === "approved" ? "v2StepDotDone" : ""}`}>
+          4. Pismo A4
+        </div>
+      </div>
+
+      {passport.years.length > 1 && (
+        <div style={{ marginTop: 14, width: "100%", height: 115 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={passport.years} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="2 2" stroke="#d7e1ea" vertical={false} />
+              <XAxis dataKey="year" tick={{ fontSize: 10, fill: "#4f6478", fontFamily: "var(--font-mono)" }} axisLine={{ stroke: "#d7e1ea" }} tickLine={false} />
+              <YAxis tick={{ fontSize: 10, fill: "#4f6478", fontFamily: "var(--font-mono)" }} axisLine={false} tickLine={false} />
+              <Tooltip
+                contentStyle={{ background: "#0f253c", border: 0, color: "#fff", fontSize: 11 }}
+                formatter={(v) => [`${v} zgł.`, "Rok"]}
+              />
+              <Area type="monotone" dataKey="count" stroke="#005ca9" strokeWidth={2.2} fill="#005ca9" fillOpacity={0.12} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
+      <div style={{ marginTop: 14, borderTop: "1px solid var(--pzn-border)" }}>
+        {(["immediate", "organizational", "infrastructure"] as const).map((hk) =>
+          passport.horizons[hk].map((h, i) => {
+            const isRej = h.status === "rejected";
+            return (
+              <div
+                key={`${hk}-${i}`}
+                style={{
+                  padding: "9px 0",
+                  borderBottom: "1px solid var(--pzn-border)",
+                  display: "grid",
+                  gridTemplateColumns: "92px minmax(0, 1fr)",
+                  gap: 10,
+                  alignItems: "start",
+                  fontSize: "0.79rem",
+                }}
+              >
+                <span className={`v2Tag ${isRej ? "v2TagRed" : ""}`} style={{ textAlign: "center" }}>
+                  {isRej
+                    ? "ODRZUCONE"
+                    : hk === "immediate"
+                      ? "DORAŹNE"
+                      : hk === "organizational"
+                        ? "ORGANIZ."
+                        : "INFRASTR."}
+                </span>
+                <div>
+                  <div
+                    style={{
+                      fontWeight: 650,
+                      textDecoration: isRej ? "line-through" : "none",
+                      color: isRej ? "#5f7488" : "var(--pzn-navy)",
+                    }}
+                  >
+                    {h.title}
+                  </div>
+                  <div style={{ color: "#4f6478", fontSize: "0.74rem", marginTop: 2 }}>
+                    {h.reason}
+                  </div>
+                </div>
+              </div>
+            );
+          }),
+        )}
+      </div>
+
+      <div
+        style={{
+          marginTop: 16,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 8,
+          flexWrap: "wrap",
+        }}
+      >
+        <div style={{ display: "flex", gap: 6 }}>
+          {writable && passport.status === "new" && (
+            <>
+              <button
+                type="button"
+                className="v2Btn v2BtnSolid"
+                onClick={() => {
+                  setReason("Potwierdzam zasadność i właściwość adresata.");
+                  setDecisionModal("approved");
+                }}
+              >
+                <Check size={13} /> Zatwierdź
+              </button>
+              <button
+                type="button"
+                className="v2Btn v2BtnDanger"
+                onClick={() => {
+                  setReason("");
+                  setDecisionModal("rejected");
+                }}
+              >
+                <XCircle size={13} /> Odrzuć
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  ) : null;
 
   return (
     <div className={`v2Shell ${highContrast ? "v2Contrast" : ""}`}>
@@ -472,6 +650,12 @@ export default function DashboardPage() {
             }}
             onChange={(e) => {
               const v = e.target.value;
+              ++selection.current;
+              setExpandedId(null);
+              setPassport(null);
+              setDoc(null);
+              setReviews([]);
+              setEff(null);
               setToken(v);
               sessionStorage.setItem("radar-role", v);
               toast.info(
@@ -500,6 +684,7 @@ export default function DashboardPage() {
           api={api}
           datasetId={ds}
           focusTarget={focusTarget}
+          inspectionScope={tab}
           onPointInspect={(lbl) => {
             const hit = items.find(
               (x) =>
@@ -513,15 +698,22 @@ export default function DashboardPage() {
           <nav className="v2Tabs" aria-label="Panel roboczy">
             {[
               ["inbox", `Skrzynka (${counts.request + counts.defect})`],
-              ["stats", "Statystyki"],
               ["letter", "Pismo A4"],
-              ["sor", "Strefa SOR"],
+              ["sent", `Wysłane wnioski (${dispatches.length + (demoSession ? demoDispatches.length : 0)})`],
+              ["stats", "Statystyki"],
             ].map(([id, name]) => (
               <button
                 key={id}
                 type="button"
                 className={`v2Tab ${tab === id ? "v2TabActive" : ""}`}
-                onClick={() => setTab(id as Tab)}
+                onClick={() => {
+                  if (tab !== id) {
+                    ++selection.current;
+                    setFocusTarget(null);
+                    if (!passport) setExpandedId(null);
+                    setTab(id as Tab);
+                  }
+                }}
               >
                 {name}
               </button>
@@ -529,7 +721,6 @@ export default function DashboardPage() {
           </nav>
 
           <div className="v2Scroll">
-            {/* TAB 1: SKRZYNKA */}
             {tab === "inbox" && (
               <div>
                 <div
@@ -550,6 +741,8 @@ export default function DashboardPage() {
                       className={`v2Btn ${kind === "request" ? "v2BtnSolid" : ""}`}
                       onClick={() => {
                         setKind("request");
+                        ++selection.current;
+                        setExpandedId(null);
                         setPicked([]);
                       }}
                     >
@@ -560,6 +753,8 @@ export default function DashboardPage() {
                       className={`v2Btn ${kind === "defect" ? "v2BtnSolid" : ""}`}
                       onClick={() => {
                         setKind("defect");
+                        ++selection.current;
+                        setExpandedId(null);
                         setPicked([]);
                       }}
                     >
@@ -605,67 +800,54 @@ export default function DashboardPage() {
                     </div>
                   ) : (
                     items.map((it) => {
-                      const active = passport?.id === it.id;
+                      const active = expandedId === it.id;
                       return (
-                        <div
-                          key={it.id}
-                          className={`v2Row ${active ? "v2RowActive" : ""}`}
-                          onClick={() => void selectCase(it.id, true)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") void selectCase(it.id, true);
-                          }}
-                        >
-                          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                        <div className="inboxEntry" key={it.id}>
+                          <div className="inboxEntryHeader">
                             {kind === "defect" && writable && it.status === "new" && (
                               <input
                                 type="checkbox"
+                                aria-label={`Zaznacz ${it.address || it.title}`}
                                 checked={picked.includes(it.id)}
-                                onClick={(e) => e.stopPropagation()}
-                                onChange={() =>
-                                  setPicked((p) =>
-                                    p.includes(it.id)
-                                      ? p.filter((x) => x !== it.id)
-                                      : [...p, it.id],
-                                  )
-                                }
+                                onChange={() => setPicked((prev) => prev.includes(it.id)
+                                  ? prev.filter((id) => id !== it.id)
+                                  : [...prev, it.id])}
                               />
                             )}
-                            <div style={{ minWidth: 0 }}>
-                              <div
-                                style={{
-                                  fontWeight: 650,
-                                  fontSize: "0.86rem",
-                                  textDecoration: it.status === "rejected" ? "line-through" : "none",
-                                  color: it.status === "rejected" ? "#6b7f94" : "var(--pzn-navy)",
-                                }}
-                              >
-                                {it.address || it.title}
-                              </div>
-                              <div style={{ fontSize: "0.75rem", color: "#5f7488" }}>
-                                {it.problem_label} · {it.district}
-                              </div>
-                            </div>
-                          </div>
-                          <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                            <span className="mono" style={{ fontSize: "0.78rem", fontWeight: 600 }}>
-                              {it.report_count}
-                            </span>
-                            {(it.sor_cases ?? 0) > 0 && (
-                              <span className="v2Tag v2TagRed">{it.sor_cases} SOR</span>
-                            )}
-                            <span
-                              className={`v2Tag ${
-                                it.status === "rejected"
-                                  ? "v2TagRed"
-                                  : it.status === "approved"
-                                    ? "v2TagSolid"
-                                    : ""
-                              }`}
+                            <button
+                              type="button"
+                              className={`v2Row ${active ? "v2RowActive" : ""}`}
+                              aria-expanded={active}
+                              aria-controls={`inbox-details-${it.id}`}
+                              onClick={() => {
+                                if (active) {
+                                  ++selection.current;
+                                  setExpandedId(null);
+                                } else {
+                                  void selectCase(it.id);
+                                }
+                              }}
                             >
-                              {statusLabel[it.status] ?? it.status}
-                            </span>
+                              <span className="inboxSubject">
+                                <strong>{it.address || it.title}</strong>
+                                <small>{[it.problem_label, it.district].filter(Boolean).join(" · ")}</small>
+                              </span>
+                              <span className="inboxBadges">
+                                <span className="mono">{it.report_count} zgł.</span>
+                                {(it.sor_cases ?? 0) > 0 && <span className="v2Tag v2TagRed">{it.sor_cases} SOR</span>}
+                                <span className={`v2Tag ${it.status === "approved" ? "v2TagSolid" : it.status === "rejected" ? "v2TagRed" : ""}`}>
+                                  {statusLabel[it.status] ?? it.status}
+                                </span>
+                                <ChevronDown size={16} className={active ? "inboxChevronOpen" : ""} />
+                              </span>
+                            </button>
+                          </div>
+                          <div id={`inbox-details-${it.id}`} hidden={!active}>
+                            {active && (passport?.id === it.id ? selectedDetails : (
+                              <p className="inboxLoading" role={caseError ? "alert" : "status"}>
+                                {caseError || "Wczytywanie szczegółów sprawy…"}
+                              </p>
+                            ))}
                           </div>
                         </div>
                       );
@@ -673,162 +855,27 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                {/* Focused Decision Sheet */}
-                {passport && (
-                  <div style={{ padding: "18px", borderTop: "2px solid var(--pzn-blue)" }}>
-                    <div style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--pzn-blue)" }}>
-                      Adresat: {passport.recipient}
-                    </div>
-                    <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 3 }}>
-                      {passport.title}
-                    </h2>
-                    <div style={{ display: "flex", gap: 12, marginTop: 6, fontSize: "0.78rem", color: "#4f6478", flexWrap: "wrap" }}>
-                      <span className="mono">
-                        <strong>{passport.report_count}</strong> zgłoszeń
-                      </span>
-                      <span className="mono" style={{ display: "inline-flex", alignItems: "center", gap: 4, color: "var(--pzn-blue)" }}>
-                        <ThumbsUp size={12} /> {passport.support_sum ?? 0} poparcia
-                      </span>
-                      {(passport.sor_cases ?? 0) > 0 && (
-                        <span className="mono" style={{ color: "var(--pzn-red)", fontWeight: 700 }}>
-                          {passport.sor_cases} SOR
-                        </span>
-                      )}
-                    </div>
 
-                    <div className="v2StepBar">
-                      <div className="v2StepDot v2StepDotDone">1. Zgłoszenia</div>
-                      <div className="v2StepDot v2StepDotDone">2. Weryfikacja OSM</div>
-                      <div className={`v2StepDot ${passport.status !== "new" ? "v2StepDotDone" : ""}`}>
-                        3.{" "}
-                        {passport.status === "approved"
-                          ? "Zatwierdzono"
-                          : passport.status === "rejected"
-                            ? "Odrzucono"
-                            : "Decyzja"}
-                      </div>
-                      <div className={`v2StepDot ${passport.status === "approved" ? "v2StepDotDone" : ""}`}>
-                        4. Pismo A4
-                      </div>
-                    </div>
-
-                    {passport.years.length > 1 && (
-                      <div style={{ marginTop: 14, width: "100%", height: 115 }}>
-                        <ResponsiveContainer width="100%" height="100%">
-                          <AreaChart data={passport.years} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="2 2" stroke="#d7e1ea" vertical={false} />
-                            <XAxis dataKey="year" tick={{ fontSize: 10, fill: "#4f6478", fontFamily: "var(--font-mono)" }} axisLine={{ stroke: "#d7e1ea" }} tickLine={false} />
-                            <YAxis tick={{ fontSize: 10, fill: "#4f6478", fontFamily: "var(--font-mono)" }} axisLine={false} tickLine={false} />
-                            <Tooltip
-                              contentStyle={{ background: "#0f253c", border: 0, color: "#fff", fontSize: 11 }}
-                              formatter={(v) => [`${v} zgł.`, "Rok"]}
-                            />
-                            <Area type="monotone" dataKey="count" stroke="#005ca9" strokeWidth={2.2} fill="#005ca9" fillOpacity={0.12} />
-                          </AreaChart>
-                        </ResponsiveContainer>
-                      </div>
-                    )}
-
-                    <div style={{ marginTop: 14, borderTop: "1px solid var(--pzn-border)" }}>
-                      {(["immediate", "organizational", "infrastructure"] as const).map((hk) =>
-                        passport.horizons[hk].map((h, i) => {
-                          const isRej = h.status === "rejected";
-                          return (
-                            <div
-                              key={`${hk}-${i}`}
-                              style={{
-                                padding: "9px 0",
-                                borderBottom: "1px solid var(--pzn-border)",
-                                display: "grid",
-                                gridTemplateColumns: "92px minmax(0, 1fr)",
-                                gap: 10,
-                                alignItems: "start",
-                                fontSize: "0.79rem",
-                              }}
-                            >
-                              <span className={`v2Tag ${isRej ? "v2TagRed" : ""}`} style={{ textAlign: "center" }}>
-                                {isRej
-                                  ? "ODRZUCONE"
-                                  : hk === "immediate"
-                                    ? "DORAŹNE"
-                                    : hk === "organizational"
-                                      ? "ORGANIZ."
-                                      : "INFRASTR."}
-                              </span>
-                              <div>
-                                <div
-                                  style={{
-                                    fontWeight: 650,
-                                    textDecoration: isRej ? "line-through" : "none",
-                                    color: isRej ? "#5f7488" : "var(--pzn-navy)",
-                                  }}
-                                >
-                                  {h.title}
-                                </div>
-                                <div style={{ color: "#4f6478", fontSize: "0.74rem", marginTop: 2 }}>
-                                  {h.reason}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        }),
-                      )}
-                    </div>
-
-                    <div
-                      style={{
-                        marginTop: 16,
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 8,
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <div style={{ display: "flex", gap: 6 }}>
-                        {writable && passport.status === "new" && (
-                          <>
-                            <button
-                              type="button"
-                              className="v2Btn v2BtnSolid"
-                              onClick={() => {
-                                setReason("Potwierdzam zasadność i właściwość adresata.");
-                                setDecisionModal("approved");
-                              }}
-                            >
-                              <Check size={13} /> Zatwierdź
-                            </button>
-                            <button
-                              type="button"
-                              className="v2Btn v2BtnDanger"
-                              onClick={() => {
-                                setReason("");
-                                setDecisionModal("rejected");
-                              }}
-                            >
-                              <XCircle size={13} /> Odrzuć
-                            </button>
-                          </>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        className="v2Btn"
-                        onClick={() => {
-                          setTab("letter");
-                          if (!doc) void loadDocument(passport.id, passport.document);
-                        }}
-                      >
-                        <FileText size={13} /> Pismo A4 →
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
 
-            {/* TAB 2: STATYSTYKI */}
-            {tab === "stats" && (
+            {tab === "sent" && (
+              <DispatchRegister
+                items={dispatches} showDemo={demoSession} loading={dispatchesLoading} error={dispatchError}
+                api={api} writable={writable}
+                onChange={(updated) => setDispatches((prev) => prev.map((item) => item.item_id === updated.item_id ? updated : item))}
+                onOpen={(id) => void selectCase(id, false, true)}
+              />
+            )}
+
+            {tab === "stats" && analyst && (
+              <div className="statsTools">
+                <button className="v2Btn" type="button" onClick={() => setShowSorTools((open) => !open)}>
+                  {showSorTools ? "Wróć do statystyk" : "Kontrola danych SOR"}
+                </button>
+              </div>
+            )}
+            {tab === "stats" && (!showSorTools || !analyst) && (
               <div style={{ padding: 18, display: "grid", gap: 18 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                   <strong style={{ fontSize: "0.92rem" }}>Struktura zdarzeń SOR</strong>
@@ -912,7 +959,6 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* TAB 3: PISMO A4 (ALWAYS SHOWS PDF/DOCX + FETCHES /inbox/{id}/document!) */}
             {tab === "letter" && (
               <div style={{ padding: 18 }}>
                 {!passport ? (
@@ -947,7 +993,7 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           className="v2Btn v2BtnSolid"
-                          disabled={busy}
+                          disabled={busy || !doc}
                           onClick={() => void downloadDoc("pdf")}
                         >
                           <Download size={13} /> Pobierz PDF
@@ -955,67 +1001,41 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           className="v2Btn"
-                          disabled={busy}
+                          disabled={busy || !doc}
                           onClick={() => void downloadDoc("docx")}
                         >
                           <Download size={13} /> Pobierz DOCX
                         </button>
-                        <button type="button" className="v2Btn" onClick={() => window.print()}>
+                        <button type="button" className="v2Btn" aria-label="Drukuj pismo" disabled={!doc} onClick={() => window.print()}>
                           <Printer size={13} />
                         </button>
                       </div>
                     </div>
+
+                    {dispatched ? (
+                      <p className="dispatchHint">Przekazanie odnotowane. Zobacz status w zakładce „Wysłane wnioski”.</p>
+                    ) : writable && passport.status === "approved" && doc && (
+                      <div className="dispatchHint">
+                        <button className="v2Btn" type="button" onClick={() => {
+                          setSentOn(warsawDate.format(new Date()));
+                          setReference("");
+                          setConfirmed(false);
+                          setDispatchOpen(true);
+                        }}>
+                          Odnotuj przekazanie
+                        </button>
+                      </div>
+                    )}
 
                     {loadingDoc && !doc ? (
                       <p style={{ padding: "24px 0", color: "#5f7488", fontSize: "0.84rem" }}>
                         Wczytywanie treści pisma…
                       </p>
                     ) : doc ? (
-                      <article style={{ padding: "20px 4px", fontSize: "0.85rem", lineHeight: 1.6 }}>
-                        <div className="mono" style={{ fontSize: "0.74rem", color: "#5f7488" }}>
-                          {doc.number} · Poznań, {doc.date}
-                        </div>
-                        <div style={{ marginTop: 10 }}>
-                          <strong>Adresat:</strong> {doc.recipient}
-                        </div>
-                        <h2 style={{ fontSize: "1.15rem", fontWeight: 700, margin: "12px 0" }}>
-                          {doc.subject}
-                        </h2>
-                        {doc.body
-                          .filter((b) => b !== notReq)
-                          .map((b, i) => (
-                            <p key={i} style={{ marginBottom: 10 }}>
-                              {b}
-                            </p>
-                          ))}
-                        {notReq && (
-                          <div
-                            style={{
-                              borderLeft: "3px solid var(--pzn-red)",
-                              background: "#fdecec",
-                              padding: "10px 12px",
-                              margin: "12px 0",
-                              fontSize: "0.81rem",
-                              color: "#7f1d1d",
-                            }}
-                          >
-                            {notReq}
-                          </div>
-                        )}
-                        <table className="dataTable" style={{ marginTop: 12, fontSize: "0.8rem" }}>
-                          <tbody>
-                            {doc.evidence.map((e, i) => (
-                              <tr key={i}>
-                                <td style={{ color: "#4f6478" }}>{e.label}</td>
-                                <td className="mono" style={{ fontWeight: 600 }}>{e.value}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </article>
+                      <LetterPreview doc={doc} />
                     ) : (
                       <p style={{ padding: "24px 0", color: "#5f7488", fontSize: "0.84rem" }}>
-                        Nie udało się wczytać podglądu treści — możesz nadal pobrać plik PDF lub DOCX przyciskami powyżej.
+                        Nie udało się wczytać treści. Wróć do skrzynki i ponownie otwórz pismo.
                       </p>
                     )}
                   </>
@@ -1024,7 +1044,7 @@ export default function DashboardPage() {
             )}
 
             {/* TAB 4: STREFA SOR (REAL DATASET SWITCHER + AI + NOTES + PHOTO MODERATION) */}
-            {tab === "sor" && (
+            {tab === "stats" && showSorTools && analyst && (
               <div style={{ padding: 18, display: "grid", gap: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -1203,6 +1223,34 @@ export default function DashboardPage() {
             onChange={(e) => setReason(e.target.value)}
           />
         </label>
+      </Modal>
+
+      <Modal
+        open={dispatchOpen}
+        title="Odnotuj przekazanie pisma"
+        onClose={() => setDispatchOpen(false)}
+        footer={
+          <button type="button" className="v2Btn v2BtnSolid" disabled={busy || !confirmed || !sentOn}
+            onClick={() => void registerDispatch()}>
+            Zapisz przekazanie
+          </button>
+        }
+      >
+        <div className="dispatchForm">
+          <p>Adresat <strong>{doc?.recipient}</strong></p>
+          <p>Zapis dodaje wpis do rejestru. Pismo trzeba wcześniej przekazać poza aplikacją.</p>
+          <label>Data przekazania
+            <input type="date" value={sentOn} max={warsawDate.format(new Date())}
+              onChange={(e) => setSentOn(e.target.value)} />
+          </label>
+          <label>Sygnatura lub numer potwierdzenia (opcjonalnie)
+            <input value={reference} maxLength={160} onChange={(e) => setReference(e.target.value)} />
+          </label>
+          <label className="dispatchConfirmation">
+            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+            Potwierdzam, że pismo zostało przekazane adresatowi.
+          </label>
+        </div>
       </Modal>
 
       {/* Thresholds Modal */}

@@ -2020,3 +2020,507 @@ input[type="checkbox"] {
   font-size: 0.72rem;
   color: var(--ink-secondary);
 }
+
+.inboxEntry {
+  margin: 8px 12px;
+  overflow: hidden;
+  border: 1px solid var(--pzn-border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.inboxEntryHeader {
+  display: flex;
+  align-items: center;
+}
+
+.inboxEntryHeader > input {
+  flex: none;
+  margin: 0 0 0 12px;
+}
+
+.inboxEntryHeader .v2Row {
+  border-bottom: 0;
+  gap: 8px;
+}
+
+.inboxSubject {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: var(--pzn-navy);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.inboxSubject small,
+.dispatchSummary small,
+.dispatchRegister p,
+.dispatchFacts dt {
+  color: #4f6478;
+  font-size: 0.78rem;
+}
+
+.inboxBadges {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.74rem;
+}
+
+.inboxBadges svg,
+.dispatchSummary > svg {
+  flex-shrink: 0;
+  transition: transform 160ms ease;
+}
+
+.inboxChevronOpen {
+  transform: rotate(180deg);
+}
+
+.inboxExpanded,
+.dispatchDetails {
+  padding: 16px;
+  border-top: 1px solid var(--pzn-border);
+}
+
+.inboxLoading,
+.dispatchHint,
+.statsTools {
+  padding: 12px 16px;
+  color: var(--pzn-navy);
+  font-size: 0.8rem;
+}
+
+.dispatchRegister {
+  padding: 16px;
+}
+
+.dispatchRegister h2,
+.dispatchDetails h3 {
+  font-size: 1rem;
+  color: var(--pzn-navy);
+}
+
+.dispatchRegister header p {
+  margin: 5px 0 12px;
+}
+
+.dispatchList {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.dispatchList > li {
+  border: 1px solid var(--pzn-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dispatchSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  color: var(--pzn-navy);
+  background: #fff;
+  font-size: 0.84rem;
+}
+
+.dispatchSummary:hover,
+.dispatchSummary[aria-expanded="true"] {
+  background: var(--pzn-blue-soft);
+}
+
+.dispatchSummary > span {
+  display: grid;
+  gap: 4px;
+}
+
+.dispatchMeta {
+  margin-left: auto;
+  justify-items: end;
+}
+
+.dispatchMeta small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dispatchDetails,
+.dispatchForm {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  font-size: 0.82rem;
+}
+
+.dispatchDetails ul {
+  padding-left: 1.15rem;
+}
+
+.dispatchFacts {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.dispatchFacts dd {
+  margin: 0;
+}
+
+.dispatchForm {
+  width: 100%;
+}
+
+.dispatchForm label {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+
+.dispatchForm input:not([type="checkbox"]),
+.dispatchForm select,
+.dispatchForm textarea {
+  width: 100%;
+  border: 1px solid var(--pzn-border);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.dispatchForm .dispatchConfirmation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 540px) {
+  .inboxEntryHeader .v2Row,
+  .dispatchSummary {
+    flex-wrap: wrap;
+  }
+
+  .dispatchMeta {
+    justify-items: start;
+    margin-left: 0;
+  }
+}
+
+.inboxDetailsHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.demoDispatches {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.demoDispatches .demoDispatchIntro,
+.demoDispatchGroupHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.demoDispatchIntro {
+  justify-content: space-between;
+}
+
+.demoDispatchIntro h3,
+.dispatchRealTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--pzn-navy);
+}
+
+.demoDispatchGroup {
+  --dispatch-accent: #1b6348;
+  --dispatch-tint: #eaf5ee;
+  padding: 10px;
+  border: 1px solid var(--pzn-border);
+  border-radius: 7px;
+  background: var(--pzn-bg);
+}
+
+.demoDispatchGroup[data-status="pending"] {
+  --dispatch-accent: #784b1d;
+  --dispatch-tint: #fff3e1;
+}
+
+.v2Contrast .demoDispatchGroup {
+  --dispatch-accent: #fff;
+  --dispatch-tint: #222;
+}
+
+.demoDispatchGroupHeader {
+  margin-bottom: 8px;
+  color: var(--dispatch-accent);
+}
+
+.demoDispatchGroupHeader h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.demoDispatchGroupHeader h4 span {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--dispatch-tint);
+  font-size: 0.73rem;
+}
+
+.dispatchRegister .demoDispatchGroupHeader p {
+  margin: 0;
+  font-size: 0.74rem;
+}
+
+.demoDispatchCard .dispatchSummary {
+  border-inline-start: 3px solid var(--dispatch-accent);
+}
+
+.demoDispatchCard .dispatchSummary > span:first-child {
+  min-width: 0;
+}
+
+.demoDispatchCard .demoDispatchReference {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--dispatch-accent);
+}
+
+.demoDispatchPlace {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.demoDispatchPlace svg {
+  flex: none;
+}
+
+.demoDispatchBadge {
+  display: inline-block;
+  max-width: 138px;
+  border-radius: 4px;
+  padding: 3px 6px;
+  background: var(--dispatch-tint);
+  color: var(--dispatch-accent);
+  font-weight: 650;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.demoDispatchDetails {
+  background: #fff;
+}
+
+.demoDispatchDetails dd {
+  font-weight: 600;
+}
+
+.demoDispatchDetails ol {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.demoDispatchDetails li + li {
+  margin-top: 5px;
+}
+
+.demoDispatchNext {
+  width: 100%;
+  border-radius: 4px;
+  background: var(--dispatch-tint);
+  padding: 8px 10px;
+  color: var(--dispatch-accent);
+}
+
+.dispatchRegister .demoDispatchNext p {
+  color: inherit;
+}
+
+.dispatchRealTitle {
+  padding-top: 12px;
+  border-top: 1px solid var(--pzn-border);
+  margin-bottom: 6px;
+}
+
+.letterPreview {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 0;
+  color: var(--pzn-navy);
+  font-size: 0.87rem;
+  line-height: 1.58;
+}
+
+.letterHeading {
+  display: grid;
+  gap: 6px;
+}
+
+.letterHeading h2 {
+  font-size: clamp(1.16rem, 1.8vw, 1.55rem);
+  line-height: 1.22;
+  font-weight: 720;
+  margin: 0;
+}
+
+.letterKicker,
+.letterReference {
+  font-size: 0.76rem;
+  color: #4f6478;
+}
+
+.letterKicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+
+.letterRecipient {
+  display: grid;
+  gap: 10px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  padding: 14px;
+  border: 1px solid var(--pzn-border);
+  border-left: 3px solid var(--pzn-blue);
+  border-radius: 6px;
+  background: var(--pzn-blue-soft);
+}
+
+.letterRecipient p,
+.letterChannels a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.letterChannels {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  font-size: 0.78rem;
+}
+
+.letterChannels a {
+  color: var(--pzn-blue);
+  text-decoration: underline;
+  width: fit-content;
+}
+
+.letterDelivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.letterDelivery code,
+.letterAppendix p {
+  overflow-wrap: anywhere;
+}
+
+.letterDelivery .v2Btn {
+  height: 25px;
+  padding: 0 6px;
+}
+
+.letterSection,
+.letterReply,
+.letterAppendix {
+  display: grid;
+  gap: 7px;
+}
+
+.letterPreview h3 {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.letterActions {
+  display: grid;
+  gap: 8px;
+  list-style: decimal;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.letterActions li::marker {
+  color: var(--pzn-blue);
+  font-weight: 700;
+}
+
+.letterReply {
+  border-radius: 6px;
+  border: 1px solid var(--pzn-border);
+  background: var(--pzn-bg);
+  padding: 10px 14px;
+}
+
+.letterEvidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.letterEvidence div {
+  padding: 7px 9px;
+  border-radius: 4px;
+  background: var(--pzn-bg);
+}
+
+.letterEvidence dt,
+.letterAppendix p {
+  font-size: 0.76rem;
+  color: #4f6478;
+}
+
+.letterEvidence dd {
+  margin: 2px 0 0;
+  font-weight: 650;
+}
+
+.letterAppendix summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+@media print {
+  .v2Shell:has(.letterPreview),
+  .v2Shell:has(.letterPreview) .v2Body,
+  .v2Shell:has(.letterPreview) .v2Panel,
+  .v2Shell:has(.letterPreview) .v2Scroll {
+    display: block;
+    overflow: visible;
+    height: auto;
+  }
+
+  .v2Shell:has(.letterPreview) :is(.v2Topbar, .v2MapPane, .v2Tabs, .dispatchHint, .v2Scroll > div > div:first-child, .letterDelivery button, .letterChannels a) {
+    display: none;
+  }
+
+  .letterRecipient,
+  .letterReply {
+    break-inside: avoid;
+  }
+}

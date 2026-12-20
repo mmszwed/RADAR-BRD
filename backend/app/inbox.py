@@ -8,9 +8,10 @@ approved in bulk; requests always need an individual decision.
 import json
 import math
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 from io import BytesIO
 from pathlib import Path
+from typing import Literal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -334,10 +335,11 @@ def passport_of(id, user):
         years = Counter(r["reported_at"].year for r in reports)
         statuses = Counter(f"status {r['status']}" for r in reports)
         handlers = Counter(r["handler"] or "nieznany" for r in reports)
-        examples, dataset = [], None
+        examples, dataset, dataset_mode = [], None, None
         if item["dataset_id"]:
             with engine.connect() as main:
-                dataset = access(main, item["dataset_id"], user)["name"]
+                source_dataset = access(main, item["dataset_id"], user)
+                dataset, dataset_mode = source_dataset["name"], source_dataset["mode"]
         if item["dataset_id"] and item["cluster_id"]:
             examples = [
                 dict(r)
@@ -427,7 +429,12 @@ def passport_of(id, user):
             "years": [{"year": y, "count": n} for y, n in sorted(years.items())],
             "statuses": [{"label": k, "count": n} for k, n in statuses.most_common()],
             "handlers": [{"name": k, "count": n} for k, n in handlers.most_common()],
-            "sor": {"dataset": dataset, "cases": item["sor_cases"], "examples": examples},
+            "sor": {
+                "dataset": dataset,
+                "mode": dataset_mode,
+                "cases": item["sor_cases"],
+                "examples": examples,
+            },
             "counters": counters,
             "horizons": _horizons(db, item, geo["latitude"], geo["longitude"], ranking),
             "ranking": ranking,
@@ -436,6 +443,15 @@ def passport_of(id, user):
             "history": history,
             "document": None,
         }
+
+
+@router.get("/inbox/dispatches")
+def list_dispatches(user=Depends(READERS)):
+    with city_engine.connect() as db:
+        rows = query(
+            db, f"SELECT {DISPATCH_COLUMNS} FROM city.inbox_dispatches ORDER BY sent_on DESC, item_id"
+        )
+        return {"items": [dict(row) for row in rows]}
 
 
 @router.get("/inbox/{id}")
@@ -502,44 +518,66 @@ HORIZON = {"immediate": "Doraźne", "organizational": "Organizacyjne", "infrastr
 def compose(p):
     kind = KIND[p["kind"]]
     period = f"{p['first_at']:%Y-%m-%d} – {p['last_at']:%Y-%m-%d}" if p["first_at"] else "nieustalony"
+    place = p["address"] or "lokalizacja zaznaczona na mapie sprawy"
+    if p["kind"] == "request" and p["problem_code"] == "ZASTAWIONY_CHODNIK":
+        subject = f"Wniosek o poprawę dostępności chodnika · {place}"
+        requested_actions = [
+            f"Przeprowadzić wizję lokalną przy {place}. Ustalić, gdzie pojazdy blokują przejście, "
+            "sprawdzić widoczność przy najbliższym przejściu dla pieszych i zmierzyć wolną szerokość chodnika.",
+            "Zweryfikować obowiązujące zasady postoju i obsługi dostaw. Jeśli oględziny potwierdzą problem, "
+            "wskazać na szkicu odcinek wymagający zmiany organizacji parkowania lub zabezpieczenia przed wjazdem. "
+            "Sprawdzić, czy rozwiązanie zachowa dostępność chodnika i obsługę dostaw.",
+            "Do czasu rozstrzygnięcia rozważyć kontrole Straży Miejskiej w godzinach, w których problem "
+            "powtarza się najczęściej. Uzgodnić dalsze działania z zarządcą drogi.",
+        ]
+        requested_reply = (
+            "Prosimy o wynik oględzin, wskazanie rekomendowanego wariantu, jednostki odpowiedzialnej i "
+            "orientacyjnego terminu realizacji. Jeśli zmiana nie jest zasadna, prosimy o uzasadnienie oraz "
+            "wskazanie możliwego działania doraźnego. W odpowiedzi prosimy podać numer pisma."
+        )
+    else:
+        subject = f"{kind.capitalize()} · {p['title']}"
+        action_titles = [a["title"] for h in HORIZON for a in p["horizons"][h] if a["status"] != "rejected"]
+        requested_actions = [
+            f"Zweryfikować w terenie zgłoszenia dotyczące problemu „{p['problem_label']}” w lokalizacji {place}.",
+            *[
+                f"Ocenić możliwość realizacji działania „{title}”."
+                for title in dict.fromkeys(action_titles)
+            ],
+        ]
+        requested_reply = (
+            "Prosimy wskazać wynik weryfikacji, działanie przyjęte do realizacji i przewidywany termin. "
+            "Jeśli działanie nie może zostać wykonane, prosimy podać powód oraz możliwy następny krok."
+        )
     body = [
-        f"Na podstawie zgłoszeń mieszkańców w aplikacji Smart City Poznań stwierdzono powtarzający się problem: "
-        f"{p['problem_label']} w rejonie {p['address'] or 'wskazanym na mapie'} ({p['district'] or 'osiedle nieustalone'}).",
-        f"W okresie {period} odnotowano {p['report_count']} unikalnych zgłoszeń (poparcie mieszkańców: {p['support_sum']}). "
-        + p["threshold_reason"],
+        f"Zgłoszenia Smart City Poznań wskazują na powtarzający się problem "
+        f"„{p['problem_label']}” w rejonie {place} ({p['district'] or 'osiedle nieustalone'}). "
+        f"W okresie {period} odnotowano {p['report_count']} unikalnych zgłoszeń "
+        f"i {p['support_sum']} wskazań poparcia.",
     ]
+    dataset = p["sor"]["dataset"]
     if p["sor"]["cases"]:
         body.append(
-            f"W promieniu skupiska odnotowano {p['sor']['cases']} przypadków SOR z potwierdzonym miejscem zdarzenia "
-            f"(zbiór: {p['sor']['dataset']}). Powiązanie przestrzenne nie przesądza o przyczynie zdarzeń."
-        )
-    if p.get("urgency"):
-        u = p["urgency"]
-        body.append(
-            f"Pilność sprawy: {u['score']}/100 ({u['level']}). "
-            + "; ".join(f"{x['name'].lower()} {x['points']:g}/{x['max']}" for x in u["parts"])
-            + "."
-        )
-    if p.get("ranking") and p["ranking"].get("nearby_note"):
-        body.append(p["ranking"]["nearby_note"])
-    rejected = [a for h in HORIZON for a in p["horizons"][h] if a["status"] == "rejected"]
-    if rejected:
-        body.append(
-            "Nie wnioskujemy o: "
-            + "; ".join(
-                f"{a['title'].lower()} ({a['reason'].removeprefix('Nie spełnia warunków: ')})"
-                for a in rejected
+            f"W pobliżu odnotowano {p['sor']['cases']} przypadków w zbiorze SOR „{dataset}”. "
+            + (
+                "To syntetyczny materiał demonstracyjny, bez wartości dowodowej w piśmie do urzędu."
+                if p["sor"].get("mode") == "synthetic"
+                else "Dane są kontekstem przestrzennym i nie potwierdzają związku przyczynowego ze zgłoszeniami."
             )
-            + "."
         )
-    body.append(
-        f"Prosimy o weryfikację i podjęcie działań w zakresie właściwości adresata oraz informację zwrotną. {p['recipient_reason']}"
-    )
+    excluded = [a["title"] for h in HORIZON for a in p["horizons"][h] if a["status"] == "rejected"]
+    if excluded:
+        body.append(
+            "Po sprawdzeniu warunków odrzucono warianty: " + ", ".join(dict.fromkeys(excluded)) + "."
+        )
     return {
         "number": f"BRD/{'U' if p['kind'] == 'defect' else 'W'}/{str(p['id'])[:8].upper()}",
         "date": datetime.now(ZoneInfo("Europe/Warsaw")).date().isoformat(),
         "recipient": p["recipient"],
-        "subject": f"{kind.capitalize()} · {p['title']}",
+        "recipient_contact": CONFIG.get("recipient_contacts", {}).get(p["recipient"]),
+        "subject": subject,
+        "requested_actions": requested_actions,
+        "requested_reply": requested_reply,
         "body": body,
         "evidence": [
             {"label": "Zgłoszenia w skupisku", "value": str(p["report_count"])},
@@ -581,19 +619,109 @@ def compose(p):
     }
 
 
+DISPATCH_LABELS = {
+    "awaiting_recipient": "Czekamy na odpowiedź adresata",
+    "awaiting_us": "Adresat czeka na naszą odpowiedź",
+    "closed": "Zamknięto korespondencję",
+}
+DISPATCH_COLUMNS = """item_id, document->>'number' AS number, document->>'recipient' AS recipient,
+    document->>'subject' AS subject, document->'horizons' AS horizons,
+    sent_on, reference, status, note, registered_by, updated_at, version"""
+
+
+class DispatchCreate(BaseModel):
+    confirmed: Literal[True]
+    sent_on: date
+    reference: str = Field("", max_length=160)
+
+
+class DispatchUpdate(BaseModel):
+    status: Literal["awaiting_recipient", "awaiting_us", "closed"]
+    note: str = Field("", max_length=1000)
+    expected_version: int = Field(ge=1)
+
+
+@router.post("/inbox/{id}/dispatch", status_code=201)
+def register_dispatch(id: UUID, body: DispatchCreate, user=Depends(DECIDERS)):
+    if body.sent_on > datetime.now(ZoneInfo("Europe/Warsaw")).date():
+        fail(422, "FUTURE_DISPATCH_DATE")
+    with city_engine.begin() as db:
+        row = query(db, "SELECT status FROM city.inbox_items WHERE id=:id FOR UPDATE", id=id).first()
+        if not row:
+            fail(404, "NOT_FOUND")
+        if row["status"] != "approved":
+            fail(409, "APPROVAL_REQUIRED")
+        existing = query(db, "SELECT 1 FROM city.inbox_dispatches WHERE item_id=:id", id=id).first()
+        if existing:
+            fail(409, "ALREADY_DISPATCHED")
+        doc = compose(passport_of(id, user))
+        result = one(
+            db,
+            f"""INSERT INTO city.inbox_dispatches (item_id, document, sent_on, reference, registered_by)
+                VALUES (:id, CAST(:doc AS jsonb), :sent_on, :ref, :actor) RETURNING {DISPATCH_COLUMNS}""",
+            id=id,
+            doc=js(doc),
+            sent_on=body.sent_on,
+            ref=body.reference.strip(),
+            actor=user.name,
+        )
+        log(db, id, user, "odnotowanie przekazania", f"Data przekazania {body.sent_on.isoformat()}")
+        return dict(result)
+
+
+@router.patch("/inbox/{id}/dispatch")
+def update_dispatch(id: UUID, body: DispatchUpdate, user=Depends(DECIDERS)):
+    with city_engine.begin() as db:
+        row = query(
+            db, "SELECT version FROM city.inbox_dispatches WHERE item_id=:id FOR UPDATE", id=id
+        ).first()
+        if not row:
+            fail(404, "NOT_FOUND")
+        if row["version"] != body.expected_version:
+            fail(409, "VERSION_CONFLICT")
+        result = one(
+            db,
+            f"""UPDATE city.inbox_dispatches SET status=:status, note=:note,
+                   updated_at=now(), version=version+1 WHERE item_id=:id RETURNING {DISPATCH_COLUMNS}""",
+            id=id,
+            status=body.status,
+            note=body.note.strip(),
+        )
+        log(db, id, user, "status korespondencji", DISPATCH_LABELS[body.status])
+        return dict(result)
+
+
+def correspondence_document(id, user):
+    with city_engine.connect() as db:
+        row = query(db, "SELECT document FROM city.inbox_dispatches WHERE item_id=:id", id=id).first()
+    return row["document"] if row else compose(passport_of(id, user))
+
+
 @router.get("/inbox/{id}/document")
 def document(id: UUID, user=Depends(READERS)):
-    return compose(passport_of(id, user))
+    return correspondence_document(id, user)
 
 
 @router.get("/inbox/{id}/document.docx")
 def document_docx(id: UUID, user=Depends(READERS)):
-    c = compose(passport_of(id, user))
+    c = correspondence_document(id, user)
     d = Document()
     d.add_paragraph("ZATWIERDZONO" if c["status"] == "approved" else "PROJEKT")
     d.add_heading(c["subject"], 0)
     d.add_paragraph(f"{c['number']}   |   {c['date']}")
     d.add_paragraph("Adresat: " + c["recipient"])
+    contact = c.get("recipient_contact") or {}
+    for value in (contact.get("office"), contact.get("address"), contact.get("delivery_address")):
+        if value:
+            d.add_paragraph(value)
+    if c.get("requested_actions"):
+        d.add_heading("Wnioskujemy o", 2)
+        for action in c["requested_actions"]:
+            d.add_paragraph(action, style="List Number")
+    if c.get("requested_reply"):
+        d.add_heading("Prosimy o odpowiedź", 2)
+        d.add_paragraph(c["requested_reply"])
+        d.add_heading("Uzasadnienie", 2)
     for paragraph in c["body"]:
         d.add_paragraph(paragraph)
     d.add_heading("Dowody", 2)
@@ -647,7 +775,7 @@ def _escape(text):
 
 @router.get("/inbox/{id}/document.pdf")
 def document_pdf(id: UUID, user=Depends(READERS)):
-    c = compose(passport_of(id, user))
+    c = correspondence_document(id, user)
     font = _font()
     base = getSampleStyleSheet()
     body = base["BodyText"].clone("body", fontName=font, fontSize=10, leading=14)
@@ -669,9 +797,26 @@ def document_pdf(id: UUID, user=Depends(READERS)):
         Spacer(1, 6),
         Paragraph("<b>Adresat:</b> " + _escape(c["recipient"]), body),
         Spacer(1, 6),
-        *[Paragraph(_escape(x), body) for x in c["body"]],
-        Paragraph("Dowody", h2),
     ]
+    contact = c.get("recipient_contact") or {}
+    story.extend(
+        Paragraph(_escape(value), small)
+        for value in (contact.get("office"), contact.get("address"), contact.get("delivery_address"))
+        if value
+    )
+    if c.get("requested_actions"):
+        story += [Paragraph("Wnioskujemy o", h2)]
+        story.extend(
+            Paragraph(_escape(f"{i}. {action}"), body) for i, action in enumerate(c["requested_actions"], 1)
+        )
+    if c.get("requested_reply"):
+        story += [
+            Paragraph("Prosimy o odpowiedź", h2),
+            Paragraph(_escape(c["requested_reply"]), body),
+            Paragraph("Uzasadnienie", h2),
+        ]
+    story.extend(Paragraph(_escape(x), body) for x in c["body"])
+    story.append(Paragraph("Dowody", h2))
     table = Table(
         [
             [Paragraph(_escape(e["label"]), body), Paragraph(_escape(e["value"]), body)]

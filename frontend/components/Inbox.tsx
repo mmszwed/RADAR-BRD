@@ -59,6 +59,15 @@ export type InboxDoc = {
   number: string;
   date: string;
   recipient: string;
+  recipient_contact?: {
+    office?: string;
+    address: string;
+    email?: string;
+    delivery_address?: string;
+    url: string;
+  } | null;
+  requested_actions?: string[];
+  requested_reply?: string;
   subject: string;
   body: string[];
   evidence: { label: string; value: string }[];

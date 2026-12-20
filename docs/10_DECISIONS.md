@@ -30,3 +30,9 @@
 - **Zmiana rozpoznania między notatkami** (podejrzenie w notatce, wykluczenie w RTG) nie jest sprzecznością wymagającą pełnego PCSS: propozycja zostaje, powód `assertion_check` kieruje ją do weryfikacji.
 - **Kontrola modelu.** W wywołaniu częściowym `vehicle` i `mechanism` są zawsze ustalane niezależnie; zgodność z regułami jest mierzona, a rozbieżność blokuje automatyczną akceptację. `RULES_AUDIT_RATE` (domyślnie 0) wysyła losową, deterministyczną próbkę przypadków „tylko reguły” do pełnego PCSS, aby mierzyć jakość reguł na danych produkcyjnych.
 - **Zbiory.** Przypadki do strojenia i kontrolne pisały osobne modele bez dostępu do słownika. Zbiór kontrolny służy wyłącznie do pomiaru.
+
+### Rejestr przekazanych pism
+
+Urzędnik odnotowuje przekazanie zatwierdzonego pisma, podając faktyczną datę i opcjonalną sygnaturę. Operacja zapisuje kopię treści oraz adresata. Kolejne pobrania odczytują tę kopię. Rejestr śledzi oczekiwanie na adresata, oczekiwanie na odpowiedź urzędu oraz zamknięcie korespondencji. Zmiany stanu są zapisywane w historii sprawy. Sam eksport pliku pozostawia rejestr bez zmian.
+
+Podgląd pisma i eksport korzystają z tego samego wzoru. Publiczne dane kontaktowe jednostek są w `config/workflow.json` razem z odnośnikami do oficjalnych źródeł. Adres e-Doręczeń można skopiować. Faktyczne przekazanie nadal odbywa się poza aplikacją. Treść pism odnotowanych w rejestrze zachowuje wersję zapisaną przy przekazaniu.

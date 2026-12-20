@@ -19,6 +19,36 @@
     "Miejski Inżynier Ruchu": "Miejski Inżynier Ruchu",
     "Zarząd Zieleni Miejskiej": "Zarząd Zieleni Miejskiej w Poznaniu"
   },
+  "recipient_contacts": {
+    "Miejski Inżynier Ruchu": {
+      "office": "Biuro Miejskiego Inżyniera Ruchu · Urząd Miasta Poznania",
+      "address": "Plac Kolegiacki 17, 61-841 Poznań",
+      "email": "mir@um.poznan.pl",
+      "delivery_address": "AE:PL-46081-20925-AEABE-27",
+      "url": "https://www.poznan.pl/mim/eurzad/e-doreczenia,p,79986,79987.html"
+    },
+    "Zarząd Dróg Miejskich w Poznaniu": {
+      "address": "ul. Wilczak 17, 61-623 Poznań",
+      "email": "zdm@zdm.poznan.pl",
+      "delivery_address": "AE:PL-48221-48908-FGIJI-36",
+      "url": "https://zdm.poznan.pl/dane-kontaktowe"
+    },
+    "Zarząd Transportu Miejskiego w Poznaniu": {
+      "address": "ul. Matejki 59, 60-770 Poznań",
+      "delivery_address": "AE:PL-88237-25958-BSCDW-19",
+      "url": "https://www.ztm.poznan.pl/skontaktuj-sie-z-nami/dane-kontaktowe/"
+    },
+    "Zarząd Zieleni Miejskiej w Poznaniu": {
+      "address": "ul. Strzegomska 3, 60-194 Poznań",
+      "email": "kancelaria@zzmpoznan.pl",
+      "delivery_address": "AE:PL-36103-40103-JCGTR-30",
+      "url": "https://zzmpoznan.pl/mim/wortals/zzm/-,p,62938,62957.html"
+    },
+    "Straż Miejska Miasta Poznania": {
+      "address": "ul. Głogowska 26, 60-734 Poznań",
+      "url": "https://sm.poznan.pl/mim/straz/straz-miejska-miasta-poznania,p,2322,2365.html"
+    }
+  },
   "request_recipient": {
     "default": "Miejski Inżynier Ruchu",
     "ZASTAWIONY_CHODNIK": "Miejski Inżynier Ruchu"
