@@ -4,7 +4,6 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection } from "geojson";
 import {
-  Flame,
   Layers,
   LocateFixed,
   Pause,
@@ -536,7 +535,7 @@ export default function V2SpatialMap({
           className={`v2Btn ${viewMode === "heatmap" ? "v2BtnSolid" : ""}`}
           onClick={() => setViewMode("heatmap")}
         >
-          <Flame size={13} /> Mapa ciepła
+          Mapa ciepła
         </button>
         <button
           type="button"

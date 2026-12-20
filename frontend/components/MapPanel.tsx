@@ -5,7 +5,6 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Geometry, GeoJsonProperties } from "geojson";
 import {
   ArrowRight,
-  Flame,
   Layers,
   LocateFixed,
   MapPin,
@@ -730,7 +729,7 @@ export default function MapPanel({
               className={viewMode === "heatmap" ? "segActive" : ""}
               onClick={() => setViewMode("heatmap")}
             >
-              <Flame size={13} /> Mapa ciepła
+              Mapa ciepła
             </button>
             <button
               type="button"
